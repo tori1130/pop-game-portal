@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>5×5 どうぶつスライド | POP! GAME PORTAL</title>
+  <title>どうぶつスライド | POP! GAME PORTAL</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet" />
@@ -111,7 +111,7 @@
     }
 
     .info-value {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--text-main);
       line-height: 1.15;
@@ -119,44 +119,10 @@
 
     .info-value.gold {
       color: var(--accent-gold);
+      font-size: 22px;
     }
 
     .info-value.emerald {
-      color: var(--accent-emerald);
-    }
-
-    .toolbar-row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      gap: 8px;
-    }
-
-    .mini-btn {
-      height: 36px;
-      padding: 0 11px;
-      border-radius: 11px;
-      border: 1px solid var(--border-line);
-      background: var(--bg-card);
-      color: var(--text-main);
-      font-family: 'Noto Sans JP', sans-serif;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      white-space: nowrap;
-      transition: transform 0.08s ease, border-color 0.15s ease;
-    }
-
-    .mini-btn:active {
-      transform: scale(0.97);
-    }
-
-    .mini-btn.active-custom {
-      border-color: var(--accent-emerald);
       color: var(--accent-emerald);
     }
 
@@ -177,8 +143,6 @@
       width: 100%;
       height: 100%;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      grid-template-rows: repeat(5, 1fr);
       gap: 3px;
       position: relative;
       z-index: 1;
@@ -213,12 +177,10 @@
       transform: scale(0.95);
     }
 
-    /* 空きマスと同一行・同一列にあり、まとめて押し込めるピース */
     .tile-btn.pushable {
       border-color: rgba(251, 191, 36, 0.65);
     }
 
-    /* 今現在、正しい位置（val === i）にあるピースを明確にハイライト */
     .tile-btn.locked-correct {
       border-color: #34d399;
       box-shadow: inset 0 0 0 2px rgba(52, 211, 153, 0.55), 0 0 8px rgba(52, 211, 153, 0.35);
@@ -239,7 +201,6 @@
       width: 100%;
       height: 100%;
       background-repeat: no-repeat;
-      background-size: 500% 500%;
       pointer-events: none;
     }
 
@@ -258,7 +219,6 @@
       transition: opacity 0.2s ease, background 0.15s ease, color 0.15s ease;
     }
 
-    /* 正解位置にいるピースの番号バッジをエメラルドで強調＋✓表示 */
     .tile-btn.locked-correct .tile-badge {
       background: rgba(5, 150, 105, 0.92);
       color: #ecfdf5;
@@ -297,7 +257,7 @@
       position: absolute;
       inset: 8px;
       border-radius: 14px;
-      background: rgba(17, 13, 9, 0.72);
+      background: rgba(17, 13, 9, 0.74);
       backdrop-filter: blur(2px);
       display: none;
       flex-direction: column;
@@ -341,11 +301,6 @@
       box-shadow: 0 0 22px rgba(52, 211, 153, 0.65);
     }
 
-    .banner-title.fail {
-      color: #fff;
-      background: var(--accent-danger);
-    }
-
     .banner-sub {
       font-size: 14px;
       font-weight: 800;
@@ -379,10 +334,6 @@
 
     .view-art-btn:active {
       transform: scale(0.96);
-    }
-
-    .view-art-btn:hover {
-      background: rgba(251, 191, 36, 0.3);
     }
 
     .art-modal {
@@ -462,19 +413,13 @@
       100% { background-position: 0% 50%; }
     }
 
-    .action-row {
+    .shuffle-btn {
       width: 100%;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-    }
-
-    .action-btn {
-      height: 52px;
+      height: 48px;
       border: none;
-      border-radius: 15px;
+      border-radius: 14px;
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       cursor: pointer;
       color: #14100c;
@@ -482,20 +427,83 @@
       transition: transform 0.08s ease;
     }
 
-    .action-btn:active {
+    .shuffle-btn:active {
       transform: scale(0.98);
     }
 
-    .giveup-btn {
-      height: 52px;
-      padding: 0 14px;
-      border-radius: 15px;
-      border: 1px solid rgba(244, 63, 94, 0.45);
+    .size-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .size-btn {
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-line);
       background: var(--bg-card);
-      color: var(--accent-danger);
-      font-family: 'Noto Sans JP', sans-serif;
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
       font-size: 13px;
-      font-weight: 900;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .size-btn:active {
+      transform: scale(0.97);
+    }
+
+    .size-btn.active {
+      background: var(--accent-emerald);
+      color: #064e3b;
+      border-color: var(--accent-emerald);
+    }
+
+    .upload-row {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+
+    .upload-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border-line);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    .upload-btn:active {
+      transform: scale(0.98);
+    }
+
+    .upload-btn.active-custom {
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .reset-img-btn {
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-line);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
       cursor: pointer;
     }
 
@@ -542,10 +550,6 @@
       color: var(--accent-emerald);
     }
 
-    .status-msg span.danger {
-      color: var(--accent-danger);
-    }
-
     .shake {
       animation: shakeAnim 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
@@ -590,35 +594,37 @@
         <div class="info-value mono" id="timerVal">0.0s</div>
       </div>
       <div class="info-card">
-        <div class="info-label">連続クリア</div>
-        <div class="info-value gold mono" id="streakSecVal">0回 (0.0s)</div>
+        <div class="info-label">手数</div>
+        <div class="info-value gold mono" id="movesVal">0</div>
       </div>
       <div class="info-card">
-        <div class="info-label">ベストタイム</div>
+        <div class="info-label" id="bestCardLabel">ベスト (5×5)</div>
         <div class="info-value emerald mono" id="bestSecVal">--.-s</div>
       </div>
-    </div>
-
-    <div class="toolbar-row">
-      <button class="mini-btn" id="uploadBtn">🖼️ 画像をUP</button>
-      <button class="mini-btn" id="resetImgBtn" style="display:none;">🐾 動物に戻す</button>
-      <button class="mini-btn mono" id="movesVal">手数: 0</button>
     </div>
 
     <div class="stage-wrapper" id="stageWrapper">
       <div class="board-grid" id="boardGrid"></div>
       <canvas id="fxCanvas"></canvas>
       <div class="overlay-banner" id="overlayBanner">
-        <div class="banner-title clear" id="bannerTitle">CLEAR!!</div>
-        <div class="banner-sub mono" id="bannerSub">クリアタイム 14.2s</div>
+        <div class="banner-title clear" id="bannerTitle">1枚絵 完成!!</div>
+        <div class="banner-sub mono" id="bannerSub">クリアタイム 14.2s / 38手</div>
         <div class="banner-roast" id="bannerRoast">神の指先！！1枚の絵が完璧に合体！！</div>
         <button type="button" class="view-art-btn" id="viewArtBtn">🖼️ 完成した絵を見る</button>
       </div>
     </div>
 
-    <div class="action-row">
-      <button class="action-btn" id="shuffleBtn">🔀 シャッフル / 次の絵</button>
-      <button class="giveup-btn" id="giveupBtn">投了</button>
+    <button type="button" class="shuffle-btn" id="shuffleBtn">🔀 シャッフル / 次の絵</button>
+
+    <div class="size-row" role="group" aria-label="盤面サイズ選択">
+      <button type="button" class="size-btn" data-size="3">3×3</button>
+      <button type="button" class="size-btn" data-size="4">4×4</button>
+      <button type="button" class="size-btn active" data-size="5">5×5</button>
+    </div>
+
+    <div class="upload-row">
+      <button type="button" class="upload-btn" id="uploadBtn">🖼️ 画像をUP</button>
+      <button type="button" class="reset-img-btn" id="resetImgBtn" style="display:none;">動物に戻す</button>
     </div>
 
     <div class="bottom-status">
@@ -638,9 +644,9 @@
         streakKey: 'animal-slide-5x5_best_streak_v1'
       });
 
-      const BEST_TIME_KEY = 'animal-slide-5x5_best_sec_v1';
       const CUSTOM_IMG_KEY = 'animal-slide-5x5_custom_img_v1';
 
+      // Google 検索等でヒットする動物写真（3枚すべて確実に読み込めるURL＋フォールバック）
       const ANIMAL_PHOTO_PRESETS = [
         {
           label: 'キツネ（Unsplash）',
@@ -658,20 +664,14 @@
 
       const GOD_COMMENTS = [
         '神の指先！！まとめ押しで1枚の絵を瞬殺完成！！',
-        '天才かよ！！最短ルートで5×5を制覇！！',
+        '天才かよ！！最短ルートで盤面を制覇！！',
         '最高すぎ！！鳥肌モノの超絶パズルさばき！！'
       ];
 
       const CLEAR_COMMENTS = [
         'クリア！！1枚の絵がビシッと完成した！！',
         'ナイスパズル！！次の絵もテンポよくいこう！',
-        '見事な整頓！！連続記録と秒数を伸ばせ！'
-      ];
-
-      const GIVEUP_ROASTS = [
-        '甘すぎる！！1枚の絵を完成させる前に逃げるな！！',
-        '頭がフリーズした？まだ揃えられたぞ！',
-        '投了とか早すぎ！もう一回やり直し！'
+        '見事な整頓！！ベストタイム更新を狙え！'
       ];
 
       const boardGrid = document.getElementById('boardGrid');
@@ -685,8 +685,8 @@
       const uploadBtn = document.getElementById('uploadBtn');
       const resetImgBtn = document.getElementById('resetImgBtn');
       const shuffleBtn = document.getElementById('shuffleBtn');
-      const giveupBtn = document.getElementById('giveupBtn');
       const viewArtBtn = document.getElementById('viewArtBtn');
+      const sizeBtns = Array.from(document.querySelectorAll('.size-btn'));
 
       const artModal = document.getElementById('artModal');
       const artModalImg = document.getElementById('artModalImg');
@@ -694,9 +694,9 @@
       const closeArtModalBtn = document.getElementById('closeArtModalBtn');
 
       const timerVal = document.getElementById('timerVal');
-      const streakSecVal = document.getElementById('streakSecVal');
-      const bestSecVal = document.getElementById('bestSecVal');
       const movesVal = document.getElementById('movesVal');
+      const bestCardLabel = document.getElementById('bestCardLabel');
+      const bestSecVal = document.getElementById('bestSecVal');
       const stateBadge = document.getElementById('stateBadge');
       const correctCountLabel = document.getElementById('correctCountLabel');
       const statusMsg = document.getElementById('statusMsg');
@@ -758,28 +758,19 @@
         playTone(pitch, 'triangle', 0.06, 0.12, 0, pitch * 1.45);
       }
 
-      function playClearSound(isGod, combo) {
-        const semitone = Math.min(combo, 12);
-        const base = 523.25 * Math.pow(1.059463, semitone);
-        playTone(base, 'triangle', 0.16, 0.22, 0);
-        playTone(base * 1.25, 'triangle', 0.18, 0.22, 0.07);
-        playTone(base * 1.5, 'triangle', 0.24, 0.24, 0.14);
+      function playClearSound(isGod) {
+        playTone(523.25, 'triangle', 0.16, 0.22, 0);
+        playTone(659.25, 'triangle', 0.18, 0.22, 0.07);
+        playTone(783.99, 'triangle', 0.24, 0.24, 0.14);
         if (isGod) {
-          playTone(base * 2.0, 'sine', 0.45, 0.28, 0.21);
+          playTone(1046.5, 'sine', 0.45, 0.28, 0.21);
         }
       }
 
-      function playFailSound() {
-        playTone(165, 'sawtooth', 0.22, 0.2, 0, 95);
-        playTone(120, 'sawtooth', 0.35, 0.22, 0.14, 58);
-      }
-
       // =========================================================================
-      // パズル状態・まとめ押し移動・正解位置ハイライト
+      // パズル状態・サイズ別ベストタイム・まとめて押し込み
       // =========================================================================
-      const SIZE = 5;
-      const TOTAL = SIZE * SIZE; // 0..23 ピース、24 が空きマス
-
+      let gridSize = 5; // 3 | 4 | 5
       let tiles = [];
       let moves = 0;
       let isCleared = false;
@@ -787,9 +778,7 @@
       let timerRunning = true;
       let lastTick = performance.now();
 
-      let comboCount = 0;
-      let streakTotalSec = 0;
-      let bestClearSec = loadBestSec();
+      let clearCount = 0;
       let customImageUrl = loadCustomImage();
       let presetIdx = 0;
       let activeArtworkUrl = customImageUrl || ANIMAL_PHOTO_PRESETS[0].url;
@@ -797,6 +786,44 @@
 
       let particles = [];
       let shockwaves = [];
+
+      function getBestTimeKey(size) {
+        return `animal-slide-${size}x${size}_best_sec_v1`;
+      }
+
+      function loadBestSec(size) {
+        try {
+          const v = localStorage.getItem(getBestTimeKey(size));
+          const n = v ? parseFloat(v) : NaN;
+          return Number.isFinite(n) && n > 0 ? n : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function saveBestSec(size, sec) {
+        try {
+          localStorage.setItem(getBestTimeKey(size), sec.toFixed(1));
+        } catch (_) {}
+      }
+
+      function loadCustomImage() {
+        try {
+          return localStorage.getItem(CUSTOM_IMG_KEY) || '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function saveCustomImage(dataUrl) {
+        try {
+          if (dataUrl) {
+            localStorage.setItem(CUSTOM_IMG_KEY, dataUrl);
+          } else {
+            localStorage.removeItem(CUSTOM_IMG_KEY);
+          }
+        } catch (_) {}
+      }
 
       function resizeFxCanvas() {
         const rect = stageWrapper.getBoundingClientRect();
@@ -916,40 +943,6 @@
         requestAnimationFrame(renderFx);
       }
 
-      function loadBestSec() {
-        try {
-          const v = localStorage.getItem(BEST_TIME_KEY);
-          const n = v ? parseFloat(v) : NaN;
-          return Number.isFinite(n) && n > 0 ? n : null;
-        } catch (_) {
-          return null;
-        }
-      }
-
-      function saveBestSec(sec) {
-        try {
-          localStorage.setItem(BEST_TIME_KEY, sec.toFixed(1));
-        } catch (_) {}
-      }
-
-      function loadCustomImage() {
-        try {
-          return localStorage.getItem(CUSTOM_IMG_KEY) || '';
-        } catch (_) {
-          return '';
-        }
-      }
-
-      function saveCustomImage(dataUrl) {
-        try {
-          if (dataUrl) {
-            localStorage.setItem(CUSTOM_IMG_KEY, dataUrl);
-          } else {
-            localStorage.removeItem(CUSTOM_IMG_KEY);
-          }
-        } catch (_) {}
-      }
-
       function refreshArtworkSource() {
         if (customImageUrl) {
           activeArtworkUrl = customImageUrl;
@@ -959,26 +952,29 @@
         } else {
           const preset = ANIMAL_PHOTO_PRESETS[presetIdx % ANIMAL_PHOTO_PRESETS.length];
           activeArtworkUrl = preset.url;
-          activeArtworkCaption = preset.label;
+          activeArtworkCaption = `${preset.label}（${presetIdx + 1}/${ANIMAL_PHOTO_PRESETS.length}）`;
           uploadBtn.classList.remove('active-custom');
           resetImgBtn.style.display = 'none';
         }
       }
 
       function countCorrectPositions() {
+        const total = gridSize * gridSize;
         let count = 0;
-        for (let i = 0; i < TOTAL - 1; i++) {
+        for (let i = 0; i < total - 1; i++) {
           if (tiles[i] === i) count += 1;
         }
         return count;
       }
 
       function updateStatsUI() {
+        const totalPieces = gridSize * gridSize - 1;
+        const bestSec = loadBestSec(gridSize);
         timerVal.textContent = `${elapsedSec.toFixed(1)}s`;
-        streakSecVal.textContent = `${comboCount}回 (${streakTotalSec.toFixed(1)}s)`;
-        bestSecVal.textContent = bestClearSec !== null ? `${bestClearSec.toFixed(1)}s` : '--.-s';
-        movesVal.textContent = `手数: ${moves}`;
-        correctCountLabel.textContent = `正解位置: ${countCorrectPositions()} / 24`;
+        movesVal.textContent = `${moves}`;
+        bestCardLabel.textContent = `ベスト (${gridSize}×${gridSize})`;
+        bestSecVal.textContent = bestSec !== null ? `${bestSec.toFixed(1)}s` : '--.-s';
+        correctCountLabel.textContent = `正解位置: ${countCorrectPositions()} / ${totalPieces}`;
       }
 
       function triggerFlash(color, duration = 260) {
@@ -991,26 +987,25 @@
         });
       }
 
-      // 空きマスと同一行または同一列にあるピースをまとめて押し込む経路を返す
       function getPushIndices(targetIdx, emptyIdx) {
         if (targetIdx === emptyIdx) return [];
-        const er = Math.floor(emptyIdx / SIZE);
-        const ec = emptyIdx % SIZE;
-        const tr = Math.floor(targetIdx / SIZE);
-        const tc = targetIdx % SIZE;
+        const er = Math.floor(emptyIdx / gridSize);
+        const ec = emptyIdx % gridSize;
+        const tr = Math.floor(targetIdx / gridSize);
+        const tc = targetIdx % gridSize;
 
         const path = [];
         if (tr === er) {
           const step = tc < ec ? -1 : 1;
           for (let c = ec + step; ; c += step) {
-            const idx = er * SIZE + c;
+            const idx = er * gridSize + c;
             path.push(idx);
             if (c === tc) break;
           }
         } else if (tc === ec) {
           const step = tr < er ? -1 : 1;
           for (let r = er + step; ; r += step) {
-            const idx = r * SIZE + ec;
+            const idx = r * gridSize + ec;
             path.push(idx);
             if (r === tr) break;
           }
@@ -1018,42 +1013,44 @@
         return path;
       }
 
-      function createShuffledBoard() {
-        const arr = Array.from({ length: TOTAL }, (_, i) => i);
-        let emptyIdx = TOTAL - 1;
+      function createShuffledBoard(size) {
+        const total = size * size;
+        const arr = Array.from({ length: total }, (_, i) => i);
+        let emptyIdx = total - 1;
         let prevEmpty = -1;
-        const shuffleSteps = 120;
+        const shuffleSteps = size === 3 ? 45 : size === 4 ? 85 : 125;
 
         for (let step = 0; step < shuffleSteps; step++) {
-          const r = Math.floor(emptyIdx / SIZE);
-          const c = emptyIdx % SIZE;
+          const r = Math.floor(emptyIdx / size);
+          const c = emptyIdx % size;
           const candidates = [];
-          if (r > 0) candidates.push((r - 1) * SIZE + c);
-          if (r < SIZE - 1) candidates.push((r + 1) * SIZE + c);
-          if (c > 0) candidates.push(r * SIZE + (c - 1));
-          if (c < SIZE - 1) candidates.push(r * SIZE + (c + 1));
+          if (r > 0) candidates.push((r - 1) * size + c);
+          if (r < size - 1) candidates.push((r + 1) * size + c);
+          if (c > 0) candidates.push(r * size + (c - 1));
+          if (c < size - 1) candidates.push(r * size + (c + 1));
 
           const filtered = candidates.filter((idx) => idx !== prevEmpty);
           const pick = filtered[Math.floor(Math.random() * filtered.length)];
           arr[emptyIdx] = arr[pick];
-          arr[pick] = TOTAL - 1;
+          arr[pick] = total - 1;
           prevEmpty = emptyIdx;
           emptyIdx = pick;
         }
 
-        if (isSolved(arr)) {
-          const p = emptyIdx >= SIZE ? emptyIdx - SIZE : emptyIdx + SIZE;
+        if (isSolved(arr, size)) {
+          const p = emptyIdx >= size ? emptyIdx - size : emptyIdx + size;
           arr[emptyIdx] = arr[p];
-          arr[p] = TOTAL - 1;
+          arr[p] = total - 1;
         }
         return arr;
       }
 
-      function isSolved(arr) {
-        for (let i = 0; i < TOTAL - 1; i++) {
+      function isSolved(arr, size = gridSize) {
+        const total = size * size;
+        for (let i = 0; i < total - 1; i++) {
           if (arr[i] !== i) return false;
         }
-        return arr[TOTAL - 1] === TOTAL - 1;
+        return arr[total - 1] === total - 1;
       }
 
       function startNewPuzzle(playSoundEffect = true, cyclePreset = false) {
@@ -1065,7 +1062,10 @@
         }
         refreshArtworkSource();
 
-        tiles = createShuffledBoard();
+        boardGrid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+        boardGrid.style.gridTemplateRows = `repeat(${gridSize}, 1fr)`;
+
+        tiles = createShuffledBoard(gridSize);
         moves = 0;
         elapsedSec = 0;
         timerRunning = true;
@@ -1082,28 +1082,28 @@
       }
 
       function checkAndHandleClear() {
-        if (!isSolved(tiles)) return;
+        if (!isSolved(tiles, gridSize)) return;
 
         isCleared = true;
         timerRunning = false;
         boardGrid.classList.add('solved-seamless');
         renderBoard();
 
-        comboCount += 1;
-        streakTotalSec = +(streakTotalSec + elapsedSec).toFixed(1);
-        shell.updateStreak(comboCount);
+        clearCount += 1;
+        shell.updateStreak(clearCount);
 
-        const isGod = elapsedSec <= 25.0;
+        const godLimit = gridSize === 3 ? 10 : gridSize === 4 ? 18 : 25;
+        const isGod = elapsedSec <= godLimit;
         if (typeof shell.vibrateSuccess === 'function') {
-          shell.vibrateSuccess(isGod || comboCount >= 3);
+          shell.vibrateSuccess(isGod);
         }
 
-        if (bestClearSec === null || elapsedSec < bestClearSec) {
-          bestClearSec = +elapsedSec.toFixed(1);
-          saveBestSec(bestClearSec);
+        const prevBest = loadBestSec(gridSize);
+        if (prevBest === null || elapsedSec < prevBest) {
+          saveBestSec(gridSize, elapsedSec);
         }
 
-        playClearSound(isGod, comboCount);
+        playClearSound(isGod);
         triggerFlash(isGod ? '#fbbf24' : '#34d399', isGod ? 380 : 260);
         spawnDynamicCelebration(isGod);
 
@@ -1113,48 +1113,20 @@
 
         bannerTitle.textContent = isGod ? 'GOD COMPLETE!!' : '1枚絵 完成!!';
         bannerTitle.className = `banner-title ${isGod ? 'god' : 'clear'}`;
-        bannerSub.textContent = `クリアタイム ${elapsedSec.toFixed(1)}s（${moves}手）`;
+        bannerSub.textContent = `${gridSize}×${gridSize} / ${elapsedSec.toFixed(1)}s / ${moves}手`;
         const pool = isGod ? GOD_COMMENTS : CLEAR_COMMENTS;
         bannerRoast.textContent = pool[Math.floor(Math.random() * pool.length)];
         overlayBanner.classList.add('show');
 
         stateBadge.textContent = isGod ? 'GOD' : 'CLEAR';
-        statusMsg.innerHTML = `<span>${comboCount}連続クリア‼️</span> 累計 ${streakTotalSec.toFixed(1)}s で1枚絵完成！`;
+        statusMsg.innerHTML = `<span>${gridSize}×${gridSize} 1枚絵完成！</span>（${elapsedSec.toFixed(1)}s / ${moves}手）`;
         updateStatsUI();
       }
 
-      function handleGiveUp() {
-        if (isCleared) {
-          startNewPuzzle(true, true);
-          return;
-        }
-        const prevStreak = comboCount;
-        timerRunning = false;
-        comboCount = 0;
-        streakTotalSec = 0;
-        shell.updateStreak(0);
-
-        playFailSound();
-        triggerFlash('#f43f5e', 260);
-        gameContainer.classList.remove('shake');
-        void gameContainer.offsetWidth;
-        gameContainer.classList.add('shake');
-
-        bannerTitle.textContent = 'GIVE UP';
-        bannerTitle.className = 'banner-title fail';
-        bannerSub.textContent = `経過 ${elapsedSec.toFixed(1)}s / ${moves}手`;
-        bannerRoast.textContent = GIVEUP_ROASTS[Math.floor(Math.random() * GIVEUP_ROASTS.length)];
-        overlayBanner.classList.add('show');
-
-        stateBadge.textContent = 'RESET';
-        statusMsg.innerHTML = `<span class="danger">${prevStreak}連続</span> でリセット。シャッフルで再挑戦！`;
-        updateStatsUI();
-      }
-
-      // 空きマスから targetIdx までのピースをまとめて押し込む
       function pushTowardsEmpty(targetIdx) {
         if (!timerRunning || isCleared) return;
-        const emptyIdx = tiles.indexOf(TOTAL - 1);
+        const total = gridSize * gridSize;
+        const emptyIdx = tiles.indexOf(total - 1);
         const path = getPushIndices(targetIdx, emptyIdx);
         if (path.length === 0) return;
 
@@ -1163,7 +1135,7 @@
           tiles[hole] = tiles[idx];
           hole = idx;
         }
-        tiles[hole] = TOTAL - 1;
+        tiles[hole] = total - 1;
 
         moves += 1;
         playSlideSound(path.length);
@@ -1173,21 +1145,23 @@
       }
 
       function renderBoard() {
-        const emptyIdx = tiles.indexOf(TOTAL - 1);
-        const er = Math.floor(emptyIdx / SIZE);
-        const ec = emptyIdx % SIZE;
+        const total = gridSize * gridSize;
+        const emptyIdx = tiles.indexOf(total - 1);
+        const er = Math.floor(emptyIdx / gridSize);
+        const ec = emptyIdx % gridSize;
+        const bgSizePct = `${gridSize * 100}% ${gridSize * 100}%`;
         boardGrid.innerHTML = '';
 
-        for (let i = 0; i < TOTAL; i++) {
+        for (let i = 0; i < total; i++) {
           const val = tiles[i];
-          const r = Math.floor(i / SIZE);
-          const c = i % SIZE;
+          const r = Math.floor(i / gridSize);
+          const c = i % gridSize;
 
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'tile-btn';
 
-          const isLastPiece = val === TOTAL - 1;
+          const isLastPiece = val === total - 1;
           if (isLastPiece && !isCleared) {
             btn.classList.add('empty-slot');
           } else {
@@ -1203,10 +1177,11 @@
 
             const sliceDiv = document.createElement('div');
             sliceDiv.className = 'tile-slice';
-            const srcRow = Math.floor(val / SIZE);
-            const srcCol = val % SIZE;
+            const srcRow = Math.floor(val / gridSize);
+            const srcCol = val % gridSize;
             sliceDiv.style.backgroundImage = `url("${activeArtworkUrl}")`;
-            sliceDiv.style.backgroundPosition = `${(srcCol / (SIZE - 1)) * 100}% ${(srcRow / (SIZE - 1)) * 100}%`;
+            sliceDiv.style.backgroundSize = bgSizePct;
+            sliceDiv.style.backgroundPosition = `${(srcCol / (gridSize - 1)) * 100}% ${(srcRow / (gridSize - 1)) * 100}%`;
             btn.appendChild(sliceDiv);
 
             const badge = document.createElement('span');
@@ -1231,22 +1206,33 @@
         }
       }
 
-      // 矢印キー：空きマス側へ1つ（または連続で）押し込む
+      sizeBtns.forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const nextSize = parseInt(btn.dataset.size, 10);
+          if (![3, 4, 5].includes(nextSize)) return;
+          gridSize = nextSize;
+          sizeBtns.forEach((b) => b.classList.toggle('active', parseInt(b.dataset.size, 10) === gridSize));
+          startNewPuzzle(true, false);
+        });
+      });
+
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && artModal.classList.contains('open')) {
           closeArtModal();
           return;
         }
         if (!timerRunning || isCleared) return;
-        const emptyIdx = tiles.indexOf(TOTAL - 1);
-        const er = Math.floor(emptyIdx / SIZE);
-        const ec = emptyIdx % SIZE;
+        const total = gridSize * gridSize;
+        const emptyIdx = tiles.indexOf(total - 1);
+        const er = Math.floor(emptyIdx / gridSize);
+        const ec = emptyIdx % gridSize;
         let targetIdx = -1;
 
-        if (e.key === 'ArrowUp' && er < SIZE - 1) targetIdx = (er + 1) * SIZE + ec;
-        else if (e.key === 'ArrowDown' && er > 0) targetIdx = (er - 1) * SIZE + ec;
-        else if (e.key === 'ArrowLeft' && ec < SIZE - 1) targetIdx = er * SIZE + (ec + 1);
-        else if (e.key === 'ArrowRight' && ec > 0) targetIdx = er * SIZE + (ec - 1);
+        if (e.key === 'ArrowUp' && er < gridSize - 1) targetIdx = (er + 1) * gridSize + ec;
+        else if (e.key === 'ArrowDown' && er > 0) targetIdx = (er - 1) * gridSize + ec;
+        else if (e.key === 'ArrowLeft' && ec < gridSize - 1) targetIdx = er * gridSize + (ec + 1);
+        else if (e.key === 'ArrowRight' && ec > 0) targetIdx = er * gridSize + (ec - 1);
 
         if (targetIdx !== -1) {
           e.preventDefault();
@@ -1256,7 +1242,7 @@
 
       function openArtModal() {
         artModalImg.src = activeArtworkUrl;
-        artModalCaption.textContent = `${activeArtworkCaption}（5×5 完成ビュー）`;
+        artModalCaption.textContent = `${activeArtworkCaption}（${gridSize}×${gridSize} 完成ビュー）`;
         artModal.classList.add('open');
       }
 
@@ -1325,11 +1311,6 @@
       shuffleBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         startNewPuzzle(true, true);
-      });
-
-      giveupBtn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        handleGiveUp();
       });
 
       startNewPuzzle(false, false);
