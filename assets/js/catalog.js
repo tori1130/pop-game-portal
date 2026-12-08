@@ -41,14 +41,14 @@ window.PORTAL_GAMES = [
     thumbFg: '#082f49',
     glyph: '🎲'
   },
-  {
+　{
     id: 'animal-slide-5x5',
     rank: 4,
     hot: true,
     category: 'パズル',
     title: '5×5 どうぶつスライド',
-    tag: 'カスタム画像対応スライドパズル',
-    description: '動物の絵柄を揃える5×5スライドパズル。タイム計測・連続クリア・自作画像UP対応！',
+    tag: '完成で1枚の絵になるスライドパズル',
+    description: 'ピースを揃えると1枚の動物イラスト（またはUPした1枚の絵）が完成する5×5スライドパズル！',
     url: './games/animal-slide-5x5/index.html',
     streakKey: 'animal-slide-5x5_best_streak_v1',
     thumbBg: '#1a140e',
