@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>POP! | 1タップで遊べるミニゲーム集</title>
+  <title>POP!</title>
   <link rel="stylesheet" href="./assets/css/portal.css" />
   <script>
     (function () {
@@ -17,44 +17,32 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./index.html">✨ POP!</a>
+      <a class="brand" href="./index.html">POP!</a>
       <div class="header-actions">
-        <a class="btn" href="#rankingSection">ゲーム一覧</a>
+        <a class="btn" href="#catalogSection">ゲーム一覧・検索</a>
         <button id="themeToggle" class="btn" type="button">🌙 ダーク</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="intro-bar">
-      <div>
-        <h1 class="intro-title">POP!</h1>
-        <p class="intro-sub">1タップで遊べるミニゲーム集。上のタブで直接選ぶか、下のランキングから開こう。</p>
-      </div>
-    </section>
+    <!-- 細長い1列のランダムボタン -->
+    <div class="random-strip-wrap">
+      <button id="randomTopBtn" class="random-wide-btn" type="button">
+        🎲 ランダムなゲームを遊ぶ
+      </button>
+    </div>
 
-    <!-- デフォルト：スライドプレイヤー（名前付きタブ＆ランダム切替を併設） -->
-    <section class="slide-stage-card" aria-label="スライドプレイヤー">
-      <div id="selectorStrip" class="selector-strip" role="tablist" aria-label="ゲーム選択タブ"></div>
-
-      <div class="stage-toolbar">
-        <div class="stage-current">
+    <!-- 常に全画面表示のゲームステージ（左上POP!リンク付き） -->
+    <section id="gameStage" class="fullscreen-stage" aria-label="ゲーム画面">
+      <div class="stage-top-overlay">
+        <a class="top-pop-link" href="./index.html">POP!</a>
+        <div class="stage-meta-pill">
           <span id="stageTitle">読み込み中...</span>
           <span id="stageBadge" class="rank-badge"></span>
         </div>
-        <div class="stage-controls">
-          <button id="randomBtn" type="button" title="別のゲームへ切替">🔀 次へ</button>
-          <a id="openSingleLink" href="./games/beer-pour/index.html">全画面で開く ↗</a>
-        </div>
       </div>
-
-      <div id="swipeArea" class="iframe-box">
-        <iframe id="slideFrame" title="ミニゲームプレイヤー" allow="autoplay"></iframe>
-      </div>
-
-      <div class="stage-hint">
-        上のゲーム名タブを直接タップするとすぐ切替できます（上下スワイプ / ←→キーでも移動可）
-      </div>
+      <iframe id="stageFrame" title="ゲームプレイヤー" allow="autoplay"></iframe>
     </section>
 
     <!-- 広告枠はコメントアウト -->
@@ -64,12 +52,16 @@
     </div>
     -->
 
-    <!-- ランキング順：1列2〜3個グリッド -->
-    <section id="rankingSection" aria-label="ゲームランキング">
-      <div class="section-head">
-        <h2>ランキング</h2>
+    <!-- 階層化＋検索対応のゲーム一覧 -->
+    <section id="catalogSection" class="catalog-section" aria-label="ゲーム一覧">
+      <div class="catalog-toolbar">
+        <h2>ゲーム一覧</h2>
+        <label class="search-box">
+          <span>🔍</span>
+          <input id="searchInput" type="search" placeholder="ゲーム名・ジャンルで検索..." autocomplete="off" />
+        </label>
       </div>
-      <div id="gameGrid" class="game-grid"></div>
+      <div id="groupedCatalog"></div>
     </section>
 
     <!-- 広告枠はコメントアウト -->
@@ -80,9 +72,14 @@
     -->
   </main>
 
+  <!-- 画面右下に常に表示される「次へ」ボタン -->
+  <button id="floatingNextBtn" class="floating-next-btn" type="button">
+    次へ 🎲
+  </button>
+
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>© POP!</span>
+      <span>POP!</span>
       <div class="footer-links">
         <a href="./privacy.html">プライバシーポリシー</a>
         <a href="./about.html">運営者情報・お問い合わせ</a>
@@ -107,106 +104,109 @@
     syncThemeButton();
 
     const games = window.PortalRank.getSortedGames();
-    const selectorStrip = document.getElementById('selectorStrip');
-    const slideFrame = document.getElementById('slideFrame');
+    const stageFrame = document.getElementById('stageFrame');
     const stageTitle = document.getElementById('stageTitle');
     const stageBadge = document.getElementById('stageBadge');
-    const openSingleLink = document.getElementById('openSingleLink');
-    const gameGrid = document.getElementById('gameGrid');
+    const groupedCatalog = document.getElementById('groupedCatalog');
+    const searchInput = document.getElementById('searchInput');
 
     let currentIdx = 0;
 
-    function applyBadgeClass(el, badge) {
+    function applyBadge(el, badge) {
       el.className = `rank-badge badge-${badge.type}`;
       el.textContent = badge.text;
     }
 
-    function renderPills() {
-      selectorStrip.innerHTML = games.map((g, i) => `
-        <button
-          type="button"
-          role="tab"
-          aria-selected="${i === currentIdx}"
-          class="game-pill ${i === currentIdx ? 'active' : ''}"
-          data-index="${i}"
-        >
-          <span>${g.glyph}</span>
-          <span>${g.title}</span>
-        </button>
-      `).join('');
-
-      selectorStrip.querySelectorAll('.game-pill').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectGame(Number(btn.dataset.index));
-        });
-      });
-    }
-
-    function selectGame(nextIdx) {
+    function loadGameAt(idx) {
       if (!games.length) return;
-      currentIdx = (nextIdx + games.length) % games.length;
+      currentIdx = ((idx % games.length) + games.length) % games.length;
       const g = games[currentIdx];
       const badge = window.PortalRank.getRankBadge(g);
 
-      slideFrame.classList.add('switching');
+      stageFrame.classList.add('anim-out');
       setTimeout(() => {
-        slideFrame.src = g.url;
+        stageFrame.src = g.url;
         stageTitle.textContent = `${g.glyph} ${g.title}`;
-        applyBadgeClass(stageBadge, badge);
-        openSingleLink.href = g.url;
-        slideFrame.classList.remove('switching');
-      }, 130);
-
-      renderPills();
+        applyBadge(stageBadge, badge);
+        stageFrame.classList.remove('anim-out');
+      }, 170);
     }
 
-    document.getElementById('randomBtn').addEventListener('click', () => {
-      if (games.length <= 1) return;
-      let next = Math.floor(Math.random() * games.length);
-      if (next === currentIdx) next = (currentIdx + 1) % games.length;
-      selectGame(next);
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        selectGame(currentIdx + 1);
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        selectGame(currentIdx - 1);
+    function playRandomGame(scrollToStage = false) {
+      if (games.length <= 1) {
+        loadGameAt(0);
+        return;
       }
+      let next = Math.floor(Math.random() * games.length);
+      if (next === currentIdx) {
+        next = (currentIdx + 1) % games.length;
+      }
+      loadGameAt(next);
+      if (scrollToStage) {
+        document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    document.getElementById('randomTopBtn').addEventListener('click', () => playRandomGame(true));
+    document.getElementById('floatingNextBtn').addEventListener('click', () => playRandomGame(false));
+
+    function renderGroupedCatalog(keyword = '') {
+      const q = keyword.trim().toLowerCase();
+      const filtered = q
+        ? games.filter((g) =>
+            g.title.toLowerCase().includes(q) ||
+            g.category.toLowerCase().includes(q) ||
+            g.tag.toLowerCase().includes(q) ||
+            g.description.toLowerCase().includes(q)
+          )
+        : games;
+
+      if (!filtered.length) {
+        groupedCatalog.innerHTML = '<p style="color:var(--muted);">該当するゲームが見つからないぞ。</p>';
+        return;
+      }
+
+      const groups = new Map();
+      filtered.forEach((g) => {
+        const cat = g.category || 'その他';
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push(g);
+      });
+
+      groupedCatalog.innerHTML = Array.from(groups.entries()).map(([cat, list]) => `
+        <div class="category-group">
+          <h3 class="category-heading">${cat}</h3>
+          <div class="game-grid">
+            ${list.map((g) => {
+              const badge = window.PortalRank.getRankBadge(g);
+              return `
+                <article class="game-card">
+                  <a href="${g.url}" class="thumb-box" style="background:${g.thumbBg};color:${g.thumbFg};">
+                    <span class="rank-badge badge-${badge.type}">${badge.text}</span>
+                    <span>${g.glyph}</span>
+                  </a>
+                  <div class="card-body">
+                    <div>
+                      <div class="card-tag">${g.tag}</div>
+                      <h4 class="card-title">${g.title}</h4>
+                      <p class="card-desc">${g.description}</p>
+                    </div>
+                    <a class="card-open-btn" href="${g.url}">遊ぶ</a>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      renderGroupedCatalog(e.target.value);
     });
 
-    const swipeArea = document.getElementById('swipeArea');
-    let startY = 0;
-    swipeArea.addEventListener('touchstart', (e) => {
-      startY = e.touches[0].clientY;
-    }, { passive: true });
-    swipeArea.addEventListener('touchend', (e) => {
-      const dy = e.changedTouches[0].clientY - startY;
-      if (dy < -55) selectGame(currentIdx + 1);
-      else if (dy > 55) selectGame(currentIdx - 1);
-    }, { passive: true });
-
-    gameGrid.innerHTML = games.map((g, i) => {
-      const badge = window.PortalRank.getRankBadge(g);
-      return `
-        <article class="game-card">
-          <a href="${g.url}" class="thumb-box" style="background:${g.thumbBg};color:${g.thumbFg};">
-            <span class="rank-badge badge-${badge.type}">${badge.text}</span>
-            <span>${g.glyph}</span>
-          </a>
-          <div class="card-body">
-            <div>
-              <div class="card-tag">${g.tag}</div>
-              <h3 class="card-title">${g.title}</h3>
-              <p class="card-desc">${g.description}</p>
-            </div>
-            <a class="card-open-btn" href="${g.url}">遊ぶ</a>
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    selectGame(0);
+    loadGameAt(0);
+    renderGroupedCatalog('');
   </script>
 </body>
 </html>
