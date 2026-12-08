@@ -587,6 +587,7 @@
       let state = STATE.IDLE;
       let comboCount = 0;
       let bestDistance = null;
+      let hasSlashedThisRound = false;
 
       const MAX_DIST_M = 12.0;
       const OK_THRESHOLD_M = 2.00;
@@ -816,6 +817,7 @@
 
         clearEffects();
         state = STATE.RUNNING;
+        hasSlashedThisRound = false;
         samuraiPose = 'READY';
         slashAnimTimer = 0;
         currentDistM = MAX_DIST_M;
@@ -838,6 +840,7 @@
       function executeSlash() {
         if (state !== STATE.RUNNING) return;
         state = STATE.RESULT;
+        hasSlashedThisRound = true;
 
         const w = stageWrapper.clientWidth;
         const h = stageWrapper.clientHeight;
@@ -1326,7 +1329,7 @@
             drawShuriken(half.x, half.y, shurikenRadius, half.angle, true, isLight, half.side);
             ctx.restore();
           }
-        } else {
+        } else if (!hasSlashedThisRound) {
           if (state === STATE.RUNNING) {
             const grad = ctx.createLinearGradient(targetX, targetY, targetX + 100, targetY);
             grad.addColorStop(0, isInZone ? 'rgba(52, 211, 153, 0.45)' : 'rgba(251, 191, 36, 0.42)');
