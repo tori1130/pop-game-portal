@@ -78,7 +78,7 @@
     });
     syncThemeButton();
 
-    const games = window.PortalRank.getSortedGames();
+    const games = window.PortalCatalog.getSortedGames();
     const gameGrid = document.getElementById('gameGrid');
 
     document.getElementById('randomPlayBtn').addEventListener('click', () => {
@@ -88,7 +88,7 @@
     });
 
     gameGrid.innerHTML = games.map((g) => {
-      const badge = window.PortalRank.getRankBadge(g);
+      const badge = window.PortalCatalog.getRankBadge(g);
       return `
         <article class="game-card">
           <a href="${g.url}" class="thumb-box" style="background:${g.thumbBg};color:${g.thumbFg};">
