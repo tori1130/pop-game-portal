@@ -77,7 +77,7 @@
       z-index: 2;
     }
 
-    /* 上部2カラム情報カード（参照画像スタイル） */
+    /* 上部2カラム情報カード */
     .top-cards {
       width: 100%;
       display: grid;
@@ -111,7 +111,7 @@
       color: var(--text-main);
     }
 
-    /* メインステージ（縁の変な色・シャドウを排したクリーン枠） */
+    /* メインステージ */
     .stage-wrapper {
       width: 100%;
       aspect-ratio: 1 / 1;
@@ -238,7 +238,7 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* アクションボタン（参照画像スタイルのゴールドグラデーション） */
+    /* アクションボタン */
     .action-btn {
       width: 100%;
       height: 60px;
@@ -270,7 +270,7 @@
       border: 1px solid var(--accent-gold);
     }
 
-    /* 下部コンパクトステータスカード（参照画像スタイル） */
+    /* 下部コンパクトステータスカード */
     .bottom-status {
       width: 100%;
       background: var(--bg-card);
@@ -369,7 +369,7 @@
         <span id="bestRecordText">ベスト記録: --.--m</span>
       </div>
       <div class="status-msg" id="statusMsg">
-        刃を <span>0.00m 〜 2.0m</span> の間で斬り落とせ。
+        手裏剣を <span>0.00m 〜 2.0m</span> の間で斬り落とせ。
       </div>
     </div>
   </main>
@@ -445,12 +445,15 @@
       }
 
       function playStartSound() {
-        playTone(320, 'triangle', 0.12, 0.14, 0, 640);
+        // 鯉口を切る音＋手裏剣の風切り音
+        playTone(480, 'triangle', 0.11, 0.14, 0, 880);
+        playTone(1100, 'sine', 0.14, 0.08, 0.04, 620);
       }
 
       function playSlashSound(tier, combo) {
-        playTone(1500, 'sawtooth', 0.16, 0.24, 0, 140);
-        playTone(920, 'square', 0.12, 0.12, 0.03, 220);
+        // 鋭い抜刀音＋金属の両断音
+        playTone(1650, 'sawtooth', 0.16, 0.24, 0, 140);
+        playTone(2200, 'triangle', 0.10, 0.16, 0.02, 740);
 
         const semitoneBoost = Math.min(combo, 12);
         const base = 523.25 * Math.pow(1.059463, semitoneBoost);
@@ -497,25 +500,33 @@
       let speedMps = BASE_SPEED_MPS * speedMultiplier;
 
       let currentDistM = MAX_DIST_M;
+      let shurikenAngle = 0;
       let hideCoverAlpha = 0;
       let lastTimestamp = 0;
+      let elapsedTime = 0;
 
+      // 侍モーション用パラメータ
+      let samuraiPose = 'READY'; // 'READY' | 'SLASHED' | 'HIT'
+      let slashAnimTimer = 0;    // 斬撃直後の残光・踏み込み演出用
+
+      // 演出配列
       let particles = [];
       let shockwaves = [];
       let slashBursts = [];
+      let splitHalves = []; // 真っ二つに割れた手裏剣の破片
       let rainDrops = [];
 
       const GOD_COMMENTS = [
         '神の指先！！倍率キープのまま次へ！',
-        '天才かよ！！空間ごと断ち割った！',
+        '天才かよ！！手裏剣を空間ごと両断！',
         '最高すぎ！！限界突破の剣筋！',
         '鳥肌モノ！！人間やめてるだろ！'
       ];
 
       const GREAT_COMMENTS = [
-        'グレート！！ギリギリ攻めたキレ味！',
+        'グレート！！見事に真っ二つ！',
         '鋭い踏み込み！！あと少しでGODだ！',
-        '見事な間合い！！リズム完璧！',
+        '見事な居合い！！リズム完璧！',
         'キレキレ！！この調子で押し切れ！'
       ];
 
@@ -527,16 +538,16 @@
       ];
 
       const EARLY_ROASTS = [
-        'ビビりすぎ。まだ全然遠い。',
-        '早漏抜刀。落ち着け。',
-        '目測ガバガバ。空気斬ってどうする。',
+        'ビビりすぎ。手裏剣まだ全然遠い。',
+        '早漏抜刀。空振りしてどうする。',
+        '目測ガバガバ。空気斬ってドヤ顔。',
         '甘すぎる。ギリギリまで引きつけろ。'
       ];
 
       const LATE_ROASTS = [
-        '遅すぎ。もう斬られてるぞ。',
+        '遅すぎ。眉間に手裏剣刺さったぞ。',
         '欲張りすぎ。反応速度おじいちゃん。',
-        '寝てた？完全に通り過ぎた。',
+        '寝てた？完全に被弾した。',
         '判断が遅い！即・敗北！'
       ];
 
@@ -555,6 +566,34 @@
         return +(Math.min(currentMult + gain, 3.50)).toFixed(2);
       }
 
+      // 真っ二つに割れた手裏剣の半身を生成
+      function spawnSplitShuriken(x, y, angle, tier) {
+        const boost = tier === 'GOD' ? 1.35 : tier === 'GREAT' ? 1.15 : 1.0;
+        splitHalves = [
+          {
+            x,
+            y: y - 4,
+            vx: 95 * boost,
+            vy: -210 * boost,
+            angle,
+            vRot: -7.5,
+            side: -1,
+            alpha: 1
+          },
+          {
+            x,
+            y: y + 4,
+            vx: 110 * boost,
+            vy: 150 * boost,
+            angle,
+            vRot: 8.5,
+            side: 1,
+            alpha: 1
+          }
+        ];
+      }
+
+      // 斬撃エフェクト生成
       function spawnSlashBurst(x, y, w, h, tier) {
         const isGod = tier === 'GOD';
         const isGreat = tier === 'GREAT';
@@ -580,14 +619,15 @@
           });
         }
 
+        // 侍から手裏剣へ抜ける主斬撃ライン
         slashBursts.push({
-          x: w * 0.5,
-          y: h * 0.5,
-          angle: isGod ? -0.42 : -0.55,
-          len: Math.max(w, h) * 1.25,
-          width: isGod ? 18 : isGreat ? 11 : 6,
-          alpha: isGod ? 0.95 : 0.7,
-          decay: 2.8,
+          x: x - 20,
+          y: y,
+          angle: isGod ? -0.38 : -0.48,
+          len: Math.max(w, h) * 1.15,
+          width: isGod ? 18 : isGreat ? 11 : 7,
+          alpha: isGod ? 0.95 : 0.78,
+          decay: 2.6,
           color: '#ffffff',
           glow: isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399'
         });
@@ -671,17 +711,21 @@
         playStartSound();
 
         state = STATE.RUNNING;
+        samuraiPose = 'READY';
+        slashAnimTimer = 0;
         currentDistM = MAX_DIST_M;
+        shurikenAngle = 0;
         speedMultiplier = nextSpeedMultiplier;
         speedMps = BASE_SPEED_MPS * speedMultiplier;
 
         speedVal.textContent = `${speedMultiplier.toFixed(2)}x`;
         stateBadge.textContent = 'ACTIVE';
-        statusMsg.innerHTML = '刃を <span>0.00m 〜 2.0m</span> の間で斬り落とせ。';
+        statusMsg.innerHTML = '手裏剣を <span>0.00m 〜 2.0m</span> の間で斬り落とせ。';
         resultOverlay.classList.remove('show');
         gameContainer.classList.remove('shake');
         rainDrops = [];
         slashBursts = [];
+        splitHalves = [];
 
         actionBtn.textContent = '⚔️ 斬る！！';
         actionBtn.className = 'action-btn armed';
@@ -694,7 +738,11 @@
         const w = stageWrapper.clientWidth;
         const h = stageWrapper.clientHeight;
         const targetX = distToX(currentDistM, w);
-        const targetY = h * 0.52;
+        const targetY = h * 0.56;
+
+        // 侍を「斬り抜け残心ポーズ」に切り替え
+        samuraiPose = 'SLASHED';
+        slashAnimTimer = 1.0;
 
         if (currentDistM >= 0 && currentDistM <= OK_THRESHOLD_M) {
           let tier = 'OK';
@@ -721,6 +769,7 @@
           }
 
           playSlashSound(tier, comboCount);
+          spawnSplitShuriken(targetX, targetY, shurikenAngle, tier);
           spawnSlashBurst(targetX, targetY, w, h, tier);
           spawnSuccessParticles(targetX, targetY, tier);
 
@@ -746,14 +795,22 @@
           resultRoast.className = 'result-roast';
 
           stateBadge.textContent = tier;
-          statusMsg.innerHTML = `<span>${currentDistM.toFixed(2)}m</span> で成功！次回倍率 <span>${nextSpeedMultiplier.toFixed(2)}x</span>`;
+          statusMsg.innerHTML = `<span>${currentDistM.toFixed(2)}m</span> で両断！次回倍率 <span>${nextSpeedMultiplier.toFixed(2)}x</span>`;
 
           gameContainer.classList.remove('shake');
           void gameContainer.offsetWidth;
           gameContainer.classList.add('shake');
         } else {
+          // 早すぎ空振り（侍は空振りポーズのまま失敗）
           const isLate = currentDistM < 0;
-          handleFail(isLate ? pickRandom(LATE_ROASTS) : pickRandom(EARLY_ROASTS), isLate ? 'OVER!!' : 'TOO EARLY');
+          if (!isLate) {
+            spawnSlashBurst(distToX(0.4, w), targetY, w, h, 'OK');
+          }
+          handleFail(
+            isLate ? pickRandom(LATE_ROASTS) : pickRandom(EARLY_ROASTS),
+            isLate ? 'OVER!!' : 'TOO EARLY',
+            isLate ? 'HIT' : 'SLASHED'
+          );
         }
 
         resultOverlay.classList.add('show');
@@ -761,8 +818,9 @@
         actionBtn.className = 'action-btn retry';
       }
 
-      function handleFail(roastText, stampText) {
+      function handleFail(roastText, stampText, poseOnFail = 'HIT') {
         state = STATE.RESULT;
+        samuraiPose = poseOnFail;
         comboCount = 0;
         nextSpeedMultiplier = 1.00;
         speedMultiplier = 1.00;
@@ -820,16 +878,276 @@
       });
 
       function distToX(distM, width) {
-        const lineX = width * 0.22;
+        const lineX = width * 0.25;
         const startX = width * 0.90;
         const ratio = distM / MAX_DIST_M;
         return lineX + (startX - lineX) * ratio;
       }
 
+      // 四方手裏剣の描画（clipSide: 0=全体, -1=上半分, 1=下半分）
+      function drawShuriken(x, y, radius, angle, isInZone, isLight, clipSide = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        if (clipSide !== 0) {
+          ctx.beginPath();
+          if (clipSide < 0) {
+            ctx.rect(-radius * 1.6, -radius * 1.6, radius * 3.2, radius * 1.6);
+          } else {
+            ctx.rect(-radius * 1.6, 0, radius * 3.2, radius * 1.6);
+          }
+          ctx.clip();
+        }
+
+        ctx.rotate(angle);
+
+        // 4枚の鋭い刃
+        for (let i = 0; i < 4; i++) {
+          ctx.save();
+          ctx.rotate((Math.PI / 2) * i);
+
+          // 刃の右半分（ハイライト）
+          ctx.fillStyle = isInZone ? '#6ee7b7' : '#f8fafc';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(radius * 0.30, -radius * 0.30);
+          ctx.lineTo(0, -radius);
+          ctx.closePath();
+          ctx.fill();
+
+          // 刃の左半分（シャドウ）
+          ctx.fillStyle = isInZone ? '#059669' : '#94a3b8';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-radius * 0.30, -radius * 0.30);
+          ctx.lineTo(0, -radius);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        // 中央のリングと穴
+        ctx.fillStyle = isInZone ? '#fbbf24' : '#334155';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = isLight ? '#f5efe6' : '#16110c';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 切断面フラッシュ（割れた破片のみ）
+        if (clipSide !== 0) {
+          ctx.rotate(-angle);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-radius * 1.1, 0);
+          ctx.lineTo(radius * 1.1, 0);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // 侍イラスト描画（抜刀構え / 斬撃残心 / 被弾）
+      function drawSamurai(baseX, groundY, pose, isLight, time, animProgress) {
+        ctx.save();
+
+        const bodyColor = isLight ? '#1c1917' : '#f8fafc';
+        const hakamaColor = isLight ? '#292524' : '#e2e8f0';
+        const accentColor = '#fbbf24';
+        const crimsonColor = '#f43f5e';
+
+        if (pose === 'READY') {
+          // 抜刀前の低い重心・呼吸モーション
+          const breath = Math.sin(time * 6) * 1.5;
+          const crouchY = groundY + breath;
+
+          // なびく鉢巻の帯
+          ctx.strokeStyle = crimsonColor;
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(baseX - 8, crouchY - 56);
+          ctx.quadraticCurveTo(
+            baseX - 24,
+            crouchY - 58 + Math.sin(time * 9) * 4,
+            baseX - 36,
+            crouchY - 48 + Math.cos(time * 8) * 5
+          );
+          ctx.stroke();
+
+          // 袴（踏ん張った両足）
+          ctx.fillStyle = hakamaColor;
+          ctx.beginPath();
+          ctx.moveTo(baseX - 18, groundY);
+          ctx.lineTo(baseX - 8, crouchY - 26);
+          ctx.lineTo(baseX + 8, crouchY - 26);
+          ctx.lineTo(baseX + 20, groundY);
+          ctx.lineTo(baseX + 7, groundY);
+          ctx.lineTo(baseX, crouchY - 12);
+          ctx.lineTo(baseX - 7, groundY);
+          ctx.closePath();
+          ctx.fill();
+
+          // 胴体（やや前傾）
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath();
+          ctx.moveTo(baseX - 11, crouchY - 25);
+          ctx.lineTo(baseX - 7, crouchY - 47);
+          ctx.lineTo(baseX + 11, crouchY - 45);
+          ctx.lineTo(baseX + 9, crouchY - 25);
+          ctx.closePath();
+          ctx.fill();
+
+          // 頭部＆鉢巻
+          ctx.beginPath();
+          ctx.arc(baseX + 3, crouchY - 55, 10, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 鋭い眼光
+          ctx.fillStyle = accentColor;
+          ctx.fillRect(baseX + 7, crouchY - 57, 5, 2.5);
+
+          // 腰の鞘と鯉口に手をかける腕
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(baseX - 22, crouchY - 20);
+          ctx.lineTo(baseX + 18, crouchY - 34);
+          ctx.stroke();
+
+          // 鯉口のキラッとした殺気ハイライト
+          const glint = 0.45 + 0.55 * Math.sin(time * 10);
+          ctx.fillStyle = `rgba(251, 191, 36, ${glint})`;
+          ctx.beginPath();
+          ctx.arc(baseX + 18, crouchY - 34, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (pose === 'SLASHED') {
+          // 踏み込み一閃・振り抜き残心ポーズ
+          const lungeOffset = 18 * Math.min(1, animProgress * 1.4);
+          const sx = baseX + lungeOffset;
+
+          // 風を切る鉢巻の帯
+          ctx.strokeStyle = crimsonColor;
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx - 6, groundY - 52);
+          ctx.quadraticCurveTo(sx - 28, groundY - 62, sx - 46, groundY - 54);
+          ctx.stroke();
+
+          // 大きく踏み込んだ袴の足
+          ctx.fillStyle = hakamaColor;
+          ctx.beginPath();
+          ctx.moveTo(sx - 26, groundY);
+          ctx.lineTo(sx - 6, groundY - 24);
+          ctx.lineTo(sx + 10, groundY - 24);
+          ctx.lineTo(sx + 26, groundY);
+          ctx.lineTo(sx + 12, groundY);
+          ctx.lineTo(sx + 2, groundY - 12);
+          ctx.lineTo(sx - 12, groundY);
+          ctx.closePath();
+          ctx.fill();
+
+          // 深く前傾した胴体
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath();
+          ctx.moveTo(sx - 9, groundY - 23);
+          ctx.lineTo(sx - 2, groundY - 44);
+          ctx.lineTo(sx + 16, groundY - 41);
+          ctx.lineTo(sx + 11, groundY - 23);
+          ctx.closePath();
+          ctx.fill();
+
+          // 頭部
+          ctx.beginPath();
+          ctx.arc(sx + 9, groundY - 50, 10, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 鋭い眼光
+          ctx.fillStyle = '#34d399';
+          ctx.fillRect(sx + 13, groundY - 52, 5, 2.5);
+
+          // 振り抜いた日本刀（刀身が白銀〜黄金に輝く）
+          const handX = sx + 16;
+          const handY = groundY - 36;
+          const tipX = sx + 64;
+          const tipY = groundY - 68;
+
+          // 刀身の光の軌跡（弧）
+          if (animProgress > 0.15) {
+            ctx.save();
+            ctx.strokeStyle = `rgba(255, 255, 255, ${animProgress * 0.7})`;
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 16;
+            ctx.lineWidth = 6 * animProgress;
+            ctx.beginPath();
+            ctx.arc(sx + 12, groundY - 36, 56, -1.25, 0.35);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 刀身本体
+          ctx.save();
+          ctx.strokeStyle = '#ffffff';
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(handX, handY);
+          ctx.lineTo(tipX, tipY);
+          ctx.stroke();
+          ctx.restore();
+
+          // 鍔（つば）と柄（つか）
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(handX - 5, handY + 3);
+          ctx.lineTo(handX + 3, handY - 2);
+          ctx.stroke();
+
+        } else {
+          // 被弾・のけぞりポーズ
+          const sx = baseX - 8;
+          ctx.fillStyle = hakamaColor;
+          ctx.beginPath();
+          ctx.moveTo(sx - 16, groundY);
+          ctx.lineTo(sx - 6, groundY - 24);
+          ctx.lineTo(sx + 10, groundY - 24);
+          ctx.lineTo(sx + 16, groundY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath();
+          ctx.moveTo(sx - 10, groundY - 23);
+          ctx.lineTo(sx - 16, groundY - 44);
+          ctx.lineTo(sx + 2, groundY - 46);
+          ctx.lineTo(sx + 8, groundY - 23);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(sx - 10, groundY - 54, 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // 描画ループ
       function updateAndRender(timestamp) {
         if (!lastTimestamp) lastTimestamp = timestamp;
         const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
         lastTimestamp = timestamp;
+        elapsedTime += dt;
 
         const w = stageWrapper.clientWidth;
         const h = stageWrapper.clientHeight;
@@ -837,29 +1155,37 @@
 
         if (state === STATE.RUNNING) {
           currentDistM -= speedMps * dt;
+          shurikenAngle -= (16 + speedMultiplier * 8) * dt; // 高速スピン
           if (currentDistM < -0.45) {
-            handleFail(pickRandom(LATE_ROASTS), 'MISSED!!');
+            handleFail(pickRandom(LATE_ROASTS), 'MISSED!!', 'HIT');
           }
+        } else if (state === STATE.IDLE) {
+          shurikenAngle -= 6 * dt;
         }
 
-        // 背景を均一色で塗りつぶし（変なグラデーションや縁の色を排除）
+        if (slashAnimTimer > 0) {
+          slashAnimTimer = Math.max(0, slashAnimTimer - dt * 1.5);
+        }
+
+        // 均一背景
         ctx.fillStyle = isLight ? '#f5efe6' : '#16110c';
         ctx.fillRect(0, 0, w, h);
 
-        const lineX = w * 0.22;
+        const lineX = w * 0.25;
+        const groundY = h - 24;
         const okZoneStartX = distToX(OK_THRESHOLD_M, w);
         const greatZoneStartX = distToX(GREAT_THRESHOLD_M, w);
         const godZoneStartX = distToX(GOD_THRESHOLD_M, w);
 
         // 判定ゾーン帯
         ctx.fillStyle = 'rgba(52, 211, 153, 0.10)';
-        ctx.fillRect(lineX, 46, okZoneStartX - lineX, h - 68);
+        ctx.fillRect(lineX, 46, okZoneStartX - lineX, groundY - 46);
 
         ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
-        ctx.fillRect(lineX, 46, greatZoneStartX - lineX, h - 68);
+        ctx.fillRect(lineX, 46, greatZoneStartX - lineX, groundY - 46);
 
         ctx.fillStyle = 'rgba(251, 191, 36, 0.30)';
-        ctx.fillRect(lineX, 46, godZoneStartX - lineX, h - 68);
+        ctx.fillRect(lineX, 46, godZoneStartX - lineX, groundY - 46);
 
         // 2.0m 境界線
         ctx.setLineDash([5, 5]);
@@ -867,7 +1193,7 @@
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(okZoneStartX, 46);
-        ctx.lineTo(okZoneStartX, h - 22);
+        ctx.lineTo(okZoneStartX, groundY);
         ctx.stroke();
         ctx.setLineDash([]);
 
@@ -876,15 +1202,15 @@
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(lineX, 46);
-        ctx.lineTo(lineX, h - 22);
+        ctx.lineTo(lineX, groundY);
         ctx.stroke();
 
         // 床ライン
         ctx.strokeStyle = isLight ? 'rgba(180, 83, 9, 0.25)' : 'rgba(251, 191, 36, 0.22)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(16, h - 22);
-        ctx.lineTo(w - 16, h - 22);
+        ctx.moveTo(16, groundY);
+        ctx.lineTo(w - 16, groundY);
         ctx.stroke();
 
         // 距離表記は 2.0m のみ
@@ -894,43 +1220,45 @@
         ctx.fillText('2.0m', okZoneStartX, 38);
         ctx.textAlign = 'start';
 
-        // 侍シルエット
-        const samuraiX = lineX - 28;
-        const samuraiY = h * 0.52;
-        ctx.fillStyle = isLight ? '#1c1917' : '#f8fafc';
-        ctx.beginPath();
-        ctx.arc(samuraiX, samuraiY - 18, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(samuraiX - 14, samuraiY + 26);
-        ctx.lineTo(samuraiX, samuraiY - 6);
-        ctx.lineTo(samuraiX + 14, samuraiY + 26);
-        ctx.closePath();
-        ctx.fill();
+        // 侍イラスト描画
+        drawSamurai(lineX - 30, groundY, samuraiPose, isLight, elapsedTime, slashAnimTimer);
 
-        // ターゲット
+        // 飛来する手裏剣（両断成功時は真っ二つの破片を描画）
         const targetX = distToX(currentDistM, w);
-        const targetY = h * 0.52;
+        const targetY = groundY - 36;
+        const shurikenRadius = 17;
+        const isInZone = currentDistM <= OK_THRESHOLD_M && currentDistM >= 0;
 
-        if (state === STATE.RUNNING) {
-          const grad = ctx.createLinearGradient(targetX, targetY, targetX + 90, targetY);
-          grad.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
-          grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.moveTo(targetX, targetY - 13);
-          ctx.lineTo(targetX + 90, targetY);
-          ctx.lineTo(targetX, targetY + 13);
-          ctx.closePath();
-          ctx.fill();
+        if (splitHalves.length > 0) {
+          for (const half of splitHalves) {
+            half.x += half.vx * dt;
+            half.y += half.vy * dt;
+            half.vy += 580 * dt;
+            half.angle += half.vRot * dt;
+            half.alpha = Math.max(0, half.alpha - dt * 1.1);
+
+            ctx.save();
+            ctx.globalAlpha = half.alpha;
+            drawShuriken(half.x, half.y, shurikenRadius, half.angle, true, isLight, half.side);
+            ctx.restore();
+          }
+        } else {
+          // 飛来トレイル（風切り残像）
+          if (state === STATE.RUNNING) {
+            const grad = ctx.createLinearGradient(targetX, targetY, targetX + 100, targetY);
+            grad.addColorStop(0, isInZone ? 'rgba(52, 211, 153, 0.45)' : 'rgba(251, 191, 36, 0.42)');
+            grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(targetX, targetY - 12);
+            ctx.lineTo(targetX + 100, targetY);
+            ctx.lineTo(targetX, targetY + 12);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          drawShuriken(targetX, targetY, shurikenRadius, shurikenAngle, isInZone, isLight, 0);
         }
-
-        ctx.save();
-        ctx.translate(targetX, targetY);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = currentDistM <= OK_THRESHOLD_M && currentDistM >= 0 ? '#34d399' : '#fbbf24';
-        ctx.fillRect(-13, -13, 26, 26);
-        ctx.restore();
 
         // 3連勝以上でフェイント目隠し幕
         if (state === STATE.RUNNING && comboCount >= 3 && currentDistM < 5.2 && currentDistM > 1.35) {
@@ -942,11 +1270,11 @@
           ctx.fillStyle = isLight
             ? `rgba(245, 239, 230, ${hideCoverAlpha})`
             : `rgba(22, 17, 12, ${hideCoverAlpha})`;
-          ctx.fillRect(okZoneStartX - 6, 46, w * 0.45, h - 70);
+          ctx.fillRect(okZoneStartX - 6, 46, w * 0.45, groundY - 48);
           ctx.fillStyle = `rgba(251, 191, 36, ${hideCoverAlpha})`;
           ctx.font = '800 13px "Noto Sans JP", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('心眼で見極めろ…！', okZoneStartX + w * 0.2, h * 0.52 + 4);
+          ctx.fillText('心眼で見極めろ…！', okZoneStartX + w * 0.2, targetY + 4);
           ctx.textAlign = 'start';
         }
 
