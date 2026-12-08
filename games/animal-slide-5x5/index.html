@@ -189,7 +189,7 @@
     }
 
     .tile-btn {
-      border: 1px solid rgba(251, 191, 36, 0.28);
+      border: 2px solid rgba(251, 191, 36, 0.25);
       border-radius: 8px;
       background: var(--bg-card);
       color: var(--text-main);
@@ -200,25 +200,33 @@
       overflow: hidden;
       cursor: pointer;
       padding: 0;
-      transition: transform 0.07s ease, border-color 0.15s ease, border-radius 0.2s ease;
+      transition: transform 0.07s ease, border-color 0.15s ease, border-radius 0.2s ease, box-shadow 0.15s ease;
     }
 
     .board-grid.solved-seamless .tile-btn {
       border-radius: 0;
       border-color: transparent;
+      box-shadow: none;
     }
 
     .tile-btn:active {
       transform: scale(0.95);
     }
 
-    .tile-btn.movable {
-      border-color: rgba(251, 191, 36, 0.62);
+    /* 空きマスと同一行・同一列にあり、まとめて押し込めるピース */
+    .tile-btn.pushable {
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    /* 今現在、正しい位置（val === i）にあるピースを明確にハイライト */
+    .tile-btn.locked-correct {
+      border-color: #34d399;
+      box-shadow: inset 0 0 0 2px rgba(52, 211, 153, 0.55), 0 0 8px rgba(52, 211, 153, 0.35);
     }
 
     .tile-btn.empty-slot {
-      background: rgba(0, 0, 0, 0.24);
-      border: 1px dashed rgba(251, 191, 36, 0.2);
+      background: rgba(0, 0, 0, 0.28);
+      border: 2px dashed rgba(251, 191, 36, 0.26);
       cursor: default;
       pointer-events: none;
     }
@@ -238,19 +246,41 @@
     .tile-badge {
       position: absolute;
       top: 2px;
-      left: 4px;
+      left: 3px;
       font-size: 9px;
       font-weight: 800;
       line-height: 1;
       padding: 2px 4px;
       border-radius: 4px;
-      background: rgba(17, 13, 9, 0.72);
+      background: rgba(17, 13, 9, 0.76);
       color: #f8fafc;
+      pointer-events: none;
+      transition: opacity 0.2s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    /* 正解位置にいるピースの番号バッジをエメラルドで強調＋✓表示 */
+    .tile-btn.locked-correct .tile-badge {
+      background: rgba(5, 150, 105, 0.92);
+      color: #ecfdf5;
+    }
+
+    .correct-check {
+      position: absolute;
+      bottom: 2px;
+      right: 3px;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+      background: rgba(52, 211, 153, 0.92);
+      color: #064e3b;
       pointer-events: none;
       transition: opacity 0.2s ease;
     }
 
-    .board-grid.solved-seamless .tile-badge {
+    .board-grid.solved-seamless .tile-badge,
+    .board-grid.solved-seamless .correct-check {
       opacity: 0;
     }
 
@@ -355,7 +385,6 @@
       background: rgba(251, 191, 36, 0.3);
     }
 
-    /* 完成した絵を見るモーダル */
     .art-modal {
       position: fixed;
       inset: 0;
@@ -541,7 +570,6 @@
   <div id="flashLayer" class="flash-layer"></div>
   <input type="file" id="imageUploadInput" accept="image/*" style="display:none;" />
 
-  <!-- 完成した絵を見るモーダル -->
   <div class="art-modal" id="artModal" role="dialog" aria-modal="true" aria-labelledby="artModalTitle">
     <div class="art-modal-card">
       <div class="art-modal-head">
@@ -596,10 +624,10 @@
     <div class="bottom-status">
       <div class="status-top">
         <span class="status-badge mono" id="stateBadge">PLAYING</span>
-        <span id="modeLabel">絵柄: どうぶつ写真（Unsplash / Google検索）</span>
+        <span id="correctCountLabel">正解位置: 0 / 24</span>
       </div>
       <div class="status-msg" id="statusMsg">
-        5×5ピースを並べて <span>1枚の絵</span> を完成させろ！
+        空きマスと同じ列・行をタップで <span>まとめて押し込み</span>！緑枠＝正解位置。
       </div>
     </div>
   </main>
@@ -613,7 +641,6 @@
       const BEST_TIME_KEY = 'animal-slide-5x5_best_sec_v1';
       const CUSTOM_IMG_KEY = 'animal-slide-5x5_custom_img_v1';
 
-      // Google 検索等でヒットする公開動物写真（Unsplash ソースURL／フォールバック生成）
       const ANIMAL_PHOTO_PRESETS = [
         {
           label: 'キツネ（Unsplash）',
@@ -630,8 +657,8 @@
       ];
 
       const GOD_COMMENTS = [
-        '神の指先！！1枚の動物写真が瞬時に合体！！',
-        '天才かよ！！このスピードで5×5完成はバケモン！！',
+        '神の指先！！まとめ押しで1枚の絵を瞬殺完成！！',
+        '天才かよ！！最短ルートで5×5を制覇！！',
         '最高すぎ！！鳥肌モノの超絶パズルさばき！！'
       ];
 
@@ -671,7 +698,7 @@
       const bestSecVal = document.getElementById('bestSecVal');
       const movesVal = document.getElementById('movesVal');
       const stateBadge = document.getElementById('stateBadge');
-      const modeLabel = document.getElementById('modeLabel');
+      const correctCountLabel = document.getElementById('correctCountLabel');
       const statusMsg = document.getElementById('statusMsg');
 
       const overlayBanner = document.getElementById('overlayBanner');
@@ -726,8 +753,9 @@
         osc.stop(now + duration);
       }
 
-      function playSlideSound() {
-        playTone(360, 'triangle', 0.055, 0.11, 0, 520);
+      function playSlideSound(pushedCount = 1) {
+        const pitch = 340 + Math.min(pushedCount, 4) * 45;
+        playTone(pitch, 'triangle', 0.06, 0.12, 0, pitch * 1.45);
       }
 
       function playClearSound(isGod, combo) {
@@ -747,7 +775,7 @@
       }
 
       // =========================================================================
-      // パズル状態・タイマー・ダイナミック演出（衝撃波・紙吹雪・金貨）
+      // パズル状態・まとめ押し移動・正解位置ハイライト
       // =========================================================================
       const SIZE = 5;
       const TOTAL = SIZE * SIZE; // 0..23 ピース、24 が空きマス
@@ -928,15 +956,21 @@
           activeArtworkCaption = 'アップロードした1枚絵';
           uploadBtn.classList.add('active-custom');
           resetImgBtn.style.display = 'inline-flex';
-          modeLabel.textContent = '絵柄: UPした1枚絵';
         } else {
           const preset = ANIMAL_PHOTO_PRESETS[presetIdx % ANIMAL_PHOTO_PRESETS.length];
           activeArtworkUrl = preset.url;
           activeArtworkCaption = preset.label;
           uploadBtn.classList.remove('active-custom');
           resetImgBtn.style.display = 'none';
-          modeLabel.textContent = `絵柄: ${preset.label}`;
         }
+      }
+
+      function countCorrectPositions() {
+        let count = 0;
+        for (let i = 0; i < TOTAL - 1; i++) {
+          if (tiles[i] === i) count += 1;
+        }
+        return count;
       }
 
       function updateStatsUI() {
@@ -944,6 +978,7 @@
         streakSecVal.textContent = `${comboCount}回 (${streakTotalSec.toFixed(1)}s)`;
         bestSecVal.textContent = bestClearSec !== null ? `${bestClearSec.toFixed(1)}s` : '--.-s';
         movesVal.textContent = `手数: ${moves}`;
+        correctCountLabel.textContent = `正解位置: ${countCorrectPositions()} / 24`;
       }
 
       function triggerFlash(color, duration = 260) {
@@ -956,15 +991,31 @@
         });
       }
 
-      function getNeighbors(emptyIdx) {
-        const r = Math.floor(emptyIdx / SIZE);
-        const c = emptyIdx % SIZE;
-        const res = [];
-        if (r > 0) res.push((r - 1) * SIZE + c);
-        if (r < SIZE - 1) res.push((r + 1) * SIZE + c);
-        if (c > 0) res.push(r * SIZE + (c - 1));
-        if (c < SIZE - 1) res.push(r * SIZE + (c + 1));
-        return res;
+      // 空きマスと同一行または同一列にあるピースをまとめて押し込む経路を返す
+      function getPushIndices(targetIdx, emptyIdx) {
+        if (targetIdx === emptyIdx) return [];
+        const er = Math.floor(emptyIdx / SIZE);
+        const ec = emptyIdx % SIZE;
+        const tr = Math.floor(targetIdx / SIZE);
+        const tc = targetIdx % SIZE;
+
+        const path = [];
+        if (tr === er) {
+          const step = tc < ec ? -1 : 1;
+          for (let c = ec + step; ; c += step) {
+            const idx = er * SIZE + c;
+            path.push(idx);
+            if (c === tc) break;
+          }
+        } else if (tc === ec) {
+          const step = tr < er ? -1 : 1;
+          for (let r = er + step; ; r += step) {
+            const idx = r * SIZE + ec;
+            path.push(idx);
+            if (r === tr) break;
+          }
+        }
+        return path;
       }
 
       function createShuffledBoard() {
@@ -974,8 +1025,16 @@
         const shuffleSteps = 120;
 
         for (let step = 0; step < shuffleSteps; step++) {
-          const candidates = getNeighbors(emptyIdx).filter((idx) => idx !== prevEmpty);
-          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          const r = Math.floor(emptyIdx / SIZE);
+          const c = emptyIdx % SIZE;
+          const candidates = [];
+          if (r > 0) candidates.push((r - 1) * SIZE + c);
+          if (r < SIZE - 1) candidates.push((r + 1) * SIZE + c);
+          if (c > 0) candidates.push(r * SIZE + (c - 1));
+          if (c < SIZE - 1) candidates.push(r * SIZE + (c + 1));
+
+          const filtered = candidates.filter((idx) => idx !== prevEmpty);
+          const pick = filtered[Math.floor(Math.random() * filtered.length)];
           arr[emptyIdx] = arr[pick];
           arr[pick] = TOTAL - 1;
           prevEmpty = emptyIdx;
@@ -983,8 +1042,7 @@
         }
 
         if (isSolved(arr)) {
-          const nbs = getNeighbors(emptyIdx);
-          const p = nbs[0];
+          const p = emptyIdx >= SIZE ? emptyIdx - SIZE : emptyIdx + SIZE;
           arr[emptyIdx] = arr[p];
           arr[p] = TOTAL - 1;
         }
@@ -1000,7 +1058,7 @@
 
       function startNewPuzzle(playSoundEffect = true, cyclePreset = false) {
         if (playSoundEffect) {
-          playSlideSound();
+          playSlideSound(1);
         }
         if (cyclePreset && !customImageUrl) {
           presetIdx = (presetIdx + 1) % ANIMAL_PHOTO_PRESETS.length;
@@ -1018,7 +1076,7 @@
         stateBadge.textContent = 'PLAYING';
         overlayBanner.classList.remove('show');
         gameContainer.classList.remove('shake');
-        statusMsg.innerHTML = '5×5ピースを並べて <span>1枚の絵</span> を完成させろ！';
+        statusMsg.innerHTML = '空きマスと同じ列・行をタップで <span>まとめて押し込み</span>！緑枠＝正解位置。';
         updateStatsUI();
         renderBoard();
       }
@@ -1093,16 +1151,22 @@
         updateStatsUI();
       }
 
-      function moveTileAt(index) {
+      // 空きマスから targetIdx までのピースをまとめて押し込む
+      function pushTowardsEmpty(targetIdx) {
         if (!timerRunning || isCleared) return;
         const emptyIdx = tiles.indexOf(TOTAL - 1);
-        const neighbors = getNeighbors(emptyIdx);
-        if (!neighbors.includes(index)) return;
+        const path = getPushIndices(targetIdx, emptyIdx);
+        if (path.length === 0) return;
 
-        tiles[emptyIdx] = tiles[index];
-        tiles[index] = TOTAL - 1;
+        let hole = emptyIdx;
+        for (const idx of path) {
+          tiles[hole] = tiles[idx];
+          hole = idx;
+        }
+        tiles[hole] = TOTAL - 1;
+
         moves += 1;
-        playSlideSound();
+        playSlideSound(path.length);
         updateStatsUI();
         renderBoard();
         checkAndHandleClear();
@@ -1110,11 +1174,15 @@
 
       function renderBoard() {
         const emptyIdx = tiles.indexOf(TOTAL - 1);
-        const movableSet = new Set(getNeighbors(emptyIdx));
+        const er = Math.floor(emptyIdx / SIZE);
+        const ec = emptyIdx % SIZE;
         boardGrid.innerHTML = '';
 
         for (let i = 0; i < TOTAL; i++) {
           const val = tiles[i];
+          const r = Math.floor(i / SIZE);
+          const c = i % SIZE;
+
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'tile-btn';
@@ -1123,8 +1191,14 @@
           if (isLastPiece && !isCleared) {
             btn.classList.add('empty-slot');
           } else {
-            if (movableSet.has(i) && timerRunning && !isCleared) {
-              btn.classList.add('movable');
+            const canPush = !isCleared && timerRunning && i !== emptyIdx && (r === er || c === ec);
+            if (canPush) {
+              btn.classList.add('pushable');
+            }
+
+            const isCorrectPos = val === i;
+            if (isCorrectPos && !isCleared) {
+              btn.classList.add('locked-correct');
             }
 
             const sliceDiv = document.createElement('div');
@@ -1140,15 +1214,45 @@
             badge.textContent = `${val + 1}`;
             btn.appendChild(badge);
 
+            if (isCorrectPos && !isCleared) {
+              const check = document.createElement('span');
+              check.className = 'correct-check';
+              check.textContent = '✓';
+              btn.appendChild(check);
+            }
+
             btn.addEventListener('pointerdown', (e) => {
               e.preventDefault();
-              moveTileAt(i);
+              pushTowardsEmpty(i);
             });
           }
 
           boardGrid.appendChild(btn);
         }
       }
+
+      // 矢印キー：空きマス側へ1つ（または連続で）押し込む
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && artModal.classList.contains('open')) {
+          closeArtModal();
+          return;
+        }
+        if (!timerRunning || isCleared) return;
+        const emptyIdx = tiles.indexOf(TOTAL - 1);
+        const er = Math.floor(emptyIdx / SIZE);
+        const ec = emptyIdx % SIZE;
+        let targetIdx = -1;
+
+        if (e.key === 'ArrowUp' && er < SIZE - 1) targetIdx = (er + 1) * SIZE + ec;
+        else if (e.key === 'ArrowDown' && er > 0) targetIdx = (er - 1) * SIZE + ec;
+        else if (e.key === 'ArrowLeft' && ec < SIZE - 1) targetIdx = er * SIZE + (ec + 1);
+        else if (e.key === 'ArrowRight' && ec > 0) targetIdx = er * SIZE + (ec - 1);
+
+        if (targetIdx !== -1) {
+          e.preventDefault();
+          pushTowardsEmpty(targetIdx);
+        }
+      });
 
       function openArtModal() {
         artModalImg.src = activeArtworkUrl;
@@ -1174,28 +1278,6 @@
       artModal.addEventListener('pointerdown', (e) => {
         if (e.target === artModal) {
           closeArtModal();
-        }
-      });
-
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && artModal.classList.contains('open')) {
-          closeArtModal();
-          return;
-        }
-        if (!timerRunning || isCleared) return;
-        const emptyIdx = tiles.indexOf(TOTAL - 1);
-        const er = Math.floor(emptyIdx / SIZE);
-        const ec = emptyIdx % SIZE;
-        let targetIdx = -1;
-
-        if (e.key === 'ArrowUp' && er < SIZE - 1) targetIdx = (er + 1) * SIZE + ec;
-        else if (e.key === 'ArrowDown' && er > 0) targetIdx = (er - 1) * SIZE + ec;
-        else if (e.key === 'ArrowLeft' && ec < SIZE - 1) targetIdx = er * SIZE + (ec + 1);
-        else if (e.key === 'ArrowRight' && ec > 0) targetIdx = er * SIZE + (ec - 1);
-
-        if (targetIdx !== -1) {
-          e.preventDefault();
-          moveTileAt(targetIdx);
         }
       });
 
