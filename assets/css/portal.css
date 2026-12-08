@@ -8,7 +8,6 @@
   --primary: #2563eb;
   --primary-text: #ffffff;
   --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-  --ad-safe-gap: 32px;
 }
 
 :root[data-theme="dark"] {
@@ -47,7 +46,8 @@ a {
   text-decoration: none;
 }
 
-button {
+button,
+input {
   font-family: inherit;
   color: inherit;
 }
@@ -58,7 +58,7 @@ button {
   padding: 0 16px;
 }
 
-/* Header */
+/* Header（少し太めに調整） */
 .site-header {
   position: sticky;
   top: 0;
@@ -70,7 +70,8 @@ button {
 .header-inner {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 10px 16px;
+  min-height: 68px;
+  padding: 14px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -79,22 +80,22 @@ button {
 
 .brand {
   font-weight: 900;
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   letter-spacing: 0.03em;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .btn {
-  padding: 8px 14px;
-  border-radius: 10px;
+  padding: 10px 16px;
+  border-radius: 11px;
   border: 1px solid var(--border);
   background: var(--surface-2);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -104,28 +105,20 @@ button {
   filter: brightness(0.97);
 }
 
-/* ヘッダー下〜ランキング上のシンプル領域 */
-.top-hero {
+/* ランダムなゲームをプレイ（縦幅大きめ・説明なし） */
+.random-wrap {
   padding: 20px 0 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.pop-desc {
-  font-size: 0.95rem;
-  color: var(--muted);
 }
 
 .random-play-btn {
   width: 100%;
-  min-height: 54px;
-  padding: 12px 18px;
-  border-radius: 14px;
+  min-height: 82px;
+  padding: 18px 22px;
+  border-radius: 16px;
   border: none;
   background: var(--primary);
   color: var(--primary-text);
-  font-size: 1.02rem;
+  font-size: 1.15rem;
   font-weight: 900;
   cursor: pointer;
   box-shadow: var(--shadow);
@@ -140,18 +133,42 @@ button {
   transform: scale(0.99);
 }
 
-/* ランキンググリッド（さっきのまま） */
+/* ランキング・一覧グリッド */
 .section-head {
   margin-top: 28px;
   margin-bottom: 14px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 
+.section-head h1,
 .section-head h2 {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 900;
+}
+
+.search-box {
+  flex: 1 1 240px;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 0.92rem;
+  outline: none;
 }
 
 .game-grid {
