@@ -244,6 +244,50 @@
       opacity: 0;
     }
 
+    /* 開始前「タップして開始」オーバーレイ */
+    .start-overlay {
+      position: absolute;
+      inset: 8px;
+      border-radius: 14px;
+      background: rgba(17, 13, 9, 0.76);
+      backdrop-filter: blur(3px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      z-index: 7;
+    }
+
+    .start-overlay.show {
+      display: flex;
+    }
+
+    .start-pill {
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #14100c;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.5);
+      animation: pulsePill 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulsePill {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .start-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #e7e5e4;
+    }
+
     #fxCanvas {
       position: absolute;
       inset: 0;
@@ -334,6 +378,10 @@
 
     .view-art-btn:active {
       transform: scale(0.96);
+    }
+
+    .view-art-btn:hover {
+      background: rgba(251, 191, 36, 0.3);
     }
 
     .art-modal {
@@ -606,6 +654,12 @@
     <div class="stage-wrapper" id="stageWrapper">
       <div class="board-grid" id="boardGrid"></div>
       <canvas id="fxCanvas"></canvas>
+
+      <div class="start-overlay show" id="startOverlay" role="button" tabindex="0" aria-label="タップして開始">
+        <div class="start-pill">タップして開始</div>
+        <div class="start-sub" id="startSubLabel">1枚の絵を揃えて完成させよう</div>
+      </div>
+
       <div class="overlay-banner" id="overlayBanner">
         <div class="banner-title clear" id="bannerTitle">1枚絵 完成!!</div>
         <div class="banner-sub mono" id="bannerSub">クリアタイム 14.2s / 38手</div>
@@ -629,11 +683,11 @@
 
     <div class="bottom-status">
       <div class="status-top">
-        <span class="status-badge mono" id="stateBadge">PLAYING</span>
+        <span class="status-badge mono" id="stateBadge">READY</span>
         <span id="correctCountLabel">正解位置: 0 / 24</span>
       </div>
       <div class="status-msg" id="statusMsg">
-        空きマスと同じ列・行をタップで <span>まとめて押し込み</span>！緑枠＝正解位置。
+        「タップして開始」を押すとタイマーが動き出します。
       </div>
     </div>
   </main>
@@ -646,19 +700,19 @@
 
       const CUSTOM_IMG_KEY = 'animal-slide-5x5_custom_img_v1';
 
-      // Google 検索等でヒットする動物写真（3枚すべて確実に読み込めるURL＋フォールバック）
+      // 3枚すべて確実に読み込める動物写真（キツネ / レッサーパンダ / シマウマ）
       const ANIMAL_PHOTO_PRESETS = [
         {
-          label: 'キツネ（Unsplash）',
+          label: 'キツネ',
           url: 'https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=600&h=600&q=80'
         },
         {
-          label: 'レッサーパンダ（Unsplash）',
+          label: 'レッサーパンダ',
           url: 'https://images.unsplash.com/photo-1589656966895-2f33e7653819?auto=format&fit=crop&w=600&h=600&q=80'
         },
         {
-          label: 'フクロウ（Unsplash）',
-          url: 'https://images.unsplash.com/photo-1543549790-8b5f4a283c37?auto=format&fit=crop&w=600&h=600&q=80'
+          label: 'シマウマ',
+          url: 'https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&w=600&h=600&q=80'
         }
       ];
 
@@ -682,6 +736,8 @@
       const flashLayer = document.getElementById('flashLayer');
       const imageUploadInput = document.getElementById('imageUploadInput');
 
+      const startOverlay = document.getElementById('startOverlay');
+      const startSubLabel = document.getElementById('startSubLabel');
       const uploadBtn = document.getElementById('uploadBtn');
       const resetImgBtn = document.getElementById('resetImgBtn');
       const shuffleBtn = document.getElementById('shuffleBtn');
@@ -768,14 +824,15 @@
       }
 
       // =========================================================================
-      // パズル状態・サイズ別ベストタイム・まとめて押し込み
+      // パズル状態・開始待ち・サイズ別ベストタイム・まとめて押し込み
       // =========================================================================
       let gridSize = 5; // 3 | 4 | 5
       let tiles = [];
       let moves = 0;
+      let isStarted = false;
       let isCleared = false;
       let elapsedSec = 0;
-      let timerRunning = true;
+      let timerRunning = false;
       let lastTick = performance.now();
 
       let clearCount = 0;
@@ -888,7 +945,7 @@
         const dt = Math.min((now - lastTick) / 1000, 0.05);
         lastTick = now;
 
-        if (timerRunning && !isCleared) {
+        if (timerRunning && isStarted && !isCleared) {
           elapsedSec += dt;
           timerVal.textContent = `${elapsedSec.toFixed(1)}s`;
         }
@@ -956,6 +1013,7 @@
           uploadBtn.classList.remove('active-custom');
           resetImgBtn.style.display = 'none';
         }
+        startSubLabel.textContent = `${gridSize}×${gridSize}（${activeArtworkCaption}）を揃えよう`;
       }
 
       function countCorrectPositions() {
@@ -1053,10 +1111,7 @@
         return arr[total - 1] === total - 1;
       }
 
-      function startNewPuzzle(playSoundEffect = true, cyclePreset = false) {
-        if (playSoundEffect) {
-          playSlideSound(1);
-        }
+      function preparePuzzle({ cyclePreset = false, autoStart = false } = {}) {
         if (cyclePreset && !customImageUrl) {
           presetIdx = (presetIdx + 1) % ANIMAL_PHOTO_PRESETS.length;
         }
@@ -1068,16 +1123,38 @@
         tiles = createShuffledBoard(gridSize);
         moves = 0;
         elapsedSec = 0;
-        timerRunning = true;
         isCleared = false;
+        isStarted = !!autoStart;
+        timerRunning = !!autoStart;
         lastTick = performance.now();
 
         boardGrid.classList.remove('solved-seamless');
-        stateBadge.textContent = 'PLAYING';
         overlayBanner.classList.remove('show');
         gameContainer.classList.remove('shake');
-        statusMsg.innerHTML = '空きマスと同じ列・行をタップで <span>まとめて押し込み</span>！緑枠＝正解位置。';
+
+        if (isStarted) {
+          startOverlay.classList.remove('show');
+          stateBadge.textContent = 'PLAYING';
+          statusMsg.innerHTML = '空きマスと同じ列・行をタップで <span>まとめて押し込み</span>！緑枠＝正解位置。';
+        } else {
+          startOverlay.classList.add('show');
+          stateBadge.textContent = 'READY';
+          statusMsg.innerHTML = '「タップして開始」を押すとタイマーが動き出します。';
+        }
+
         updateStatsUI();
+        renderBoard();
+      }
+
+      function startGameNow() {
+        if (isStarted || isCleared) return;
+        playSlideSound(1);
+        isStarted = true;
+        timerRunning = true;
+        lastTick = performance.now();
+        startOverlay.classList.remove('show');
+        stateBadge.textContent = 'PLAYING';
+        statusMsg.innerHTML = '空きマスと同じ列・行をタップで <span>まとめて押し込み</span>！緑枠＝正解位置。';
         renderBoard();
       }
 
@@ -1124,7 +1201,7 @@
       }
 
       function pushTowardsEmpty(targetIdx) {
-        if (!timerRunning || isCleared) return;
+        if (!isStarted || !timerRunning || isCleared) return;
         const total = gridSize * gridSize;
         const emptyIdx = tiles.indexOf(total - 1);
         const path = getPushIndices(targetIdx, emptyIdx);
@@ -1165,7 +1242,7 @@
           if (isLastPiece && !isCleared) {
             btn.classList.add('empty-slot');
           } else {
-            const canPush = !isCleared && timerRunning && i !== emptyIdx && (r === er || c === ec);
+            const canPush = isStarted && !isCleared && timerRunning && i !== emptyIdx && (r === er || c === ec);
             if (canPush) {
               btn.classList.add('pushable');
             }
@@ -1206,6 +1283,18 @@
         }
       }
 
+      startOverlay.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        startGameNow();
+      });
+
+      startOverlay.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          startGameNow();
+        }
+      });
+
       sizeBtns.forEach((btn) => {
         btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
@@ -1213,13 +1302,20 @@
           if (![3, 4, 5].includes(nextSize)) return;
           gridSize = nextSize;
           sizeBtns.forEach((b) => b.classList.toggle('active', parseInt(b.dataset.size, 10) === gridSize));
-          startNewPuzzle(true, false);
+          playSlideSound(1);
+          preparePuzzle({ cyclePreset: false, autoStart: false });
         });
       });
 
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && artModal.classList.contains('open')) {
           closeArtModal();
+          return;
+        }
+        if (!isStarted) {
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(e.key)) {
+            startGameNow();
+          }
           return;
         }
         if (!timerRunning || isCleared) return;
@@ -1310,10 +1406,11 @@
 
       shuffleBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        startNewPuzzle(true, true);
+        playSlideSound(1);
+        preparePuzzle({ cyclePreset: true, autoStart: false });
       });
 
-      startNewPuzzle(false, false);
+      preparePuzzle({ cyclePreset: false, autoStart: false });
       requestAnimationFrame(renderFx);
     })();
   </script>
