@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NOUJIRU ARCADE // 脳汁ミニゲーム集 - 1タップ即プレイ無料ブラウザゲーム</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=JetBrains+Mono:wght@600;800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       NOUJIRU ARCADE // CYBER-ARCADE PORTAL & MONETIZATION LAYOUT SYSTEM
+       ========================================================================== */
+    :root {
+      --bg-void: #09090d;
+      --bg-surface: #12131a;
+      --bg-elevated: #191b24;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --accent-gold: #fbbf24;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-cyan: #22d3ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.09), transparent 52%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      color: #f4f4f6;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* AdSense Safe-Zone & Developer Guide Styling */
+    .ad-slot-wrapper {
+      transition: all 0.25s ease;
+    }
+
+    .ad-slot-box {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.02),
+        rgba(255, 255, 255, 0.02) 10px,
+        rgba(255, 255, 255, 0.045) 10px,
+        rgba(255, 255, 255, 0.045) 20px
+      );
+      border: 1px dashed rgba(251, 191, 36, 0.35);
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.hide-ad-guides .ad-slot-wrapper {
+      display: none !important;
+    }
+
+    /* Interactive Game Canvas & Tactile Controls */
+    #arcadeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .tactile-btn {
+      transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.12s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .tactile-btn:active:not(:disabled),
+    .tactile-btn.pressed {
+      transform: translateY(3px);
+    }
+
+    /* Fullscreen Celebration Overlay */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    #screenFlash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.9), rgba(251, 191, 36, 0.55));
+    }
+
+    @keyframes popSlam {
+      0% { transform: scale(2.4) rotate(-6deg); opacity: 0; }
+      65% { transform: scale(0.95) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .slam-anim {
+      animation: popSlam 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Hide scrollbar for horizontal game switcher */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Fullscreen Dopamine Flash & Confetti Layer -->
+  <div id="screenFlash"></div>
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- ========================================================================
+       1. TOP PORTAL NAVIGATION HEADER
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 w-full bg-[#09090d]/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-stone-950 font-black text-base shadow-lg shadow-amber-500/20">
+          ⚡
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-black tracking-wider text-white leading-none">
+            NOUJIRU <span class="text-amber-400">ARCADE</span>
+          </div>
+          <div class="text-[10px] text-zinc-400 font-bold leading-none mt-0.5">
+            脳汁ミニゲーム集
+          </div>
+        </div>
+      </a>
+
+      <!-- Quick Anchor Nav (Desktop/Tablet) -->
+      <nav class="hidden md:flex items-center gap-6 text-xs font-bold text-zinc-300">
+        <a href="#stageSection" class="hover:text-amber-400 transition">今すぐ遊ぶ</a>
+        <a href="#catalogSection" class="hover:text-amber-400 transition">ゲーム一覧</a>
+        <a href="#recordsSection" class="hover:text-amber-400 transition">ハイスコア記録</a>
+        <button data-modal="about" class="hover:text-amber-400 transition cursor-pointer">このサイトについて</button>
+      </nav>
+
+      <!-- Global Stats & Sound Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="bg-[#161822] border border-white/10 px-2.5 py-1 rounded-xl text-xs flex items-center gap-1.5" title="累計プレイ回数">
+          <span class="text-amber-400">🕹️</span>
+          <span class="text-zinc-400 hidden sm:inline font-bold">PLAYS:</span>
+          <span id="globalPlayCount" class="mono-num font-extrabold text-white">0</span>
+        </div>
+
+        <button id="btnGlobalAudio" class="w-8 h-8 rounded-xl bg-[#161822] hover:bg-[#222534] border border-white/10 flex items-center justify-center text-xs cursor-pointer transition" title="サウンド ON/OFF">
+          <span id="globalAudioIcon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2. TOP RESPONSIVE AD SLOT (AdSense Leaderboard 728x90 / Mobile 320x50)
+       Separated cleanly from interactive buttons
+       ======================================================================== -->
+  <div class="ad-slot-wrapper w-full max-w-5xl mx-auto px-4 pt-3">
+    <div class="ad-slot-box w-full max-w-[728px] mx-auto h-[58px] sm:h-[90px] flex flex-col items-center justify-center px-3 text-center">
+      <span class="text-[9px] font-mono tracking-widest text-amber-400/80 uppercase">SPONSORED // 広告枠 (728×90 / 320×50)</span>
+      <span class="text-[11px] text-zinc-400 font-bold mt-0.5">Google AdSense レスポンシブバナー配置スペース</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       3. HERO ACTIVE GAME STAGE (1-TAP INSTANT PLAY + SWITCHER + X SHARE)
+       ======================================================================== -->
+  <main id="stageSection" class="w-full max-w-5xl mx-auto px-4 pt-4 pb-8 flex-1">
+
+    <!-- Seamless Game Switcher Tabs -->
+    <div class="max-w-[520px] mx-auto mb-3">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="gameTabsContainer">
+        <!-- Populated dynamically from GAMES_CATALOG -->
+      </div>
+    </div>
+
+    <!-- Active Game Player Card -->
+    <div class="max-w-[520px] mx-auto bg-[#12131a] border border-white/10 rounded-3xl p-3.5 sm:p-5 shadow-2xl">
+
+      <!-- Active Game Header & Personal Best -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="activeGameTag" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-400/15 text-amber-300 border border-amber-400/30 shrink-0">
+              チキンレース
+            </span>
+            <h2 id="activeGameTitle" class="text-base sm:text-lg font-black text-white truncate">
+              BEER POUR // 黄金比率ビール注ぎ
+            </h2>
+          </div>
+          <p id="activeGameSubtitle" class="text-xs text-zinc-400 font-medium truncate mt-0.5">
+            泡消え後の液面を目標ライン手前 5.0% 以内に止めろ！
+          </p>
+        </div>
+
+        <div class="bg-[#191b24] border border-emerald-500/30 px-2.5 py-1.5 rounded-xl text-right shrink-0">
+          <div class="text-[9px] font-bold text-zinc-400 leading-none">MY BEST</div>
+          <div id="activeGameBest" class="mono-num text-xs sm:text-sm font-extrabold text-emerald-400 leading-tight mt-0.5">
+            ---
+          </div>
+        </div>
+      </div>
+
+      <!-- Fixed-Height 68px 2-Column Telemetry Bar (Zero Layout Shift) -->
+      <div class="grid grid-cols-2 gap-2.5 mb-3 h-[68px]">
+        <div class="h-[68px] bg-[#191b24] border border-white/5 rounded-2xl px-3 flex flex-col items-center justify-center overflow-hidden">
+          <span id="hudLeftLabel" class="text-[11px] font-bold text-zinc-400 leading-none mb-1.5">目標ライン</span>
+          <span id="hudLeftValue" class="mono-num text-xl sm:text-2xl font-extrabold text-amber-400 leading-none">75.0%</span>
+        </div>
+        <div class="h-[68px] bg-[#191b24] border border-white/5 rounded-2xl px-3 flex flex-col items-center justify-center overflow-hidden">
+          <span id="hudRightLabel" class="text-[11px] font-bold text-zinc-400 leading-none mb-1.5">液体 / 泡</span>
+          <span id="hudRightValue" class="mono-num text-lg sm:text-xl font-extrabold text-white leading-none">0.0% / 0.0%</span>
+        </div>
+      </div>
+
+      <!-- Interactive Canvas Viewport -->
+      <div id="stageCanvasWrap" class="relative w-full h-[320px] sm:h-[350px] rounded-2xl bg-[#0b0c10] border border-white/10 overflow-hidden mb-3.5">
+        <canvas id="arcadeCanvas"></canvas>
+
+        <!-- Status Pill -->
+        <div id="stageStatusPill" class="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 bg-black/80 border border-white/15 text-zinc-200 text-[11px] font-bold px-3.5 py-1 rounded-full whitespace-nowrap">
+          長押しでビールを注ぐ
+        </div>
+
+        <!-- Victory / Streak Callout Overlay -->
+        <div id="stageOverlayBanner" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-3">
+          <div id="stageStreakText" class="hidden slam-anim px-5 py-1.5 rounded-2xl border-2 border-white bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 text-white font-black text-2xl sm:text-3xl shadow-2xl">
+            🔥 2連続‼️ 🔥
+          </div>
+          <div id="stageMainStamp" class="slam-anim px-4 py-1.5 rounded-xl border-2 border-amber-200 bg-gradient-to-r from-amber-400 to-emerald-400 text-stone-950 font-black text-xl sm:text-2xl tracking-wider shadow-xl">
+            PERFECT!!
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Action Control Area (Kept clear of ads by 32px+ margin below) -->
+      <div id="controlsArea" class="w-full flex gap-2.5">
+        <button id="btnPrimaryAction" class="tactile-btn flex-1 h-[54px] rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 text-stone-950 font-black text-base tracking-wide shadow-[0_4px_0_#92400e] flex items-center justify-center gap-2 cursor-pointer">
+          <span id="primaryBtnIcon">🍺</span>
+          <span id="primaryBtnLabel">長押しで注ぐ</span>
+        </button>
+
+        <button id="btnSecondaryAction" class="hidden tactile-btn px-5 h-[54px] rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-black text-sm sm:text-base shadow-[0_4px_0_#065f46] flex items-center justify-center gap-1.5 cursor-pointer">
+          <span id="secondaryBtnLabel">次の挑戦へ</span>
+          <span>➔</span>
+        </button>
+      </div>
+
+      <!-- Verdict Comment & X (Twitter) Share Bar -->
+      <div class="mt-3.5 bg-[#191b24] border border-white/10 rounded-2xl p-3.5">
+        <div class="flex items-start justify-between gap-2 mb-2.5">
+          <p id="verdictMessage" class="text-xs sm:text-sm font-bold text-zinc-200 leading-relaxed">
+            泡が消えた後の液面を目標ライン手前 <span class="text-emerald-400">5.0%以内</span> に止めろ！超えたら即アウト。
+          </p>
+        </div>
+
+        <!-- X (Twitter) Share & Copy Result Strip -->
+        <div class="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-zinc-400">結果をSNSで自慢する：</span>
+          <div class="flex items-center gap-2">
+            <button id="btnCopyShare" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-zinc-300 cursor-pointer transition">
+              📋 コピー
+            </button>
+            <a id="btnShareX" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-black hover:bg-zinc-900 border border-white/20 text-xs font-black text-white flex items-center gap-1.5 transition shadow">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span>結果をポスト</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ======================================================================
+         4. SAFETY MARGIN (32px) + MID-PAGE RECTANGLE AD SLOT (336x280 / 300x250)
+         ====================================================================== -->
+    <div class="ad-slot-wrapper mt-8">
+      <div class="ad-slot-box max-w-[336px] mx-auto h-[250px] sm:h-[280px] flex flex-col items-center justify-center p-4 text-center">
+        <span class="text-[10px] font-mono tracking-widest text-amber-400/80 uppercase">SPONSORED // 広告枠 (336×280 / 300×250)</span>
+        <span class="text-xs font-bold text-zinc-300 mt-1">ゲームステージ下部 レクタングル広告</span>
+        <span class="text-[11px] text-zinc-500 mt-1">※誤クリック防止のため操作ボタンから 32px 以上の安全余白を確保済み</span>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         5. FILTERABLE GAME CATALOG GRID (WITH IN-FEED NATIVE AD CARD)
+         ====================================================================== -->
+    <section id="catalogSection" class="mt-10">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+            <span>🎮</span>
+            <span>ラインナップ一覧</span>
+          </h2>
+          <p class="text-xs text-zinc-400">すべてインストール不要・スマホ片手で0.5秒即プレイ</p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-1.5 bg-[#12131a] p-1 rounded-2xl border border-white/10" id="catalogFilters">
+          <button data-filter="all" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-stone-950 cursor-pointer transition">すべて</button>
+          <button data-filter="chicken" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white cursor-pointer transition">チキンレース</button>
+          <button data-filter="timing" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white cursor-pointer transition">タイミング</button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Populated by JS including In-Feed Ad Slot -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. PERSONAL RECORDS & DEVELOPER ARCHITECTURE NOTE
+         ====================================================================== -->
+    <section id="recordsSection" class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-[#12131a] border border-white/10 rounded-3xl p-5">
+        <h3 class="text-sm font-black text-amber-400 mb-3 flex items-center gap-1.5">
+          <span>🏆</span>
+          <span>あなたのハイスコア記録（ブラウザ自動保存）</span>
+        </h3>
+        <div id="recordsSummaryList" class="space-y-2 text-xs">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="bg-[#12131a] border border-white/10 rounded-3xl p-5 flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-black text-cyan-400 mb-2 flex items-center gap-1.5">
+            <span>🛠️</span>
+            <span>新作ゲームの追加方法（拡張アーキテクチャ）</span>
+          </h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            このポータルは中央の <code class="text-amber-300 bg-black/50 px-1.5 py-0.5 rounded">GAMES_CATALOG</code> 配列で全ゲームを一元管理しています。新しい単体HTMLゲームを作ったら、配列に1項目追加する（または <code class="text-cyan-300 bg-black/50 px-1.5 py-0.5 rounded">&lt;iframe&gt;</code> パスを指定する）だけで一覧・ランキング・Xシェア・広告枠に自動連動します。
+          </p>
+        </div>
+        <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-zinc-400">
+          <span>AdSenseポリシー準拠レイアウト</span>
+          <span class="text-emerald-400 font-bold">● 稼働中</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       7. FOOTER WITH ADSENSE MANDATORY COMPLIANCE PAGES & AD GUIDE TOGGLE
+       ======================================================================== -->
+  <footer class="w-full bg-[#07070a] border-t border-white/10 py-8 px-4 mt-auto">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <div class="text-sm font-black text-white">NOUJIRU ARCADE <span class="text-amber-400">// 脳汁ミニゲーム集</span></div>
+        <p class="text-[11px] text-zinc-500 mt-1">© 2026 NOUJIRU ARCADE. All Rights Reserved.</p>
+      </div>
+
+      <!-- AdSense Review Mandatory Links + Dev Ad Guide Toggle -->
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-zinc-400">
+        <button data-modal="privacy" class="hover:text-white underline cursor-pointer">プライバシーポリシー</button>
+        <button data-modal="about" class="hover:text-white underline cursor-pointer">運営者情報</button>
+        <button data-modal="contact" class="hover:text-white underline cursor-pointer">お問い合わせ</button>
+        <button id="btnToggleAdGuides" class="px-3 py-1 rounded-lg bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold cursor-pointer hover:bg-amber-400/25 transition">
+          広告枠ガイド: ON
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       8. POLICY & INFO MODAL (Privacy Policy / Operator / Contact)
+       ======================================================================== -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#161822] border border-white/15 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
+      <button id="btnCloseModal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer">
+        ✕
+      </button>
+      <h3 id="modalTitle" class="text-lg font-black text-amber-400 mb-3">タイトル</h3>
+      <div id="modalBody" class="text-xs sm:text-sm text-zinc-300 leading-relaxed space-y-2.5 max-h-[65vh] overflow-y-auto pr-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastEl" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-emerald-500 text-stone-950 text-xs font-black px-4 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+    コピーしました！
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * NOUJIRU ARCADE // CENTRAL PORTAL & MULTI-GAME ENGINE
+     * ==========================================================================
+     */
+    (() => {
+      'use strict';
+
+      // ------------------------------------------------------------------------
+      // 1. CENTRAL GAMES CATALOG REGISTRY (Add new games right here!)
+      // ------------------------------------------------------------------------
+      const GAMES_CATALOG = [
+        {
+          id: 'beer',
+          title: 'BEER POUR // 黄金比率ビール注ぎ',
+          shortTitle: '🍺 ビール注ぎ',
+          category: 'chicken',
+          categoryLabel: 'チキンレース',
+          subtitle: '泡消え後の液面を目標ライン手前 5.0% 以内に止めろ！超過は即アウト。',
+          bestLabel: '最小誤差',
+          accentColor: 'amber',
+          badge: '人気 No.1'
+        },
+        {
+          id: 'slash',
+          title: 'JUST SLASH // 極限ジャスト居合斬り',
+          shortTitle: '⚔️ 極限居合斬り',
+          category: 'timing',
+          categoryLabel: 'タイミング',
+          subtitle: '高速飛来する弾丸が赤い極薄ゾーンに入った瞬間にタップで一刀両断！',
+          bestLabel: '最高倍率',
+          accentColor: 'rose',
+          badge: '脳汁MAX'
+        },
+        {
+          id: 'dice',
+          title: 'CHICKEN DICE // 倍プッシュ・ダイス',
+          shortTitle: '🎲 倍プッシュダイス',
+          category: 'chicken',
+          categoryLabel: 'チキンレース',
+          subtitle: '目標値ピッタリを目指せ！「1」が出たら全没収、ピタリ賞は配当10倍！',
+          bestLabel: '最高獲得PT',
+          accentColor: 'emerald',
+          badge: 'NEW'
+        }
+      ];
+
+      // ------------------------------------------------------------------------
+      // 2. SHARED WEB AUDIO SYNTHESIZER & DOPAMINE PARTICLE SYSTEM
+      // ------------------------------------------------------------------------
+      class ArcadeAudio {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.loopGain = null;
+          this.loopFilter = null;
+          this.loopActive = false;
+        }
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+              this._initNoiseLoop();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        }
+
+        _initNoiseLoop() {
+          const len = this.ctx.sampleRate * 2;
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          let b0 = 0, b1 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.99 * b0 + w * 0.06;
+            b1 = 0.95 * b1 + w * 0.14;
+            data[i] = (b0 + b1 + w * 0.15) * 0.16;
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+
+          this.loopFilter = this.ctx.createBiquadFilter();
+          this.loopFilter.type = 'bandpass';
+          this.loopFilter.frequency.value = 550;
+          this.loopFilter.Q.value = 2.2;
+
+          this.loopGain = this.ctx.createGain();
+          this.loopGain.gain.value = 0;
+
+          src.connect(this.loopFilter);
+          this.loopFilter.connect(this.loopGain);
+          this.loopGain.connect(this.ctx.destination);
+          src.start();
+        }
+
+        setPourSound(on, ratio = 0) {
+          if (this.muted) on = false;
+          if (!this.ctx || !this.loopGain) return;
+          const now = this.ctx.currentTime;
+          if (on) {
+            if (!this.loopActive) {
+              this.loopGain.gain.setTargetAtTime(0.38, now, 0.02);
+              this.loopActive = true;
+            }
+            this.loopFilter.frequency.setTargetAtTime(480 + ratio * 920, now, 0.04);
+          } else if (this.loopActive) {
+            this.loopGain.gain.setTargetAtTime(0, now, 0.03);
+            this.loopActive = false;
+          }
+        }
+
+        playSlashHit(combo = 1) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const pitchMult = Math.pow(2, Math.min(10, combo - 1) / 12);
+
+          // Heavy sub impact
+          const sub = this.ctx.createOscillator();
+          const subG = this.ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(180, now);
+          sub.frequency.exponentialRampToValueAtTime(36, now + 0.28);
+          subG.gain.setValueAtTime(0.5, now);
+          subG.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          sub.connect(subG);
+          subG.connect(this.ctx.destination);
+          sub.start(now);
+          sub.stop(now + 0.32);
+
+          // Metallic katana ring
+          const ring = this.ctx.createOscillator();
+          const ringG = this.ctx.createGain();
+          ring.type = 'triangle';
+          ring.frequency.setValueAtTime(1180 * pitchMult, now);
+          ring.frequency.exponentialRampToValueAtTime(2360 * pitchMult, now + 0.18);
+          ringG.gain.setValueAtTime(0.24, now);
+          ringG.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          ring.connect(ringG);
+          ringG.connect(this.ctx.destination);
+          ring.start(now);
+          ring.stop(now + 0.24);
+        }
+
+        playDiceTick() {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(640 + Math.random() * 240, now);
+          g.gain.setValueAtTime(0.16, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        }
+
+        playJackpot(streak = 1) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const pitchMult = Math.pow(2, Math.min(7, Math.max(0, streak - 1)) / 12);
+
+          // Sub drop
+          const sub = this.ctx.createOscillator();
+          const subG = this.ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(160, now);
+          sub.frequency.exponentialRampToValueAtTime(35, now + 0.5);
+          subG.gain.setValueAtTime(0.48, now);
+          subG.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
+          sub.connect(subG);
+          subG.connect(this.ctx.destination);
+          sub.start(now);
+          sub.stop(now + 0.56);
+
+          // Coin cascade + Rising Arpeggio
+          const notes = [523.25, 659.25, 783.99, 987.77, 1318.51, 1567.98, 2093.0];
+          notes.forEach((f, idx) => {
+            const t = now + idx * 0.045;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f * pitchMult, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.2, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.48);
+          });
+        }
+
+        playFail() {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [145, 136].forEach(f => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(f, t);
+            osc.frequency.linearRampToValueAtTime(f * 0.75, t + 0.34);
+            g.gain.setValueAtTime(0.14, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.38);
+          });
+        }
+      }
+
+      const audio = new ArcadeAudio();
+
+      // ------------------------------------------------------------------------
+      // 3. PERSISTENT STORAGE & X (TWITTER) SHARE ENGINE
+      // ------------------------------------------------------------------------
+      const STORAGE_KEY = 'noujiru_arcade_stats_v1';
+      const portalState = {
+        activeGameId: 'beer',
+        totalPlays: 0,
+        bests: {
+          beer: null,   // lowest abs error e.g. 0.4
+          slash: 0,     // highest combo multiplier e.g. 16
+          dice: 0       // highest points e.g. 1500
+        },
+        latestShareText: '【NOUJIRU ARCADE】1タップで脳汁が出るブラウザミニゲーム集で遊んでるよ！🍺⚔️🎲 #脳汁アーケード'
+      };
+
+      function loadPortalStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            portalState.totalPlays = data.totalPlays || 0;
+            portalState.bests = { ...portalState.bests, ...(data.bests || {}) };
+          }
+        } catch (e) {}
+        updatePortalStatsUI();
+      }
+
+      function savePortalStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            totalPlays: portalState.totalPlays,
+            bests: portalState.bests
+          }));
+        } catch (e) {}
+        updatePortalStatsUI();
+      }
+
+      function incrementPlayCount() {
+        portalState.totalPlays++;
+        savePortalStorage();
+      }
+
+      function formatGameBest(gameId) {
+        if (gameId === 'beer') {
+          return portalState.bests.beer !== null ? `誤差 -${portalState.bests.beer.toFixed(1)}%` : '未記録';
+        }
+        if (gameId === 'slash') {
+          return portalState.bests.slash > 0 ? `MAX ×${portalState.bests.slash}` : '未記録';
+        }
+        if (gameId === 'dice') {
+          return portalState.bests.dice > 0 ? `${portalState.bests.dice} PT` : '未記録';
+        }
+        return '---';
+      }
+
+      function updatePortalStatsUI() {
+        document.getElementById('globalPlayCount').textContent = portalState.totalPlays;
+        document.getElementById('activeGameBest').textContent = formatGameBest(portalState.activeGameId);
+
+        const recList = document.getElementById('recordsSummaryList');
+        recList.innerHTML = GAMES_CATALOG.map(g => `
+          <div class="flex items-center justify-between bg-[#191b24] px-3 py-2 rounded-xl border border-white/5">
+            <span class="font-bold text-zinc-200">${g.shortTitle}</span>
+            <span class="mono-num font-extrabold text-emerald-400">${formatGameBest(g.id)}</span>
+          </div>
+        `).join('');
+      }
+
+      function setShareText(text) {
+        portalState.latestShareText = text;
+        const shareBtn = document.getElementById('btnShareX');
+        const url = encodeURIComponent(window.location.href);
+        shareBtn.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${url}`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toastEl');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.style.opacity = '0'; }, 2000);
+      }
+
+      document.getElementById('btnCopyShare').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = portalState.latestShareText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('📋 シェア文をコピーしました！');
+      });
+
+      // ------------------------------------------------------------------------
+      // 4. DOPAMINE VISUAL FX (FULLSCREEN FLASH + CONFETTI + COINS)
+      // ------------------------------------------------------------------------
+      const fxCanvas = document.getElementById('fxCanvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      let fxParticles = [];
+
+      function resizeFxCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fxCanvas.width = window.innerWidth * dpr;
+        fxCanvas.height = window.innerHeight * dpr;
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeFxCanvas);
+      resizeFxCanvas();
+
+      function triggerDopamineFX({ label = 'PERFECT!!', streak = 1, intensity = 1 } = {}) {
+        // Screen Flash
+        const flash = document.getElementById('screenFlash');
+        flash.style.transition = 'none';
+        flash.style.opacity = intensity > 1 ? '0.85' : '0.55';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            flash.style.transition = 'opacity 0.5s ease-out';
+            flash.style.opacity = '0';
+          });
+        });
+
+        // Stamp Overlay inside Stage
+        const banner = document.getElementById('stageOverlayBanner');
+        const streakEl = document.getElementById('stageStreakText');
+        const stampEl = document.getElementById('stageMainStamp');
+
+        stampEl.textContent = label;
+        if (streak >= 2) {
+          streakEl.textContent = `🔥 ${streak}連続‼️ 🔥`;
+          streakEl.classList.remove('hidden');
+        } else {
+          streakEl.classList.add('hidden');
+        }
+        banner.classList.remove('hidden');
+
+        // Spawn Confetti & Gold Coins
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const colors = ['#fbbf24', '#34d399', '#38bdf8', '#f43f5e', '#c084fc', '#ffffff'];
+        const count = Math.min(220, 90 + intensity * 55 + streak * 25);
+
+        for (let i = 0; i < count; i++) {
+          const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.4;
+          const speed = 340 + Math.random() * 560;
+          fxParticles.push({
+            x: vw * 0.5 + (Math.random() - 0.5) * 140,
+            y: vh * 0.48,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 6 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 14,
+            isCoin: i % 5 === 0
+          });
+        }
+      }
+
+      function hideStageOverlay() {
+        document.getElementById('stageOverlayBanner').classList.add('hidden');
+      }
+
+      function updateAndRenderFx(dt) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        fxCtx.clearRect(0, 0, vw, vh);
+
+        for (let i = fxParticles.length - 1; i >= 0; i--) {
+          const p = fxParticles[i];
+          p.vy += 760 * dt;
+          p.vx *= Math.pow(0.55, dt);
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vRot * dt;
+
+          fxCtx.save();
+          fxCtx.translate(p.x, p.y);
+          if (p.isCoin) {
+            fxCtx.scale(Math.max(0.2, Math.abs(Math.cos(p.rot))), 1);
+            fxCtx.fillStyle = '#fbbf24';
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+            fxCtx.fill();
+            fxCtx.strokeStyle = '#fef08a';
+            fxCtx.lineWidth = 1.5;
+            fxCtx.stroke();
+          } else {
+            fxCtx.rotate(p.rot);
+            fxCtx.fillStyle = p.color;
+            fxCtx.fillRect(-p.size * 0.5, -p.size * 0.35, p.size, p.size * 0.7);
+          }
+          fxCtx.restore();
+
+          if (p.y > vh + 30) fxParticles.splice(i, 1);
+        }
+      }
+
+      // ------------------------------------------------------------------------
+      // 5. BUILT-IN MINI-GAME ENGINES (BEER POUR / JUST SLASH / CHICKEN DICE)
+      // ------------------------------------------------------------------------
+      const canvas = document.getElementById('arcadeCanvas');
+      const ctx = canvas.getContext('2d');
+      let cw = 480;
+      let ch = 340;
+
+      function resizeGameCanvas() {
+        const rect = document.getElementById('stageCanvasWrap').getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = rect.width;
+        ch = rect.height;
+        canvas.width = cw * dpr;
+        canvas.height = ch * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeGameCanvas);
+      resizeGameCanvas();
+
+      // UI Helper for Stage Controls
+      function configureControls({
+        leftLabel, leftVal, rightLabel, rightVal,
+        pillText, primaryIcon, primaryLabel, primaryDisabled = false,
+        showSecondary = false, secondaryLabel = '次へ',
+        verdictHtml
+      }) {
+        if (leftLabel !== undefined) document.getElementById('hudLeftLabel').textContent = leftLabel;
+        if (leftVal !== undefined) document.getElementById('hudLeftValue').textContent = leftVal;
+        if (rightLabel !== undefined) document.getElementById('hudRightLabel').textContent = rightLabel;
+        if (rightVal !== undefined) document.getElementById('hudRightValue').textContent = rightVal;
+        if (pillText !== undefined) document.getElementById('stageStatusPill').textContent = pillText;
+
+        const pBtn = document.getElementById('btnPrimaryAction');
+        if (primaryIcon !== undefined) document.getElementById('primaryBtnIcon').textContent = primaryIcon;
+        if (primaryLabel !== undefined) document.getElementById('primaryBtnLabel').textContent = primaryLabel;
+        pBtn.disabled = primaryDisabled;
+
+        const sBtn = document.getElementById('btnSecondaryAction');
+        if (showSecondary) {
+          sBtn.classList.remove('hidden');
+          document.getElementById('secondaryBtnLabel').textContent = secondaryLabel;
+        } else {
+          sBtn.classList.add('hidden');
+        }
+
+        if (verdictHtml !== undefined) {
+          document.getElementById('verdictMessage').innerHTML = verdictHtml;
+        }
+      }
+
+      // === GAME 1: BEER POUR ===
+      const BeerGame = {
+        phase: 'READY',
+        targetPct: 75.0,
+        liquidPct: 0.0,
+        foamPct: 0.0,
+        overflowed: false,
+        droplets: [],
+        bubbles: [],
+        wavePhase: 0,
+        streak: 0,
+
+        init() {
+          this.targetPct = Math.round((25 + Math.random() * 61) * 10) / 10;
+          this.phase = 'READY';
+          this.liquidPct = 0;
+          this.foamPct = 0;
+          this.overflowed = false;
+          this.droplets = [];
+          this.bubbles = [];
+          audio.setPourSound(false);
+          hideStageOverlay();
+
+          const safeMin = Math.max(0, this.targetPct - 5.0).toFixed(1);
+          configureControls({
+            leftLabel: '目標ライン（-5.0%以内）',
+            leftVal: `${this.targetPct.toFixed(1)}%`,
+            rightLabel: '液体 / 泡',
+            rightVal: '0.0% / 0.0%',
+            pillText: '長押しで注ぐ（ライン超過は即アウト）',
+            primaryIcon: '🍺',
+            primaryLabel: '長押しでビールを注ぐ',
+            primaryDisabled: false,
+            showSecondary: false,
+            verdictHtml: `泡消え後の液面を <span class="text-emerald-400">${safeMin}% 〜 ${this.targetPct.toFixed(1)}%</span> に止めろ！`
+          });
+        },
+
+        onPressDown() {
+          if (this.phase !== 'READY') return;
+          audio.unlock();
+          this.phase = 'POURING';
+          document.getElementById('btnPrimaryAction').classList.add('pressed');
+          configureControls({
+            pillText: '注水中… 泡が引く分を見極めて離せ！',
+            primaryLabel: '離してストップ！'
+          });
+        },
+
+        onPressUp() {
+          if (this.phase !== 'POURING') return;
+          this.phase = 'SETTLING';
+          audio.setPourSound(false);
+          document.getElementById('btnPrimaryAction').classList.remove('pressed');
+          configureControls({
+            pillText: '⏳ 泡が消えるのを待機中…',
+            primaryLabel: '泡落ち着き待ち…',
+            primaryDisabled: true
+          });
+        },
+
+        onSecondary() {
+          this.init();
+        },
+
+        update(dt) {
+          this.wavePhase += dt * 10;
+          const tableY = ch - 22;
+          const mugH = Math.min(225, ch * 0.68);
+          const tapY = Math.max(16, tableY - mugH - 42);
+
+          if (this.phase === 'POURING') {
+            audio.setPourSound(true, (this.liquidPct + this.foamPct) / 100);
+            this.droplets.push({
+              x: cw * 0.5 - 10 + (Math.random() - 0.5) * 3,
+              y: tapY + 10,
+              vy: 310,
+              liq: 25.0 * dt,
+              foam: 8.5 * dt
+            });
+          }
+
+          const topY = tableY - (Math.min(100, this.liquidPct + this.foamPct) / 100) * mugH;
+          for (let i = this.droplets.length - 1; i >= 0; i--) {
+            const d = this.droplets[i];
+            d.vy += 950 * dt;
+            d.y += d.vy * dt;
+            if (d.y >= topY) {
+              this.liquidPct += d.liq;
+              this.foamPct += d.foam;
+              this.droplets.splice(i, 1);
+            }
+          }
+
+          if (this.foamPct > 0.01) {
+            const rate = this.phase === 'SETTLING' ? Math.max(4.5, this.foamPct * 2.8) : this.foamPct * 0.45;
+            const settled = Math.min(this.foamPct, rate * dt);
+            this.foamPct -= settled;
+            this.liquidPct += settled * 0.45;
+          } else if (this.phase === 'SETTLING' && this.droplets.length === 0) {
+            this.foamPct = 0;
+          }
+
+          if (this.liquidPct + this.foamPct > 100.2) {
+            this.overflowed = true;
+            this.foamPct = Math.max(0, 100 - this.liquidPct);
+            if (this.liquidPct > 100) this.liquidPct = 100;
+            if (this.phase === 'POURING') this.finish();
+          }
+
+          document.getElementById('hudRightValue').textContent = this.overflowed
+            ? 'OVERFLOW'
+            : `${this.liquidPct.toFixed(1)}% / ${this.foamPct.toFixed(1)}%`;
+
+          if (this.phase === 'SETTLING' && this.droplets.length === 0 && this.foamPct <= 0.05) {
+            this.foamPct = 0;
+            this.finish();
+          }
+        },
+
+        finish() {
+          this.phase = 'FINISHED';
+          audio.setPourSound(false);
+          incrementPlayCount();
+
+          const finalPct = Math.round(this.liquidPct * 10) / 10;
+          const diff = Math.round((finalPct - this.targetPct) * 10) / 10;
+          const isOver = diff > 0 || this.overflowed;
+          const isPass = !isOver && diff >= -5.0;
+          const isGod = isPass && diff >= -1.0;
+
+          if (isPass) {
+            this.streak++;
+            audio.playJackpot(this.streak);
+            triggerDopamineFX({
+              label: isGod ? '👑 GODLIKE!!' : '✨ PERFECT!!',
+              streak: this.streak,
+              intensity: isGod ? 2 : 1
+            });
+
+            const absErr = Math.abs(diff);
+            if (portalState.bests.beer === null || absErr < portalState.bests.beer) {
+              portalState.bests.beer = absErr;
+              savePortalStorage();
+            }
+
+            const streakMsg = this.streak >= 2 ? `【🔥${this.streak}連続成功‼️】` : '';
+            const praise = isGod
+              ? `${streakMsg}誤差 ${diff.toFixed(1)}% ！？泡の沈みまで完全に支配する神の指先！`
+              : `${streakMsg}誤差 ${diff.toFixed(1)}% ！完璧な黄金比率ストップ！`;
+
+            setShareText(`【NOUJIRU ARCADE】BEER POURで誤差 ${diff.toFixed(1)}%（${this.streak}連続成功）達成！🍺⚡ #脳汁アーケード`);
+            configureControls({
+              pillText: isGod ? '👑 GODLIKE JACKPOT!!' : '✨ PERFECT POUR!!',
+              primaryLabel: 'クリア！',
+              primaryDisabled: true,
+              showSecondary: true,
+              secondaryLabel: '次の杯へ',
+              verdictHtml: `<span class="text-emerald-400 font-black">${praise}</span>`
+            });
+          } else {
+            this.streak = 0;
+            audio.playFail();
+            const roast = this.overflowed
+              ? '【即アウト・溢水】ジョッキから溢れてんじゃねーか！テーブル拭け！'
+              : isOver
+                ? `【即アウト・+${diff.toFixed(1)}%超過】0.1%でもライン超えたら即失格だ！欲張りすぎ！`
+                : `【チキン野郎・${diff.toFixed(1)}%不足】ビビりすぎ！目標ラインまでスカスカだぞ！`;
+
+            setShareText(`【NOUJIRU ARCADE】BEER POURで無残に散った…（結果: ${finalPct.toFixed(1)}%）🍺💀 #脳汁アーケード`);
+            configureControls({
+              pillText: isOver ? '💥 ライン超過・即アウト！' : '💀 不足・失格！',
+              primaryLabel: '失敗…',
+              primaryDisabled: true,
+              showSecondary: true,
+              secondaryLabel: 'リベンジ',
+              verdictHtml: `<span class="text-rose-400 font-black">${roast}</span>`
+            });
+          }
+        },
+
+        render() {
+          ctx.clearRect(0, 0, cw, ch);
+          const tableY = ch - 22;
+          const mugH = Math.min(225, ch * 0.68);
+          const mugTopY = tableY - mugH;
+          const halfW = Math.min(76, cw * 0.2);
+          const cx = cw * 0.5 - 10;
+          const tapY = Math.max(16, mugTopY - 42);
+
+          // Table
+          ctx.fillStyle = '#1e1610';
+          ctx.fillRect(0, tableY, cw, ch - tableY);
+
+          // Tap Nozzle
+          ctx.fillStyle = '#d97706';
+          ctx.fillRect(cx - 7, 0, 14, tapY + 8);
+
+          // Stream
+          if (this.phase === 'POURING') {
+            const topY = tableY - (Math.min(100, this.liquidPct + this.foamPct) / 100) * mugH;
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(cx - 3.5, tapY + 8, 7, Math.max(0, topY - tapY - 8));
+          }
+
+          // Handle
+          ctx.strokeStyle = 'rgba(254, 243, 199, 0.4)';
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.arc(cx + halfW, mugTopY + mugH * 0.52, mugH * 0.26, -Math.PI * 0.45, Math.PI * 0.45);
+          ctx.stroke();
+
+          // Clipped Liquid + Foam
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(cx - halfW + 2, mugTopY, (halfW - 2) * 2, mugH - 3, [0, 0, 12, 12]);
+          ctx.clip();
+
+          const liqY = tableY - 3 - (Math.min(100, this.liquidPct) / 100) * (mugH - 3);
+          const foamY = tableY - 3 - (Math.min(100, this.liquidPct + this.foamPct) / 100) * (mugH - 3);
+
+          if (this.liquidPct > 0.1) {
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(cx - halfW, liqY, halfW * 2, tableY - liqY);
+          }
+          if (this.foamPct > 0.1) {
+            ctx.fillStyle = '#fffbeb';
+            ctx.fillRect(cx - halfW, foamY, halfW * 2, liqY - foamY + 2);
+          }
+          ctx.restore();
+
+          // Glass Outline
+          ctx.strokeStyle = 'rgba(254, 243, 199, 0.7)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - halfW, mugTopY);
+          ctx.lineTo(cx - halfW, tableY - 10);
+          ctx.quadraticCurveTo(cx - halfW, tableY, cx - halfW + 10, tableY);
+          ctx.lineTo(cx + halfW - 10, tableY);
+          ctx.quadraticCurveTo(cx + halfW, tableY, cx + halfW, tableY - 10);
+          ctx.lineTo(cx + halfW, mugTopY);
+          ctx.stroke();
+
+          // Safe Zone & Target Line
+          const targetY = tableY - 3 - (this.targetPct / 100) * (mugH - 3);
+          const safeY = tableY - 3 - (Math.max(0, this.targetPct - 5) / 100) * (mugH - 3);
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+          ctx.fillRect(cx - halfW + 2, targetY, (halfW - 2) * 2, safeY - targetY);
+
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx - halfW - 6, targetY);
+          ctx.lineTo(cx + halfW + 18, targetY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.roundRect(cx + halfW + 20, targetY - 10, 56, 20, 5);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${this.targetPct.toFixed(1)}%`, cx + halfW + 48, targetY);
+        }
+      };
+
+      // === GAME 2: JUST SLASH (EXTREME PARRY TIMING) ===
+      const SlashGame = {
+        phase: 'READY', // 'READY' | 'ACTIVE' | 'DEAD'
+        projX: 0,
+        projSpeed: 320,
+        zoneX: 86,
+        zoneHalfW: 24,
+        combo: 0,
+        multiplier: 1,
+        hitstop: 0,
+        slashFlash: 0,
+        debris: [],
+
+        init() {
+          this.phase = 'READY';
+          this.combo = 0;
+          this.multiplier = 1;
+          this.projX = cw + 30;
+          this.projSpeed = 310;
+          this.debris = [];
+          hideStageOverlay();
+
+          configureControls({
+            leftLabel: '連続斬撃コンボ',
+            leftVal: '0 HIT',
+            rightLabel: '現在倍率',
+            rightVal: '×1',
+            pillText: '赤い極薄ゾーンに入った瞬間にタップで斬れ！',
+            primaryIcon: '⚔️',
+            primaryLabel: 'スタート / 一刀両断！',
+            primaryDisabled: false,
+            showSecondary: false,
+            verdictHtml: '飛来する弾丸が<span class="text-rose-400">赤いパリィ枠</span>に入った瞬間にタップ！成功するたび倍率が倍増！'
+          });
+        },
+
+        spawnProjectile() {
+          this.projX = cw + 24;
+          this.projSpeed = Math.min(880, 310 + this.combo * 46 + Math.random() * 80);
+          this.zoneHalfW = Math.max(15, 25 - this.combo * 0.6);
+        },
+
+        onPressDown() {
+          audio.unlock();
+          if (this.phase === 'READY' || this.phase === 'DEAD') {
+            this.phase = 'ACTIVE';
+            this.combo = 0;
+            this.multiplier = 1;
+            this.debris = [];
+            hideStageOverlay();
+            this.spawnProjectile();
+            configureControls({
+              leftVal: '0 HIT',
+              rightVal: '×1',
+              pillText: '集中しろ… 赤枠で一閃！！',
+              primaryIcon: '⚡',
+              primaryLabel: '今だ！斬れ！！',
+              showSecondary: false,
+              verdictHtml: '赤い極薄ラインのど真ん中でタップしろ！'
+            });
+            return;
+          }
+
+          if (this.phase === 'ACTIVE') {
+            const dist = Math.abs(this.projX - this.zoneX);
+            if (dist <= this.zoneHalfW + 8) {
+              // SLASH SUCCESS!
+              this.combo++;
+              this.multiplier = Math.pow(2, Math.min(12, this.combo));
+              this.hitstop = 0.065;
+              this.slashFlash = 1.0;
+
+              audio.playSlashHit(this.combo);
+              triggerDopamineFX({
+                label: dist < 8 ? '⚡ 神速ジャスト一閃!!' : '⚔️ SLASH!!',
+                streak: this.combo,
+                intensity: dist < 8 ? 2 : 1
+              });
+
+              // Spawn sliced halves
+              for (let i = 0; i < 18; i++) {
+                this.debris.push({
+                  x: this.zoneX,
+                  y: ch * 0.5,
+                  vx: (Math.random() - 0.3) * 420,
+                  vy: (Math.random() - 0.5) * 480,
+                  life: 1.0,
+                  color: i % 2 === 0 ? '#fbbf24' : '#f43f5e'
+                });
+              }
+
+              if (this.multiplier > portalState.bests.slash) {
+                portalState.bests.slash = this.multiplier;
+                savePortalStorage();
+              }
+
+              setShareText(`【NOUJIRU ARCADE】JUST SLASHで ${this.combo}連続一閃（倍率 ×${this.multiplier}）達成！⚔️⚡ #脳汁アーケード`);
+              configureControls({
+                leftVal: `${this.combo} HIT`,
+                rightVal: `×${this.multiplier}`,
+                pillText: `🔥 ${this.combo}連続成功‼️ 倍率 ×${this.multiplier}！`,
+                verdictHtml: `<span class="text-amber-300 font-black">【一刀両断！】${this.combo}連続成功（×${this.multiplier}倍）！次がさらに速いぞ！！</span>`
+              });
+
+              this.spawnProjectile();
+            } else {
+              // Missed timing!
+              this.die('空振り！早すぎるわボケェ！引きつけてから斬れ！');
+            }
+          }
+        },
+
+        onPressUp() {},
+        onSecondary() { this.init(); },
+
+        die(reason) {
+          this.phase = 'DEAD';
+          incrementPlayCount();
+          audio.playFail();
+          hideStageOverlay();
+          setShareText(`【NOUJIRU ARCADE】JUST SLASHで ${this.combo}連続（×${this.multiplier}倍）まで到達！⚔️ #脳汁アーケード`);
+          configureControls({
+            pillText: '💀 被弾・斬撃失敗！',
+            primaryIcon: '🔄',
+            primaryLabel: 'もう一回挑戦する',
+            showSecondary: false,
+            verdictHtml: `<span class="text-rose-400 font-black">【即死】${reason}（最終記録: ${this.combo}連続 / ×${this.multiplier}）</span>`
+          });
+        },
+
+        update(dt) {
+          if (this.hitstop > 0) {
+            this.hitstop -= dt;
+            return;
+          }
+          this.slashFlash = Math.max(0, this.slashFlash - dt * 5);
+
+          for (let i = this.debris.length - 1; i >= 0; i--) {
+            const p = this.debris[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.life -= dt * 2.2;
+            if (p.life <= 0) this.debris.splice(i, 1);
+          }
+
+          if (this.phase === 'ACTIVE') {
+            this.projX -= this.projSpeed * dt;
+            if (this.projX < this.zoneX - this.zoneHalfW - 14) {
+              this.die('反応遅すぎ！目の前を素通りされてるぞ！');
+            }
+          }
+        },
+
+        render() {
+          ctx.clearRect(0, 0, cw, ch);
+          const cy = ch * 0.5;
+
+          // Hitstop inverted flash
+          if (this.slashFlash > 0.2) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${this.slashFlash * 0.28})`;
+            ctx.fillRect(0, 0, cw, ch);
+          }
+
+          // Trajectory laser rail
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, cy);
+          ctx.lineTo(cw, cy);
+          ctx.stroke();
+
+          // Red Parry Zone
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+          ctx.fillRect(this.zoneX - this.zoneHalfW, 24, this.zoneHalfW * 2, ch - 48);
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(this.zoneX - this.zoneHalfW, 24, this.zoneHalfW * 2, ch - 48);
+
+          // Katana Slash Line
+          if (this.slashFlash > 0.05) {
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 6 * this.slashFlash;
+            ctx.beginPath();
+            ctx.moveTo(this.zoneX - 35, 20);
+            ctx.lineTo(this.zoneX + 35, ch - 20);
+            ctx.stroke();
+          }
+
+          // Flying Orb/Bullet
+          if (this.phase === 'ACTIVE') {
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(this.projX, cy, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+
+          // Debris
+          for (const p of this.debris) {
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillRect(p.x - 4, p.y - 4, 8, 8);
+          }
+          ctx.globalAlpha = 1;
+        }
+      };
+
+      // === GAME 3: CHICKEN DICE (PRESS YOUR LUCK 10X JACKPOT) ===
+      const DiceGame = {
+        phase: 'PLAYING',
+        targetSum: 21,
+        currentSum: 0,
+        lastRoll: 0,
+        rollsCount: 0,
+        streak: 0,
+        rollAnim: 0,
+
+        init() {
+          this.targetSum = 18 + Math.floor(Math.random() * 8); // 18..25
+          this.currentSum = 0;
+          this.lastRoll = 0;
+          this.rollsCount = 0;
+          this.phase = 'PLAYING';
+          hideStageOverlay();
+
+          configureControls({
+            leftLabel: '目標合計値（ピタリ10倍）',
+            leftVal: `${this.targetSum}`,
+            rightLabel: '現在の合計',
+            rightVal: '0',
+            pillText: '「1」が出たら即没収！どこまで攻める？',
+            primaryIcon: '🎲',
+            primaryLabel: 'サイコロを振る！',
+            primaryDisabled: false,
+            showSecondary: false,
+            verdictHtml: `目標 <span class="text-amber-400">${this.targetSum}</span> に近づけろ！「1」か超過で即バースト！`
+          });
+        },
+
+        onPressDown() {
+          audio.unlock();
+          if (this.phase !== 'PLAYING') {
+            this.init();
+            return;
+          }
+
+          audio.playDiceTick();
+          const roll = 1 + Math.floor(Math.random() * 6);
+          this.lastRoll = roll;
+          this.rollsCount++;
+          this.rollAnim = 1.0;
+
+          if (roll === 1) {
+            this.phase = 'BUST';
+            this.streak = 0;
+            incrementPlayCount();
+            audio.playFail();
+            setShareText(`【NOUJIRU ARCADE】CHICKEN DICEで死の「1」を引いて全額没収された…🎲💀 #脳汁アーケード`);
+            configureControls({
+              rightVal: 'BUST (1)',
+              pillText: '💀 死の「1」出現・全没収！',
+              primaryIcon: '🔄',
+              primaryLabel: 'もう一回振る',
+              showSecondary: false,
+              verdictHtml: '<span class="text-rose-400 font-black">【全没収】うわっ、「1」出た！！欲張りすぎて全部失う典型的なギャンブル中毒者の末路！</span>'
+            });
+            return;
+          }
+
+          this.currentSum += roll;
+          if (this.currentSum > this.targetSum) {
+            this.phase = 'BUST';
+            this.streak = 0;
+            incrementPlayCount();
+            audio.playFail();
+            setShareText(`【NOUJIRU ARCADE】CHICKEN DICEで目標超過バースト（${this.currentSum}/${this.targetSum}）！🎲💥 #脳汁アーケード`);
+            configureControls({
+              rightVal: `${this.currentSum} (OVER)`,
+              pillText: '💥 目標超過バースト！',
+              primaryIcon: '🔄',
+              primaryLabel: 'もう一回振る',
+              showSecondary: false,
+              verdictHtml: `<span class="text-rose-400 font-black">【バースト】「${roll}」が出て合計 ${this.currentSum}！引き際もわからん欲豚はゼロ点だ！</span>`
+            });
+            return;
+          }
+
+          if (this.currentSum === this.targetSum) {
+            // EXACT 10X JACKPOT!
+            this.phase = 'WON';
+            this.streak++;
+            const pts = this.targetSum * 100;
+            incrementPlayCount();
+            audio.playJackpot(this.streak);
+            triggerDopamineFX({ label: '👑 10X EXACT JACKPOT!!', streak: this.streak, intensity: 2 });
+
+            if (pts > portalState.bests.dice) {
+              portalState.bests.dice = pts;
+              savePortalStorage();
+            }
+
+            setShareText(`【NOUJIRU ARCADE】CHICKEN DICEで目標 ${this.targetSum} ピタリ賞（10倍・${pts}PT）達成！🎲👑 #脳汁アーケード`);
+            configureControls({
+              rightVal: `${this.currentSum} (ピタリ!)`,
+              pillText: '👑 ピタリ賞・配当10倍達成！！',
+              primaryIcon: '🎉',
+              primaryLabel: '次の勝負へ',
+              showSecondary: false,
+              verdictHtml: `<span class="text-emerald-400 font-black">【神引き10倍！！】目標 ${this.targetSum} にピタリ一致で ${pts} PT獲得！！脳汁ドバドバ！！</span>`
+            });
+            return;
+          }
+
+          // Safe roll, allow cash-out via secondary button
+          const curPts = this.currentSum * 10;
+          configureControls({
+            rightVal: `${this.currentSum} / ${this.targetSum}`,
+            pillText: `出目「${roll}」！あと ${this.targetSum - this.currentSum} でピタリ10倍`,
+            primaryLabel: 'もう1回振る（攻める）',
+            showSecondary: true,
+            secondaryLabel: `確定 (${curPts}PT)`,
+            verdictHtml: `出目 <span class="text-amber-300 font-black">${roll}</span>！現在 <span class="text-white font-black">${this.currentSum}</span>（あと <span class="text-emerald-400">${this.targetSum - this.currentSum}</span>）。ここで確定するか、もう1回振るか？`
+          });
+        },
+
+        onPressUp() {},
+
+        onSecondary() {
+          if (this.phase !== 'PLAYING' || this.currentSum === 0) return;
+          this.phase = 'CASHED';
+          this.streak++;
+          const pts = this.currentSum * 10;
+          incrementPlayCount();
+          audio.playJackpot(1);
+          triggerDopamineFX({ label: `💰 +${pts} PT SECURED!`, streak: this.streak, intensity: 1 });
+
+          if (pts > portalState.bests.dice) {
+            portalState.bests.dice = pts;
+            savePortalStorage();
+          }
+
+          setShareText(`【NOUJIRU ARCADE】CHICKEN DICEで ${pts} PT 獲得！🎲✨ #脳汁アーケード`);
+          configureControls({
+            pillText: `✨ ${pts} PT 利確成功！`,
+            primaryIcon: '🎲',
+            primaryLabel: '次の勝負へ',
+            showSecondary: false,
+            verdictHtml: `<span class="text-emerald-400 font-black">【ナイス利確！】バースト前に堅実に ${pts} PT 確保！次はピタリ10倍を狙おう！</span>`
+          });
+        },
+
+        update(dt) {
+          this.rollAnim = Math.max(0, this.rollAnim - dt * 4);
+        },
+
+        render() {
+          ctx.clearRect(0, 0, cw, ch);
+          const cx = cw * 0.5;
+          const cy = ch * 0.48;
+
+          // Progress Gauge Arc
+          const ratio = Math.min(1, this.currentSum / this.targetSum);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 88, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = this.phase === 'BUST' ? '#f43f5e' : '#10b981';
+          ctx.lineWidth = 14;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 88, -Math.PI * 0.5, -Math.PI * 0.5 + ratio * Math.PI * 2);
+          ctx.stroke();
+
+          // 3D-style Dice Box
+          ctx.save();
+          ctx.translate(cx, cy);
+          const scale = 1 + this.rollAnim * 0.25;
+          ctx.scale(scale, scale);
+          ctx.rotate(this.rollAnim * 0.4);
+
+          ctx.fillStyle = this.lastRoll === 1 ? '#f43f5e' : '#ffffff';
+          ctx.beginPath();
+          ctx.roundRect(-38, -38, 76, 76, 16);
+          ctx.fill();
+
+          ctx.fillStyle = this.lastRoll === 1 ? '#ffffff' : '#111827';
+          ctx.font = '900 36px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(this.lastRoll > 0 ? String(this.lastRoll) : '?', 0, 2);
+          ctx.restore();
+        }
+      };
+
+      const ENGINES = { beer: BeerGame, slash: SlashGame, dice: DiceGame };
+
+      function switchActiveGame(gameId) {
+        if (!ENGINES[gameId]) return;
+        audio.setPourSound(false);
+        portalState.activeGameId = gameId;
+
+        const meta = GAMES_CATALOG.find(g => g.id === gameId);
+        document.getElementById('activeGameTag').textContent = meta.categoryLabel;
+        document.getElementById('activeGameTitle').textContent = meta.title;
+        document.getElementById('activeGameSubtitle').textContent = meta.subtitle;
+        document.getElementById('activeGameBest').textContent = formatGameBest(gameId);
+
+        renderSwitcherTabs();
+        ENGINES[gameId].init();
+      }
+
+      // ------------------------------------------------------------------------
+      // 6. CATALOG GRID, TABS & POLICY MODALS
+      // ------------------------------------------------------------------------
+      function renderSwitcherTabs() {
+        const container = document.getElementById('gameTabsContainer');
+        container.innerHTML = GAMES_CATALOG.map(g => {
+          const active = g.id === portalState.activeGameId;
+          const cls = active
+            ? 'bg-amber-400 text-stone-950 font-black shadow-md shadow-amber-400/20'
+            : 'bg-[#161822] text-zinc-300 hover:bg-[#222534] font-bold border border-white/10';
+          return `
+            <button data-switch="${g.id}" class="px-3.5 py-2 rounded-2xl text-xs whitespace-nowrap cursor-pointer transition ${cls}">
+              ${g.shortTitle}
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-switch]').forEach(btn => {
+          btn.addEventListener('click', () => switchActiveGame(btn.dataset.switch));
+        });
+      }
+
+      function renderCatalogGrid(filter = 'all') {
+        const grid = document.getElementById('catalogGrid');
+        const filtered = filter === 'all'
+          ? GAMES_CATALOG
+          : GAMES_CATALOG.filter(g => g.category === filter);
+
+        const gameCardsHtml = filtered.map(g => `
+          <article class="bg-[#12131a] border border-white/10 hover:border-amber-400/50 rounded-3xl p-4 flex flex-col justify-between transition group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-white/5 text-zinc-300">${g.categoryLabel}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-400/15 text-amber-300">${g.badge}</span>
+              </div>
+              <h3 class="text-sm font-black text-white group-hover:text-amber-400 transition">${g.title}</h3>
+              <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${g.subtitle}</p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+              <div class="text-[11px] font-bold text-emerald-400 mono-num">
+                ${formatGameBest(g.id)}
+              </div>
+              <button data-launch="${g.id}" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-black cursor-pointer transition">
+                プレイ ▶
+              </button>
+            </div>
+          </article>
+        `);
+
+        // Insert In-Feed Native Ad Card inside the Catalog Grid
+        const inFeedAdHtml = `
+          <div class="ad-slot-wrapper">
+            <div class="ad-slot-box h-full min-h-[190px] p-4 flex flex-col items-center justify-center text-center">
+              <span class="text-[9px] font-mono tracking-widest text-amber-400/80 uppercase">SPONSORED // インフィード広告枠</span>
+              <span class="text-xs font-bold text-zinc-300 mt-1.5">Google AdSense インフィード広告</span>
+              <span class="text-[11px] text-zinc-500 mt-1">ゲーム一覧の回遊導線に自然に溶け込む高CTR枠</span>
+            </div>
+          </div>
+        `;
+
+        gameCardsHtml.splice(2, 0, inFeedAdHtml);
+        grid.innerHTML = gameCardsHtml.join('');
+
+        grid.querySelectorAll('[data-launch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            switchActiveGame(btn.dataset.launch);
+            document.getElementById('stageSection').scrollIntoView({ behavior: 'smooth' });
+          });
+        });
+      }
+
+      // Catalog Filter Pills
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach(p => {
+            p.classList.remove('bg-amber-400', 'text-stone-950', 'font-black');
+            p.classList.add('text-zinc-400', 'font-bold');
+          });
+          pill.classList.add('bg-amber-400', 'text-stone-950', 'font-black');
+          pill.classList.remove('text-zinc-400', 'font-bold');
+          renderCatalogGrid(pill.dataset.filter);
+        });
+      });
+
+      // Primary & Secondary Stage Controls Binding
+      const btnPrimary = document.getElementById('btnPrimaryAction');
+      btnPrimary.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        ENGINES[portalState.activeGameId].onPressDown();
+      });
+      window.addEventListener('pointerup', () => {
+        ENGINES[portalState.activeGameId].onPressUp();
+      });
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        ENGINES[portalState.activeGameId].onPressDown();
+      });
+      document.getElementById('btnSecondaryAction').addEventListener('click', () => {
+        ENGINES[portalState.activeGameId].onSecondary();
+      });
+
+      // Global Audio Toggle
+      document.getElementById('btnGlobalAudio').addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        if (audio.muted) audio.setPourSound(false);
+        document.getElementById('globalAudioIcon').textContent = audio.muted ? '🔇' : '🔊';
+      });
+
+      // Developer Ad Guide Preview Toggle
+      let adGuidesVisible = true;
+      document.getElementById('btnToggleAdGuides').addEventListener('click', (e) => {
+        adGuidesVisible = !adGuidesVisible;
+        document.body.classList.toggle('hide-ad-guides', !adGuidesVisible);
+        e.currentTarget.textContent = `広告枠ガイド: ${adGuidesVisible ? 'ON' : 'OFF'}`;
+      });
+
+      // Mandatory AdSense Compliance Modals (Privacy Policy / About / Contact)
+      const POLICY_DOCS = {
+        privacy: {
+          title: 'プライバシーポリシー（広告配信について）',
+          html: `
+            <p>当サイト（NOUJIRU ARCADE）では、第三者配信の広告サービス（Google AdSense）を利用しています。</p>
+            <p>広告配信事業者は、ユーザーの興味に応じた商品やサービスの広告を表示するため、当サイトや他サイトへのアクセスに関する情報「Cookie」(氏名、住所、メールアドレス、電話番号は含まれません) を使用することがあります。</p>
+            <p>また、当サイトではゲームのハイスコアおよびプレイ履歴の保存のためにブラウザの localStorage 機能を使用していますが、個人を特定する情報は一切収集・送信いたしません。</p>
+          `
+        },
+        about: {
+          title: '運営者情報・このサイトについて',
+          html: `
+            <p><strong>サイト名：</strong>NOUJIRU ARCADE（脳汁ミニゲーム集）</p>
+            <p><strong>コンセプト：</strong>インストール不要・1タップ即プレイで短時間に爽快感を味わえるオリジナルブラウザゲームを配信するWebアーケードポータルです。</p>
+            <p><strong>動作環境：</strong>iOS / Android スマートフォンブラウザ、PC各種モダンブラウザ対応。</p>
+          `
+        },
+        contact: {
+          title: 'お問い合わせ',
+          html: `
+            <p>ゲームの不具合報告、新作アイデアのリクエスト、広告掲載に関するお問い合わせは下記窓口までご連絡ください。</p>
+            <div class="bg-black/40 border border-white/10 rounded-xl p-3 mt-2 font-mono text-xs text-amber-300">
+              連絡先メール: contact@example.com（※公開時にご自身の連絡先へ差し替えてください）
+            </div>
+          `
+        }
+      };
+
+      const modalEl = document.getElementById('infoModal');
+      document.querySelectorAll('[data-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const doc = POLICY_DOCS[btn.dataset.modal];
+          if (!doc) return;
+          document.getElementById('modalTitle').textContent = doc.title;
+          document.getElementById('modalBody').innerHTML = doc.html;
+          modalEl.classList.remove('hidden');
+        });
+      });
+      document.getElementById('btnCloseModal').addEventListener('click', () => modalEl.classList.add('hidden'));
+      modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) modalEl.classList.add('hidden');
+      });
+
+      // ------------------------------------------------------------------------
+      // 7. MASTER ANIMATION LOOP
+      // ------------------------------------------------------------------------
+      let lastTime = performance.now();
+      function mainLoop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const engine = ENGINES[portalState.activeGameId];
+        if (engine) {
+          engine.update(dt);
+          engine.render();
+        }
+        updateAndRenderFx(dt);
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      window.onload = () => {
+        resizeGameCanvas();
+        resizeFxCanvas();
+        loadPortalStorage();
+        switchActiveGame('beer');
+        renderCatalogGrid('all');
+        requestAnimationFrame(mainLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
