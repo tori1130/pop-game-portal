@@ -89,15 +89,18 @@
       background: var(--bg-card);
       border: 1px solid var(--border-line);
       border-radius: 16px;
-      padding: 12px 10px;
+      padding: 10px 12px;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .info-label {
       font-size: 11px;
       font-weight: 700;
       color: var(--accent-gold);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .info-value {
@@ -109,6 +112,56 @@
 
     .info-value.white {
       color: var(--text-main);
+    }
+
+    /* GOD / GREAT / OK 帯グラフ */
+    .zone-graph {
+      width: 100%;
+      height: 22px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .zone-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      white-space: nowrap;
+    }
+
+    .seg-god {
+      width: 24%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      color: #1c1917;
+    }
+
+    .seg-great {
+      width: 30%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      color: #082f49;
+    }
+
+    .seg-ok {
+      width: 46%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      color: #064e3b;
+    }
+
+    .zone-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 3px;
+      padding: 0 2px;
     }
 
     /* メインステージ */
@@ -315,6 +368,10 @@
       color: var(--accent-emerald);
     }
 
+    .status-msg span.danger {
+      color: var(--accent-danger);
+    }
+
     /* 画面シェイク＆フラッシュ */
     .shake {
       animation: shakeAnim 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
@@ -342,8 +399,18 @@
   <main class="game-container" id="gameContainer">
     <div class="top-cards">
       <div class="info-card">
-        <div class="info-label">GOD / GREAT 基準</div>
-        <div class="info-value mono">0.20 / 0.60m</div>
+        <div class="info-label">判定ゾーン</div>
+        <div class="zone-graph" aria-label="GOD 0.20m, GREAT 0.60m, OK 2.0m">
+          <div class="zone-seg seg-god">GOD</div>
+          <div class="zone-seg seg-great">GREAT</div>
+          <div class="zone-seg seg-ok">OK</div>
+        </div>
+        <div class="zone-scale mono">
+          <span>0m</span>
+          <span>0.2</span>
+          <span>0.6</span>
+          <span>2.0m</span>
+        </div>
       </div>
       <div class="info-card">
         <div class="info-label">スピード倍率</div>
@@ -445,13 +512,11 @@
       }
 
       function playStartSound() {
-        // 鯉口を切る音＋手裏剣の風切り音
         playTone(480, 'triangle', 0.11, 0.14, 0, 880);
         playTone(1100, 'sine', 0.14, 0.08, 0.04, 620);
       }
 
       function playSlashSound(tier, combo) {
-        // 鋭い抜刀音＋金属の両断音
         playTone(1650, 'sawtooth', 0.16, 0.24, 0, 140);
         playTone(2200, 'triangle', 0.10, 0.16, 0.02, 740);
 
@@ -507,13 +572,14 @@
 
       // 侍モーション用パラメータ
       let samuraiPose = 'READY'; // 'READY' | 'SLASHED' | 'HIT'
-      let slashAnimTimer = 0;    // 斬撃直後の残光・踏み込み演出用
+      let slashTier = 'OK';    // 'GOD' | 'GREAT' | 'OK'
+      let slashAnimTimer = 0;
 
       // 演出配列
       let particles = [];
       let shockwaves = [];
       let slashBursts = [];
-      let splitHalves = []; // 真っ二つに割れた手裏剣の破片
+      let splitHalves = [];
       let rainDrops = [];
 
       const GOD_COMMENTS = [
@@ -566,50 +632,50 @@
         return +(Math.min(currentMult + gain, 3.50)).toFixed(2);
       }
 
-      // 真っ二つに割れた手裏剣の半身を生成
       function spawnSplitShuriken(x, y, angle, tier) {
-        const boost = tier === 'GOD' ? 1.35 : tier === 'GREAT' ? 1.15 : 1.0;
+        const boost = tier === 'GOD' ? 1.45 : tier === 'GREAT' ? 1.2 : 1.0;
         splitHalves = [
           {
             x,
             y: y - 4,
-            vx: 95 * boost,
-            vy: -210 * boost,
+            vx: 105 * boost,
+            vy: -230 * boost,
             angle,
-            vRot: -7.5,
+            vRot: -8.5,
             side: -1,
             alpha: 1
           },
           {
             x,
             y: y + 4,
-            vx: 110 * boost,
-            vy: 150 * boost,
+            vx: 120 * boost,
+            vy: 165 * boost,
             angle,
-            vRot: 8.5,
+            vRot: 9.5,
             side: 1,
             alpha: 1
           }
         ];
       }
 
-      // 斬撃エフェクト生成
+      // 評価によってダイナミックさが変わる斬撃エフェクト
       function spawnSlashBurst(x, y, w, h, tier) {
         const isGod = tier === 'GOD';
         const isGreat = tier === 'GREAT';
 
-        const bladeCount = isGod ? 5 : isGreat ? 3 : 2;
+        const bladeCount = isGod ? 7 : isGreat ? 4 : 2;
         for (let i = 0; i < bladeCount; i++) {
-          const baseAngle = -0.68 + (i - (bladeCount - 1) / 2) * 0.36 + (Math.random() * 0.14 - 0.07);
-          const len = (isGod ? 240 : isGreat ? 190 : 145) + Math.random() * 50;
+          const spread = isGod ? 0.28 : isGreat ? 0.34 : 0.38;
+          const baseAngle = -0.68 + (i - (bladeCount - 1) / 2) * spread + (Math.random() * 0.12 - 0.06);
+          const len = (isGod ? 290 : isGreat ? 215 : 145) + Math.random() * (isGod ? 70 : 40);
           slashBursts.push({
-            x: x + (Math.random() * 24 - 12),
-            y: y + (Math.random() * 24 - 12),
+            x: x + (Math.random() * (isGod ? 36 : 20) - (isGod ? 18 : 10)),
+            y: y + (Math.random() * (isGod ? 36 : 20) - (isGod ? 18 : 10)),
             angle: baseAngle,
             len,
-            width: isGod ? 14 : isGreat ? 10 : 7,
+            width: isGod ? 18 : isGreat ? 12 : 7,
             alpha: 1,
-            decay: isGod ? 1.85 : 2.3,
+            decay: isGod ? 1.55 : isGreat ? 2.1 : 2.5,
             color: isGod
               ? (i % 2 === 0 ? '#ffffff' : '#fbbf24')
               : isGreat
@@ -619,15 +685,15 @@
           });
         }
 
-        // 侍から手裏剣へ抜ける主斬撃ライン
+        // 画面を豪快に裂くメイン閃光
         slashBursts.push({
-          x: x - 20,
-          y: y,
-          angle: isGod ? -0.38 : -0.48,
-          len: Math.max(w, h) * 1.15,
-          width: isGod ? 18 : isGreat ? 11 : 7,
-          alpha: isGod ? 0.95 : 0.78,
-          decay: 2.6,
+          x: isGod ? w * 0.52 : x - 15,
+          y: isGod ? h * 0.52 : y,
+          angle: isGod ? -0.34 : isGreat ? -0.44 : -0.52,
+          len: isGod ? Math.max(w, h) * 1.45 : isGreat ? Math.max(w, h) * 1.15 : Math.max(w, h) * 0.85,
+          width: isGod ? 26 : isGreat ? 14 : 7,
+          alpha: isGod ? 1.0 : isGreat ? 0.85 : 0.72,
+          decay: isGod ? 2.0 : 2.6,
           color: '#ffffff',
           glow: isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399'
         });
@@ -643,30 +709,41 @@
           ? ['#38bdf8', '#a5f3fc', '#fbbf24', '#ffffff']
           : ['#34d399', '#a7f3d0', '#fde68a'];
 
-        const count = isGod ? 80 : isGreat ? 52 : 30;
+        const count = isGod ? 95 : isGreat ? 58 : 28;
 
         shockwaves.push({
           x,
           y,
           radius: 10,
-          maxRadius: isGod ? 260 : isGreat ? 195 : 140,
+          maxRadius: isGod ? 300 : isGreat ? 210 : 135,
           alpha: 1,
           color: isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399'
         });
 
+        if (isGod) {
+          shockwaves.push({
+            x,
+            y,
+            radius: 4,
+            maxRadius: 230,
+            alpha: 0.95,
+            color: '#f472b6'
+          });
+        }
+
         for (let i = 0; i < count; i++) {
           const angle = Math.random() * Math.PI * 2;
-          const speed = (isGod ? 170 : isGreat ? 130 : 90) + Math.random() * (isGod ? 360 : 240);
+          const speed = (isGod ? 190 : isGreat ? 135 : 85) + Math.random() * (isGod ? 410 : 250);
           particles.push({
             x,
             y,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - (isGod ? 90 : 55),
-            size: (isGod ? 5 : 4) + Math.random() * (isGod ? 7 : 4),
+            vy: Math.sin(angle) * speed - (isGod ? 110 : 55),
+            size: (isGod ? 5.5 : 4) + Math.random() * (isGod ? 8 : 4),
             color: pickRandom(colors),
             alpha: 1,
             gravity: 540,
-            isCoin: isGod && Math.random() < 0.35,
+            isCoin: isGod && Math.random() < 0.4,
             rot: Math.random() * Math.PI
           });
         }
@@ -699,7 +776,7 @@
       function triggerFlash(color, duration = 260) {
         flashLayer.style.backgroundColor = color;
         flashLayer.style.transition = 'none';
-        flashLayer.style.opacity = '0.7';
+        flashLayer.style.opacity = '0.72';
         requestAnimationFrame(() => {
           flashLayer.style.transition = `opacity ${duration}ms ease-out`;
           flashLayer.style.opacity = '0';
@@ -715,6 +792,8 @@
         slashAnimTimer = 0;
         currentDistM = MAX_DIST_M;
         shurikenAngle = 0;
+
+        // 前のラウンドの倍率（失敗時は1.00x、成功時は計算済みnextSpeedMultiplier）をここで適用
         speedMultiplier = nextSpeedMultiplier;
         speedMps = BASE_SPEED_MPS * speedMultiplier;
 
@@ -740,7 +819,6 @@
         const targetX = distToX(currentDistM, w);
         const targetY = h * 0.56;
 
-        // 侍を「斬り抜け残心ポーズ」に切り替え
         samuraiPose = 'SLASHED';
         slashAnimTimer = 1.0;
 
@@ -751,6 +829,7 @@
           } else if (currentDistM <= GREAT_THRESHOLD_M) {
             tier = 'GREAT';
           }
+          slashTier = tier;
 
           const prevMult = speedMultiplier;
           nextSpeedMultiplier = calcNextMultiplier(currentDistM, prevMult);
@@ -774,12 +853,12 @@
           spawnSuccessParticles(targetX, targetY, tier);
 
           if (tier === 'GOD') {
-            triggerFlash('#fbbf24', 380);
+            triggerFlash('#fbbf24', 420);
             rankStamp.textContent = 'GOD SLASH!!';
             rankStamp.className = 'rank-stamp rank-god';
             resultRoast.textContent = pickRandom(GOD_COMMENTS);
           } else if (tier === 'GREAT') {
-            triggerFlash('#38bdf8', 300);
+            triggerFlash('#38bdf8', 320);
             rankStamp.textContent = 'GREAT!!';
             rankStamp.className = 'rank-stamp rank-great';
             resultRoast.textContent = pickRandom(GREAT_COMMENTS);
@@ -801,9 +880,9 @@
           void gameContainer.offsetWidth;
           gameContainer.classList.add('shake');
         } else {
-          // 早すぎ空振り（侍は空振りポーズのまま失敗）
           const isLate = currentDistM < 0;
           if (!isLate) {
+            slashTier = 'OK';
             spawnSlashBurst(distToX(0.4, w), targetY, w, h, 'OK');
           }
           handleFail(
@@ -819,12 +898,13 @@
       }
 
       function handleFail(roastText, stampText, poseOnFail = 'HIT') {
+        const lostStreak = comboCount;
         state = STATE.RESULT;
         samuraiPose = poseOnFail;
         comboCount = 0;
+
+        // 次の勝負用の倍率は1.00xに戻すが、画面上のスピード倍率表示は「次の勝負へ」を押すまで維持する
         nextSpeedMultiplier = 1.00;
-        speedMultiplier = 1.00;
-        speedVal.textContent = '1.00x';
         shell.updateStreak(0);
 
         playFailSound();
@@ -845,9 +925,9 @@
         resultOverlay.classList.add('show');
 
         stateBadge.textContent = 'MISS';
-        statusMsg.textContent = '連勝リセット。倍率 1.00x からやり直し。';
+        statusMsg.innerHTML = `<span class="danger">${lostStreak}連続</span> で終了！次の勝負へで <span>1.00x</span> から再戦。`;
 
-        actionBtn.textContent = 'もう一回';
+        actionBtn.textContent = '次の勝負へ';
         actionBtn.className = 'action-btn retry';
       }
 
@@ -884,7 +964,6 @@
         return lineX + (startX - lineX) * ratio;
       }
 
-      // 四方手裏剣の描画（clipSide: 0=全体, -1=上半分, 1=下半分）
       function drawShuriken(x, y, radius, angle, isInZone, isLight, clipSide = 0) {
         ctx.save();
         ctx.translate(x, y);
@@ -901,12 +980,10 @@
 
         ctx.rotate(angle);
 
-        // 4枚の鋭い刃
         for (let i = 0; i < 4; i++) {
           ctx.save();
           ctx.rotate((Math.PI / 2) * i);
 
-          // 刃の右半分（ハイライト）
           ctx.fillStyle = isInZone ? '#6ee7b7' : '#f8fafc';
           ctx.beginPath();
           ctx.moveTo(0, 0);
@@ -915,7 +992,6 @@
           ctx.closePath();
           ctx.fill();
 
-          // 刃の左半分（シャドウ）
           ctx.fillStyle = isInZone ? '#059669' : '#94a3b8';
           ctx.beginPath();
           ctx.moveTo(0, 0);
@@ -927,7 +1003,6 @@
           ctx.restore();
         }
 
-        // 中央のリングと穴
         ctx.fillStyle = isInZone ? '#fbbf24' : '#334155';
         ctx.beginPath();
         ctx.arc(0, 0, radius * 0.28, 0, Math.PI * 2);
@@ -938,7 +1013,6 @@
         ctx.arc(0, 0, radius * 0.12, 0, Math.PI * 2);
         ctx.fill();
 
-        // 切断面フラッシュ（割れた破片のみ）
         if (clipSide !== 0) {
           ctx.rotate(-angle);
           ctx.strokeStyle = '#ffffff';
@@ -952,8 +1026,8 @@
         ctx.restore();
       }
 
-      // 侍イラスト描画（抜刀構え / 斬撃残心 / 被弾）
-      function drawSamurai(baseX, groundY, pose, isLight, time, animProgress) {
+      // 評価によって踏み込み・刀閃・オーラがダイナミックに変化する侍描画
+      function drawSamurai(baseX, groundY, pose, tier, isLight, time, animProgress) {
         ctx.save();
 
         const bodyColor = isLight ? '#1c1917' : '#f8fafc';
@@ -962,11 +1036,9 @@
         const crimsonColor = '#f43f5e';
 
         if (pose === 'READY') {
-          // 抜刀前の低い重心・呼吸モーション
           const breath = Math.sin(time * 6) * 1.5;
           const crouchY = groundY + breath;
 
-          // なびく鉢巻の帯
           ctx.strokeStyle = crimsonColor;
           ctx.lineWidth = 3;
           ctx.lineCap = 'round';
@@ -980,7 +1052,6 @@
           );
           ctx.stroke();
 
-          // 袴（踏ん張った両足）
           ctx.fillStyle = hakamaColor;
           ctx.beginPath();
           ctx.moveTo(baseX - 18, groundY);
@@ -993,7 +1064,6 @@
           ctx.closePath();
           ctx.fill();
 
-          // 胴体（やや前傾）
           ctx.fillStyle = bodyColor;
           ctx.beginPath();
           ctx.moveTo(baseX - 11, crouchY - 25);
@@ -1003,16 +1073,13 @@
           ctx.closePath();
           ctx.fill();
 
-          // 頭部＆鉢巻
           ctx.beginPath();
           ctx.arc(baseX + 3, crouchY - 55, 10, 0, Math.PI * 2);
           ctx.fill();
 
-          // 鋭い眼光
           ctx.fillStyle = accentColor;
           ctx.fillRect(baseX + 7, crouchY - 57, 5, 2.5);
 
-          // 腰の鞘と鯉口に手をかける腕
           ctx.strokeStyle = accentColor;
           ctx.lineWidth = 3.2;
           ctx.beginPath();
@@ -1020,7 +1087,6 @@
           ctx.lineTo(baseX + 18, crouchY - 34);
           ctx.stroke();
 
-          // 鯉口のキラッとした殺気ハイライト
           const glint = 0.45 + 0.55 * Math.sin(time * 10);
           ctx.fillStyle = `rgba(251, 191, 36, ${glint})`;
           ctx.beginPath();
@@ -1028,33 +1094,44 @@
           ctx.fill();
 
         } else if (pose === 'SLASHED') {
-          // 踏み込み一閃・振り抜き残心ポーズ
-          const lungeOffset = 18 * Math.min(1, animProgress * 1.4);
+          const isGod = tier === 'GOD';
+          const isGreat = tier === 'GREAT';
+          const lungeMax = isGod ? 34 : isGreat ? 24 : 16;
+          const lungeOffset = lungeMax * Math.min(1, animProgress * 1.4);
           const sx = baseX + lungeOffset;
 
-          // 風を切る鉢巻の帯
+          // GOD/GREAT時は踏み込み残像ゴーストを表示
+          if ((isGod || isGreat) && animProgress > 0.25) {
+            ctx.save();
+            ctx.globalAlpha = animProgress * (isGod ? 0.35 : 0.2);
+            ctx.fillStyle = isGod ? '#fbbf24' : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(baseX + 4, groundY - 48, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(baseX - 10, groundY - 36, 28, 36);
+            ctx.restore();
+          }
+
           ctx.strokeStyle = crimsonColor;
-          ctx.lineWidth = 3.2;
+          ctx.lineWidth = 3.4;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(sx - 6, groundY - 52);
-          ctx.quadraticCurveTo(sx - 28, groundY - 62, sx - 46, groundY - 54);
+          ctx.quadraticCurveTo(sx - 30, groundY - 64, sx - (isGod ? 58 : 46), groundY - 54);
           ctx.stroke();
 
-          // 大きく踏み込んだ袴の足
           ctx.fillStyle = hakamaColor;
           ctx.beginPath();
-          ctx.moveTo(sx - 26, groundY);
+          ctx.moveTo(sx - (isGod ? 32 : 26), groundY);
           ctx.lineTo(sx - 6, groundY - 24);
           ctx.lineTo(sx + 10, groundY - 24);
-          ctx.lineTo(sx + 26, groundY);
+          ctx.lineTo(sx + (isGod ? 34 : 26), groundY);
           ctx.lineTo(sx + 12, groundY);
           ctx.lineTo(sx + 2, groundY - 12);
           ctx.lineTo(sx - 12, groundY);
           ctx.closePath();
           ctx.fill();
 
-          // 深く前傾した胴体
           ctx.fillStyle = bodyColor;
           ctx.beginPath();
           ctx.moveTo(sx - 9, groundY - 23);
@@ -1064,40 +1141,45 @@
           ctx.closePath();
           ctx.fill();
 
-          // 頭部
           ctx.beginPath();
           ctx.arc(sx + 9, groundY - 50, 10, 0, Math.PI * 2);
           ctx.fill();
 
-          // 鋭い眼光
-          ctx.fillStyle = '#34d399';
+          ctx.fillStyle = isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399';
           ctx.fillRect(sx + 13, groundY - 52, 5, 2.5);
 
-          // 振り抜いた日本刀（刀身が白銀〜黄金に輝く）
           const handX = sx + 16;
           const handY = groundY - 36;
-          const tipX = sx + 64;
-          const tipY = groundY - 68;
+          const bladeLen = isGod ? 78 : isGreat ? 62 : 48;
+          const tipX = handX + bladeLen * 0.85;
+          const tipY = handY - bladeLen * 0.56;
 
-          // 刀身の光の軌跡（弧）
-          if (animProgress > 0.15) {
+          if (animProgress > 0.12) {
             ctx.save();
-            ctx.strokeStyle = `rgba(255, 255, 255, ${animProgress * 0.7})`;
-            ctx.shadowColor = '#fbbf24';
-            ctx.shadowBlur = 16;
-            ctx.lineWidth = 6 * animProgress;
+            const arcColor = isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399';
+            ctx.strokeStyle = `rgba(255, 255, 255, ${animProgress * (isGod ? 0.95 : 0.72)})`;
+            ctx.shadowColor = arcColor;
+            ctx.shadowBlur = isGod ? 28 : isGreat ? 18 : 10;
+            ctx.lineWidth = (isGod ? 12 : isGreat ? 7 : 4) * animProgress;
             ctx.beginPath();
-            ctx.arc(sx + 12, groundY - 36, 56, -1.25, 0.35);
+            ctx.arc(sx + 12, groundY - 36, isGod ? 72 : isGreat ? 58 : 46, -1.35, 0.42);
             ctx.stroke();
+
+            if (isGod) {
+              ctx.strokeStyle = `rgba(244, 114, 182, ${animProgress * 0.75})`;
+              ctx.lineWidth = 6 * animProgress;
+              ctx.beginPath();
+              ctx.arc(sx + 12, groundY - 36, 84, -1.2, 0.35);
+              ctx.stroke();
+            }
             ctx.restore();
           }
 
-          // 刀身本体
           ctx.save();
           ctx.strokeStyle = '#ffffff';
-          ctx.shadowColor = '#38bdf8';
-          ctx.shadowBlur = 10;
-          ctx.lineWidth = 3.5;
+          ctx.shadowColor = isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399';
+          ctx.shadowBlur = isGod ? 20 : 12;
+          ctx.lineWidth = isGod ? 4.5 : 3.5;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(handX, handY);
@@ -1105,7 +1187,6 @@
           ctx.stroke();
           ctx.restore();
 
-          // 鍔（つば）と柄（つか）
           ctx.strokeStyle = accentColor;
           ctx.lineWidth = 4;
           ctx.beginPath();
@@ -1114,7 +1195,6 @@
           ctx.stroke();
 
         } else {
-          // 被弾・のけぞりポーズ
           const sx = baseX - 8;
           ctx.fillStyle = hakamaColor;
           ctx.beginPath();
@@ -1142,7 +1222,6 @@
         ctx.restore();
       }
 
-      // 描画ループ
       function updateAndRender(timestamp) {
         if (!lastTimestamp) lastTimestamp = timestamp;
         const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
@@ -1155,7 +1234,7 @@
 
         if (state === STATE.RUNNING) {
           currentDistM -= speedMps * dt;
-          shurikenAngle -= (16 + speedMultiplier * 8) * dt; // 高速スピン
+          shurikenAngle -= (16 + speedMultiplier * 8) * dt;
           if (currentDistM < -0.45) {
             handleFail(pickRandom(LATE_ROASTS), 'MISSED!!', 'HIT');
           }
@@ -1164,10 +1243,9 @@
         }
 
         if (slashAnimTimer > 0) {
-          slashAnimTimer = Math.max(0, slashAnimTimer - dt * 1.5);
+          slashAnimTimer = Math.max(0, slashAnimTimer - dt * 1.4);
         }
 
-        // 均一背景
         ctx.fillStyle = isLight ? '#f5efe6' : '#16110c';
         ctx.fillRect(0, 0, w, h);
 
@@ -1177,7 +1255,6 @@
         const greatZoneStartX = distToX(GREAT_THRESHOLD_M, w);
         const godZoneStartX = distToX(GOD_THRESHOLD_M, w);
 
-        // 判定ゾーン帯
         ctx.fillStyle = 'rgba(52, 211, 153, 0.10)';
         ctx.fillRect(lineX, 46, okZoneStartX - lineX, groundY - 46);
 
@@ -1187,7 +1264,6 @@
         ctx.fillStyle = 'rgba(251, 191, 36, 0.30)';
         ctx.fillRect(lineX, 46, godZoneStartX - lineX, groundY - 46);
 
-        // 2.0m 境界線
         ctx.setLineDash([5, 5]);
         ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
         ctx.lineWidth = 1.5;
@@ -1197,7 +1273,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // 防衛ライン
         ctx.strokeStyle = '#f43f5e';
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -1205,7 +1280,6 @@
         ctx.lineTo(lineX, groundY);
         ctx.stroke();
 
-        // 床ライン
         ctx.strokeStyle = isLight ? 'rgba(180, 83, 9, 0.25)' : 'rgba(251, 191, 36, 0.22)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -1220,10 +1294,8 @@
         ctx.fillText('2.0m', okZoneStartX, 38);
         ctx.textAlign = 'start';
 
-        // 侍イラスト描画
-        drawSamurai(lineX - 30, groundY, samuraiPose, isLight, elapsedTime, slashAnimTimer);
+        drawSamurai(lineX - 30, groundY, samuraiPose, slashTier, isLight, elapsedTime, slashAnimTimer);
 
-        // 飛来する手裏剣（両断成功時は真っ二つの破片を描画）
         const targetX = distToX(currentDistM, w);
         const targetY = groundY - 36;
         const shurikenRadius = 17;
@@ -1243,7 +1315,6 @@
             ctx.restore();
           }
         } else {
-          // 飛来トレイル（風切り残像）
           if (state === STATE.RUNNING) {
             const grad = ctx.createLinearGradient(targetX, targetY, targetX + 100, targetY);
             grad.addColorStop(0, isInZone ? 'rgba(52, 211, 153, 0.45)' : 'rgba(251, 191, 36, 0.42)');
@@ -1260,7 +1331,6 @@
           drawShuriken(targetX, targetY, shurikenRadius, shurikenAngle, isInZone, isLight, 0);
         }
 
-        // 3連勝以上でフェイント目隠し幕
         if (state === STATE.RUNNING && comboCount >= 3 && currentDistM < 5.2 && currentDistM > 1.35) {
           hideCoverAlpha = Math.min(hideCoverAlpha + dt * 5, 0.92);
         } else {
@@ -1278,7 +1348,6 @@
           ctx.textAlign = 'start';
         }
 
-        // 斬撃閃光バースト
         for (let i = slashBursts.length - 1; i >= 0; i--) {
           const sb = slashBursts[i];
           sb.alpha -= dt * sb.decay;
@@ -1292,7 +1361,7 @@
           ctx.translate(sb.x, sb.y);
           ctx.rotate(sb.angle);
           ctx.shadowColor = sb.glow;
-          ctx.shadowBlur = 24;
+          ctx.shadowBlur = 26;
 
           const halfLen = sb.len * 0.5;
           const halfW = (sb.width * 0.5) * sb.alpha;
@@ -1307,7 +1376,6 @@
           ctx.restore();
         }
 
-        // 衝撃波
         for (let i = shockwaves.length - 1; i >= 0; i--) {
           const sw = shockwaves[i];
           sw.radius += (sw.maxRadius - sw.radius) * 11 * dt;
@@ -1325,7 +1393,6 @@
           ctx.globalAlpha = 1;
         }
 
-        // パーティクル
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx * dt;
@@ -1354,7 +1421,6 @@
           ctx.restore();
         }
 
-        // 失敗時の暗転＆雨演出
         if (state === STATE.RESULT && comboCount === 0 && rainDrops.length > 0) {
           ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
           ctx.fillRect(0, 0, w, h);
