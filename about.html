@@ -1,26 +1,32 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>運営者情報・お問い合わせ | POP GAME PORTAL</title>
+  <title>運営者情報・お問い合わせ | POP!</title>
   <link rel="stylesheet" href="./assets/css/portal.css" />
+  <script>
+    (function () {
+      const saved = localStorage.getItem('pop_theme');
+      if (saved === 'dark' || saved === 'light') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    })();
+  </script>
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./index.html">⚡ POP GAME PORTAL</a>
-      <nav class="nav-links">
-        <a class="nav-btn" href="./index.html">一覧へ戻る</a>
-      </nav>
+      <a class="brand" href="./index.html">✨ POP!</a>
+      <a class="btn" href="./index.html">トップへ戻る</a>
     </div>
   </header>
-  <main class="container" style="padding-top:28px;">
+  <main class="container" style="padding-top:24px;">
     <h1>運営者情報・お問い合わせ</h1>
-    <p style="margin-top:14px;color:var(--muted);">
-      サイト名：POP GAME PORTAL<br />
-      公開URL：https://pop-game-portal.pages.dev<br />
-      連絡先：連絡用メールアドレスをここに記入してください。
+    <p style="margin-top:12px;color:var(--muted);">
+      サイト名：POP!<br />
+      URL：https://pop-game-portal.pages.dev<br />
+      連絡先：ここに連絡用メールアドレスを記入してください。
     </p>
   </main>
 </body>
