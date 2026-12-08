@@ -60,6 +60,7 @@ CRAFT BEER TAPROOM & DOPAMINE JACKPOT DESIGN SYSTEM
   --label-sub: #e7e5e4;
   --val-current: #fef3c7;
   --streak-val: #34d399;
+  --reset-link: #fbbf24;
   --beer-gold: #f59e0b;
   --foam-white: #fffbeb;
 }
@@ -85,6 +86,7 @@ html.light {
   --label-sub: #0f172a;
   --val-current: #0f172a;
   --streak-val: #047857;
+  --reset-link: #92400e;
   --beer-gold: #f59e0b;
   --foam-white: #fffbeb;
 }
@@ -378,7 +380,7 @@ html, body {
 </header>
 
 <!-- Main Single-Column Focused Stage -->
-<main class="w-full max-w-[440px] mx-auto flex-1 flex flex-col justify-center gap-3 px-4 py-3.5 z-10">
+<main class="w-full max-w-[440px] mx-auto flex flex-col gap-2.5 px-4 pt-2 pb-3 z-10">
 
 <!-- Fixed-Height 76px 2-Card Telemetry (Zero Layout Shift) -->
 <div class="stat-grid">
@@ -411,18 +413,18 @@ html, body {
 <!-- Dramatic Stamp & Consecutive Combo Overlay on Victory -->
 <div id="jackpotStampOverlay" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-3">
 <!-- Consecutive Streak Callout (2連続‼️, 3連続‼️, etc.) -->
-<div id="comboCalloutBadge" class="hidden combo-banner-anim px-6 py-2 rounded-2xl border-4 border-white bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 text-white font-black text-3xl sm:text-4xl tracking-wider drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)]">
+<div id="comboCalloutBadge" class="hidden combo-banner-anim px-6 py-2 rounded-2xl border-4 border-white bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 text-white font-black text-3xl sm:text-4xl tracking-wider whitespace-nowrap drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)]">
 🔥 2連続‼️ 🔥
 </div>
 
-<div id="mainJackpotStamp" class="jackpot-stamp px-5 py-2 rounded-2xl border-4 border-amber-300 bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 text-stone-950 font-black text-2xl sm:text-3xl tracking-widest shadow-[0_0_35px_rgba(253,224,71,0.95)]">
+<div id="mainJackpotStamp" class="jackpot-stamp px-4 py-2 rounded-2xl border-4 border-amber-300 bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 text-stone-950 font-black text-xl sm:text-2xl tracking-wider whitespace-nowrap shadow-[0_0_35px_rgba(253,224,71,0.95)]">
 GODLIKE JACKPOT!
 </div>
 </div>
 
 <!-- Gloomy FAILED Stamp Overlay on Loss -->
 <div id="failedStampOverlay" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-3">
-<div id="mainFailedStamp" class="failed-stamp-anim px-6 py-2.5 rounded-2xl border-4 border-rose-400/80 bg-gradient-to-b from-slate-800 via-rose-950 to-stone-950 text-rose-200 font-black text-3xl sm:text-4xl tracking-widest shadow-[0_10px_28px_rgba(0,0,0,0.85)]">
+<div id="mainFailedStamp" class="failed-stamp-anim px-6 py-2.5 rounded-2xl border-4 border-rose-400/80 bg-gradient-to-b from-slate-800 via-rose-950 to-stone-950 text-rose-200 font-black text-3xl sm:text-4xl tracking-widest whitespace-nowrap shadow-[0_10px_28px_rgba(0,0,0,0.85)]">
 FAILED…
 </div>
 </div>
@@ -452,7 +454,7 @@ READY
 泡消え後に判定
 </span>
 </div>
-<button id="btnQuickReset" class="text-xs font-extrabold cursor-pointer hover:underline" style="color: var(--label-target);">
+<button id="btnQuickReset" class="text-xs font-extrabold cursor-pointer hover:underline" style="color: var(--reset-link);">
 ライン変更
 </button>
 </div>
@@ -569,7 +571,6 @@ b2 = 0.950 * b2 + w * 0.14;
 data[i] = (b0 + b1 + b2 + w * 0.18) * 0.16;
 }
 
-// Liquid pouring stream noise
 const src = this.ctx.createBufferSource();
 src.buffer = buf;
 src.loop = true;
@@ -587,7 +588,6 @@ this.pourFilter.connect(this.pourGain);
 this.pourGain.connect(this.ctx.destination);
 src.start();
 
-// High-frequency foam fizzing noise
 const fizzSrc = this.ctx.createBufferSource();
 fizzSrc.buffer = buf;
 fizzSrc.loop = true;
@@ -884,9 +884,10 @@ const card = document.getElementById('verdictCard');
 card.className = 'verdict-panel rounded-2xl p-4 transition-colors duration-200';
 document.getElementById('verdictRank').className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-slate-200 dark:bg-stone-800 text-slate-900 dark:text-stone-300';
 document.getElementById('verdictRank').textContent = 'READY';
-document.getElementById('verdictSummaryNum').textContent = '泡消え後に判定';
-document.getElementById('verdictSummaryNum').className = 'mono-fixed text-sm font-extrabold';
-document.getElementById('verdictSummaryNum').style.color = 'var(--text-muted)';
+const sumEl = document.getElementById('verdictSummaryNum');
+sumEl.textContent = '泡消え後に判定';
+sumEl.className = 'mono-fixed text-sm font-extrabold';
+sumEl.style.color = 'var(--text-muted)';
 
 const safeMin = Math.max(0, state.targetPct - 5.0).toFixed(1);
 document.getElementById('verdictComment').style.color = 'var(--text-primary)';
@@ -1325,6 +1326,7 @@ rankEl.className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-amber-300 tex
 const streakSuffix = state.comboCount >= 2 ? ` 🔥${state.comboCount}連続‼️` : '';
 rankEl.textContent = (isGodTier ? '👑 GOD // Sランク' : '✨ JACKPOT // Aランク') + streakSuffix;
 sumEl.className = 'mono-fixed text-sm font-extrabold text-amber-200';
+sumEl.style.color = '#fde68a';
 sumEl.textContent = resultLabel;
 commentEl.style.color = '#ffffff';
 commentEl.className = 'text-base sm:text-lg leading-relaxed font-black';
@@ -1344,6 +1346,7 @@ card.className = 'fail-card bg-rose-950/90 border-2 border-rose-500 rounded-2xl 
 rankEl.className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-rose-500 text-white';
 rankEl.textContent = brokenStreak >= 2 ? `💀 ${brokenStreak}連続でストップ…` : '💀 FAILED // F判定';
 sumEl.className = 'mono-fixed text-sm font-extrabold text-rose-200';
+sumEl.style.color = '#fecdd3';
 sumEl.textContent = resultLabel;
 commentEl.style.color = '#ffe4e6';
 commentEl.className = 'text-base sm:text-lg leading-relaxed font-extrabold';
