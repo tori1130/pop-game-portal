@@ -48,12 +48,13 @@
       --surface-pill: #231c15;
       --pill-border: rgba(255, 255, 255, 0.12);
       --border-subtle: rgba(251, 191, 36, 0.22);
-      --border-card: rgba(255, 255, 255, 0.12);
-      --text-primary: #fef3c7;
+      --border-card: rgba(255, 255, 255, 0.14);
+      --text-primary: #fffbeb;
       --text-secondary: #f5f5f4;
-      --text-muted: #d6d3d1;
+      --text-muted: #e7e5e4;
       --label-target: #fbbf24;
       --val-target: #fde047;
+      --label-sub: #e7e5e4;
       --val-current: #fffbeb;
       --badge-bg: rgba(17, 13, 9, 0.85);
       --badge-text: #fde68a;
@@ -68,17 +69,17 @@
       --header-border: rgba(15, 23, 42, 0.08);
       --brand-color: #0f172a;
       --surface-card: #ffffff;
-      /* ライトモードでも枠内が見やすい少し暗めの背景 */
       --surface-stage: #241c16;
       --surface-pill: #eef2f6;
-      --pill-border: #dbe2ea;
+      --pill-border: #cbd5e1;
       --border-subtle: #cbd5e1;
       --border-card: #cbd5e1;
       --text-primary: #0f172a;
       --text-secondary: #1e293b;
-      --text-muted: #475569;
+      --text-muted: #334155;
       --label-target: #b45309;
       --val-target: #d97706;
+      --label-sub: #1e293b;
       --val-current: #0f172a;
       --badge-bg: rgba(17, 13, 9, 0.82);
       --badge-text: #fef08a;
@@ -106,7 +107,6 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* 画像参考：スッキリしたヘッダー */
     .pop-header {
       width: 100%;
       background: var(--header-bg);
@@ -159,7 +159,6 @@
       white-space: nowrap;
     }
 
-    /* Fixed-Height Top Status Header (76px) to Guarantee Zero Layout Shift */
     .stat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -190,8 +189,16 @@
       color: var(--val-target);
     }
 
+    .sub-label {
+      color: var(--label-sub);
+    }
+
     .current-value {
       color: var(--val-current);
+    }
+
+    .verdict-sub {
+      color: var(--text-muted);
     }
 
     .stage-box {
@@ -385,7 +392,6 @@
   <div id="flashOverlay"></div>
   <canvas id="celebrationCanvas"></canvas>
 
-  <!-- 画像参考ヘッダー（POP! / 王冠最大連続記録 / ダーク・ライト切替 / 音声切替） -->
   <header class="pop-header z-20">
     <div class="pop-header-inner">
       <a href="../../index.html" class="pop-brand">POP!</a>
@@ -408,7 +414,6 @@
     </div>
   </header>
 
-  <!-- Main Single-Column Focused Stage -->
   <main class="w-full max-w-[440px] mx-auto flex-1 flex flex-col justify-center gap-3 px-4 pt-3 z-10">
 
     <div class="stat-grid">
@@ -420,14 +425,13 @@
       </div>
 
       <div class="stat-card">
-        <span class="text-[11px] font-extrabold text-slate-600 dark:text-stone-300 leading-none mb-1.5">現在のライン（液体 / 泡）</span>
+        <span class="sub-label text-[11px] font-extrabold leading-none mb-1.5">液体 / 泡</span>
         <div id="currentPercentDisplay" class="current-value mono-fixed text-lg sm:text-xl font-extrabold leading-none">
           0.0% / 0.0%
         </div>
       </div>
     </div>
 
-    <!-- ゲーム画面（枠内）：ライトモードでも見やすい少し暗めの背景 -->
     <div id="canvasWrapper" class="stage-box relative w-full h-[335px] sm:h-[365px] rounded-3xl shadow-xl overflow-hidden">
       <canvas id="gameCanvas"></canvas>
 
@@ -461,10 +465,10 @@
     <section id="verdictCard" class="verdict-panel rounded-2xl p-4">
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2">
-          <span id="verdictRank" class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-slate-200 dark:bg-stone-800 text-slate-800 dark:text-stone-200">
+          <span id="verdictRank" class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-slate-200 dark:bg-stone-800 text-slate-900 dark:text-stone-100">
             READY
           </span>
-          <span id="verdictSummaryNum" class="mono-fixed text-sm font-extrabold text-slate-600 dark:text-stone-300">
+          <span id="verdictSummaryNum" class="verdict-sub mono-fixed text-sm font-extrabold">
             泡消え後に判定
           </span>
         </div>
@@ -480,7 +484,6 @@
 
   </main>
 
-  <!-- 全ゲーム共通：右下 次のゲーム（ランダム）ボタン -->
   <button id="nextRandomGameBtn" class="portal-next-btn" type="button">次のゲーム 🎲</button>
 
   <script src="../../assets/js/catalog.js"></script>
@@ -520,12 +523,6 @@
       });
     })();
 
-    /**
-     * ==========================================================================
-     * BEER POUR // 黄金比率ビール注ぎ
-     * Single-File Physics, Dopamine Jackpot Effects & Web Audio Synthesizer
-     * ==========================================================================
-     */
     (() => {
       'use strict';
 
@@ -631,6 +628,15 @@
           } catch (e) {
             console.warn('Audio init skipped:', e);
           }
+        }
+
+        resetLoops() {
+          this.active = false;
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          if (this.pourGain) this.pourGain.gain.cancelAndHoldAtTime ? this.pourGain.gain.cancelAndHoldAtTime(now) : this.pourGain.gain.setValueAtTime(0, now);
+          if (this.pourGain) this.pourGain.gain.setValueAtTime(0, now);
+          if (this.fizzGain) this.fizzGain.gain.setValueAtTime(0, now);
         }
 
         setPouring(isPouring, ratio = 0) {
@@ -772,7 +778,6 @@
 
       const audio = new BeerAudio();
 
-      // 王冠は連続成功回数を保存・表示
       const STREAK_STORAGE_KEY = 'beer_pour_best_streak_v1';
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
@@ -785,8 +790,8 @@
       function resizeCanvases() {
         const rect = document.getElementById('canvasWrapper').getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        cw = rect.width;
-        ch = rect.height;
+        cw = Math.max(200, rect.width);
+        ch = Math.max(200, rect.height);
         canvas.width = cw * dpr;
         canvas.height = ch * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -846,7 +851,7 @@
         const el = document.getElementById('stageBadge');
         el.textContent = text;
         if (mode === 'settling') {
-          el.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black px-3.5 py-1 rounded-full whitespace-nowrap animate-pulse';
+          el.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-black px-3.5 py-1 rounded-full whitespace-nowrap animate-pulse';
         } else if (mode === 'out') {
           el.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-rose-600 text-white text-xs font-black px-3.5 py-1 rounded-full whitespace-nowrap';
         } else if (mode === 'win') {
@@ -857,6 +862,7 @@
       }
 
       function generateNewRound() {
+        resizeCanvases();
         state.targetPct = Math.round((25 + Math.random() * 61) * 10) / 10;
         state.phase = 'READY';
         state.liquidPct = 0.0;
@@ -881,8 +887,7 @@
         document.getElementById('comboCalloutBadge').classList.add('hidden');
         document.getElementById('flashOverlay').style.opacity = '0';
 
-        audio.setPouring(false);
-        audio.setFizz(0);
+        audio.resetLoops();
 
         document.getElementById('targetPercentDisplay').textContent = `${state.targetPct.toFixed(1)}%`;
         updateLiveReadout();
@@ -894,15 +899,22 @@
         document.getElementById('pourBtnText').textContent = '長押しでビールを注ぐ';
         document.getElementById('btnNextCup').classList.add('hidden');
 
-        document.getElementById('verdictCard').className = 'verdict-panel rounded-2xl p-4';
-        document.getElementById('verdictRank').className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-slate-200 dark:bg-stone-800 text-slate-800 dark:text-stone-200';
-        document.getElementById('verdictRank').textContent = 'READY';
-        document.getElementById('verdictSummaryNum').textContent = '泡消え後に判定';
-        document.getElementById('verdictSummaryNum').className = 'mono-fixed text-sm font-extrabold text-slate-600 dark:text-stone-300';
+        const card = document.getElementById('verdictCard');
+        card.classList.remove('jackpot-card', 'fail-card');
+        card.className = 'verdict-panel rounded-2xl p-4';
+
+        const rankEl = document.getElementById('verdictRank');
+        rankEl.className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-slate-200 dark:bg-stone-800 text-slate-900 dark:text-stone-100';
+        rankEl.textContent = 'READY';
+
+        const sumEl = document.getElementById('verdictSummaryNum');
+        sumEl.className = 'verdict-sub mono-fixed text-sm font-extrabold';
+        sumEl.textContent = '泡消え後に判定';
 
         const safeMin = Math.max(0, state.targetPct - 5.0).toFixed(1);
-        document.getElementById('verdictComment').className = 'verdict-comment text-xs sm:text-sm leading-relaxed font-bold';
-        document.getElementById('verdictComment').innerHTML = `
+        const commentEl = document.getElementById('verdictComment');
+        commentEl.className = 'verdict-comment text-xs sm:text-sm leading-relaxed font-bold';
+        commentEl.innerHTML = `
           泡が消えた後の液面を目標ラインの <span class="text-emerald-700 dark:text-emerald-400 font-black">${safeMin}% 〜 ${state.targetPct.toFixed(1)}%</span> に止めろ。
         `;
       }
@@ -910,7 +922,7 @@
       function updateLiveReadout() {
         const el = document.getElementById('currentPercentDisplay');
         if (state.overflowed) {
-          el.innerHTML = `<span class="text-rose-500 dark:text-rose-400">OVERFLOW</span>`;
+          el.innerHTML = `<span class="text-rose-600 dark:text-rose-400 font-black">OVERFLOW</span>`;
         } else {
           el.textContent = `${state.liquidPct.toFixed(1)}% / ${state.foamPct.toFixed(1)}%`;
         }
@@ -1075,8 +1087,7 @@
       document.getElementById('btnAudioToggle').addEventListener('click', () => {
         audio.muted = !audio.muted;
         if (audio.muted) {
-          audio.setPouring(false);
-          audio.setFizz(0);
+          audio.resetLoops();
         }
         document.getElementById('audioIcon').textContent = audio.muted ? '🔇' : '🔊';
       });
@@ -1170,8 +1181,7 @@
           });
 
           if (state.phase === 'POURING') {
-            audio.setPouring(false);
-            audio.setFizz(0);
+            audio.resetLoops();
             evaluateResult();
           }
         }
@@ -1202,7 +1212,7 @@
 
         if (state.phase === 'SETTLING' && state.droplets.length === 0 && state.foamPct <= 0.05) {
           state.foamPct = 0;
-          audio.setFizz(0);
+          audio.resetLoops();
           evaluateResult();
         }
 
@@ -1243,9 +1253,9 @@
       }
 
       function evaluateResult() {
+        if (state.phase === 'FINISHED') return;
         state.phase = 'FINISHED';
-        audio.setPouring(false);
-        audio.setFizz(0);
+        audio.resetLoops();
 
         const finalPct = Math.round(state.liquidPct * 10) / 10;
         const diff = Math.round((finalPct - state.targetPct) * 10) / 10;
