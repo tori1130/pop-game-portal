@@ -47,8 +47,7 @@ a {
   text-decoration: none;
 }
 
-button,
-input {
+button {
   font-family: inherit;
   color: inherit;
 }
@@ -141,57 +140,18 @@ input {
   transform: scale(0.99);
 }
 
-/* ランキング（階層化＋検索対応） */
-.catalog-section {
-  margin-top: 24px;
-}
-
-.catalog-toolbar {
+/* ランキンググリッド（さっきのまま） */
+.section-head {
+  margin-top: 28px;
+  margin-bottom: 14px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
 }
 
-.catalog-toolbar h2 {
-  font-size: 1.2rem;
+.section-head h2 {
+  font-size: 1.15rem;
   font-weight: 900;
-}
-
-.search-box {
-  flex: 1 1 240px;
-  max-width: 360px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 8px 12px;
-}
-
-.search-box input {
-  width: 100%;
-  border: none;
-  background: transparent;
-  font-size: 0.9rem;
-  outline: none;
-}
-
-.category-group {
-  margin-bottom: 24px;
-}
-
-.category-heading {
-  font-size: 1rem;
-  font-weight: 900;
-  padding: 6px 12px;
-  margin-bottom: 12px;
-  border-left: 4px solid var(--primary);
-  background: var(--surface-2);
-  border-radius: 0 8px 8px 0;
 }
 
 .game-grid {
@@ -225,25 +185,22 @@ input {
 
 .thumb-box {
   position: relative;
-  height: 120px;
+  height: 124px;
   display: grid;
   place-items: center;
-  font-size: 2.9rem;
+  font-size: 3rem;
 }
 
-/* Rank Badges */
 .rank-badge {
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 900;
-  line-height: 1.35;
-}
-
-.thumb-box .rank-badge {
   position: absolute;
   top: 10px;
   left: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
 }
 
 .badge-hot {
@@ -312,18 +269,6 @@ input {
   color: var(--primary-text);
   font-size: 0.85rem;
   font-weight: 800;
-}
-
-/* Ad Zone (commented out in HTML for now) */
-.ad-zone {
-  margin-top: var(--ad-safe-gap);
-  margin-bottom: var(--ad-safe-gap);
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px dashed var(--border);
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.8rem;
 }
 
 /* Footer */
