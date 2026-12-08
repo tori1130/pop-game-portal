@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>BEER POUR // 黄金比率ビール注ぎ | POP!</title>
+  <title>BEER POUR // 黄金比率ビール注ぎ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +36,9 @@
     })();
   </script>
   <style>
+    /* ==========================================================================
+       CRAFT BEER TAPROOM & DOPAMINE JACKPOT DESIGN SYSTEM
+       ========================================================================== */
     :root,
     :root[data-theme="dark"] {
       --bg-base: #110d09;
@@ -56,9 +59,8 @@
       --val-target: #fde047;
       --label-sub: #e7e5e4;
       --val-current: #fffbeb;
-      --badge-bg: rgba(17, 13, 9, 0.85);
-      --badge-text: #fde68a;
-      --badge-border: rgba(251, 191, 36, 0.35);
+      --beer-gold: #f59e0b;
+      --foam-white: #fffbeb;
     }
 
     :root[data-theme="light"],
@@ -69,6 +71,7 @@
       --header-border: rgba(15, 23, 42, 0.08);
       --brand-color: #0f172a;
       --surface-card: #ffffff;
+      /* ライトモードでも枠内が見やすい少し暗めの背景 */
       --surface-stage: #241c16;
       --surface-pill: #eef2f6;
       --pill-border: #cbd5e1;
@@ -81,9 +84,8 @@
       --val-target: #d97706;
       --label-sub: #1e293b;
       --val-current: #0f172a;
-      --badge-bg: rgba(17, 13, 9, 0.82);
-      --badge-text: #fef08a;
-      --badge-border: rgba(251, 191, 36, 0.4);
+      --beer-gold: #f59e0b;
+      --foam-white: #fffbeb;
     }
 
     * {
@@ -91,7 +93,6 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
-      -webkit-touch-callout: none;
     }
 
     html, body {
@@ -159,6 +160,7 @@
       white-space: nowrap;
     }
 
+    /* Fixed-Height Top Status Header (76px) to Guarantee Zero Layout Shift */
     .stat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -181,26 +183,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
-    .target-label {
-      color: var(--label-target);
-    }
-
-    .target-value {
-      color: var(--val-target);
-    }
-
-    .sub-label {
-      color: var(--label-sub);
-    }
-
-    .current-value {
-      color: var(--val-current);
-    }
-
-    .verdict-sub {
-      color: var(--text-muted);
-    }
-
     .stage-box {
       background: linear-gradient(180deg, #2b2118 0%, var(--surface-stage) 100%);
       border: 1px solid rgba(251, 191, 36, 0.32);
@@ -213,16 +195,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
-    .verdict-comment {
-      color: var(--text-secondary);
-    }
-
-    .stage-badge-normal {
-      background: var(--badge-bg);
-      border: 1px solid var(--badge-border);
-      color: var(--badge-text);
-    }
-
     #gameCanvas {
       display: block;
       width: 100%;
@@ -231,6 +203,7 @@
       cursor: pointer;
     }
 
+    /* Fullscreen Confetti & Gold Coin Overlay Canvas */
     #celebrationCanvas {
       position: fixed;
       inset: 0;
@@ -240,6 +213,7 @@
       z-index: 60;
     }
 
+    /* Fullscreen Dopamine Flash Overlay */
     #flashOverlay {
       position: fixed;
       inset: 0;
@@ -250,6 +224,7 @@
       transition: opacity 0.45s ease-out;
     }
 
+    /* Tactile Pour Button */
     .pour-btn {
       background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
       color: #180f05;
@@ -281,33 +256,7 @@
       cursor: not-allowed;
     }
 
-    .portal-next-btn {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 70;
-      padding: 12px 18px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      color: #ffffff;
-      font-family: 'M PLUS 1p', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-
-    .portal-next-btn:hover {
-      filter: brightness(1.08);
-      transform: translateY(-2px);
-    }
-
-    .portal-next-btn:active {
-      transform: scale(0.96);
-    }
-
+    /* Over-the-top Jackpot Rainbow Glow & Bounce Animation */
     @keyframes jackpotBounce {
       0% { transform: scale(0.75) translateY(18px); opacity: 0; }
       45% { transform: scale(1.06) translateY(-4px); opacity: 1; }
@@ -361,7 +310,7 @@
         jackpotBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards,
         rainbowBorderGlow 1.4s linear infinite;
       border-width: 2px;
-      background: linear-gradient(145deg, rgba(6, 78, 59, 0.94), rgba(20, 83, 45, 0.96));
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.92), rgba(20, 83, 45, 0.95));
     }
 
     .jackpot-stamp {
@@ -387,19 +336,26 @@
     }
   </style>
 </head>
-<body class="flex flex-col min-h-screen pb-20">
+<body class="flex flex-col min-h-screen">
 
+  <!-- Fullscreen Flash & Celebration Layers -->
   <div id="flashOverlay"></div>
   <canvas id="celebrationCanvas"></canvas>
 
+  <!-- Minimalist Top Header (トップ参考) -->
   <header class="pop-header z-20">
     <div class="pop-header-inner">
       <a href="../../index.html" class="pop-brand">POP!</a>
 
       <div class="flex items-center gap-2">
+        <div id="headerComboPill" class="hidden bg-gradient-to-r from-amber-500/25 to-rose-500/25 border border-amber-400/50 px-2.5 py-1 rounded-full text-xs flex items-center gap-1">
+          <span>🔥</span>
+          <span id="headerComboText" class="mono-fixed font-black text-amber-500 dark:text-amber-300">2連続</span>
+        </div>
+
         <div class="header-pill" title="最大連続成功回数">
           <span>👑</span>
-          <span id="bestStreakDisplay" class="mono-fixed font-extrabold text-amber-500 dark:text-amber-300">0連</span>
+          <span id="bestStreakDisplay" class="mono-fixed font-extrabold text-amber-600 dark:text-amber-300">0連</span>
         </div>
 
         <button id="btnThemeToggle" class="header-pill" type="button" title="ライト/ダーク切替">
@@ -414,31 +370,38 @@
     </div>
   </header>
 
-  <main class="w-full max-w-[440px] mx-auto flex-1 flex flex-col justify-center gap-3 px-4 pt-3 z-10">
+  <!-- Main Single-Column Focused Stage -->
+  <main class="w-full max-w-[440px] mx-auto flex-1 flex flex-col justify-center gap-3 px-4 py-3.5 z-10">
 
+    <!-- Fixed-Height 76px 2-Card Telemetry (Zero Layout Shift) -->
     <div class="stat-grid">
+      <!-- Card 1: Target Line -->
       <div class="stat-card">
-        <span class="target-label text-[11px] font-extrabold leading-none mb-1.5">目標ライン（-5.0%以内）</span>
-        <span id="targetPercentDisplay" class="target-value mono-fixed text-2xl font-extrabold leading-none">
+        <span class="text-[11px] font-extrabold text-amber-700 dark:text-amber-300/80 leading-none mb-1.5">目標ライン（-5.0%以内）</span>
+        <span id="targetPercentDisplay" class="mono-fixed text-2xl font-extrabold text-amber-600 dark:text-amber-400 leading-none">
           75.0%
         </span>
       </div>
 
+      <!-- Card 2: Liquid / Foam -->
       <div class="stat-card">
-        <span class="sub-label text-[11px] font-extrabold leading-none mb-1.5">液体 / 泡</span>
-        <div id="currentPercentDisplay" class="current-value mono-fixed text-lg sm:text-xl font-extrabold leading-none">
+        <span class="text-[11px] font-extrabold text-slate-700 dark:text-stone-300 leading-none mb-1.5">液体 / 泡</span>
+        <div id="currentPercentDisplay" class="mono-fixed text-lg sm:text-xl font-extrabold text-slate-900 dark:text-amber-100 leading-none">
           0.0% / 0.0%
         </div>
       </div>
     </div>
 
-    <div id="canvasWrapper" class="stage-box relative w-full h-[335px] sm:h-[365px] rounded-3xl shadow-xl overflow-hidden">
+    <!-- Beer Mug Canvas Container -->
+    <div id="canvasWrapper" class="stage-box relative w-full h-[350px] sm:h-[380px] rounded-3xl shadow-2xl overflow-hidden">
       <canvas id="gameCanvas"></canvas>
 
-      <div id="stageBadge" class="stage-badge-normal pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-3.5 py-1 rounded-full whitespace-nowrap">
+      <!-- Clean Floating Status Label -->
+      <div id="stageBadge" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-black/75 border border-amber-400/25 text-amber-200 text-xs font-bold px-3.5 py-1 rounded-full whitespace-nowrap">
         長押しで注ぐ（超過は即アウト）
       </div>
 
+      <!-- Dramatic Stamp & Consecutive Combo Overlay on Victory -->
       <div id="jackpotStampOverlay" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-3">
         <div id="comboCalloutBadge" class="hidden combo-banner-anim px-6 py-2 rounded-2xl border-4 border-white bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 text-white font-black text-3xl sm:text-4xl tracking-wider drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)]">
           🔥 2連続‼️ 🔥
@@ -450,6 +413,7 @@
       </div>
     </div>
 
+    <!-- Primary Action Button -->
     <div class="w-full">
       <button id="btnPour" class="pour-btn w-full h-[56px] rounded-2xl font-black text-base tracking-wider flex items-center justify-center gap-2 cursor-pointer" type="button">
         <span>🍺</span>
@@ -462,31 +426,29 @@
       </button>
     </div>
 
-    <section id="verdictCard" class="verdict-panel rounded-2xl p-4">
+    <!-- Verdict Panel -->
+    <section id="verdictCard" class="verdict-panel rounded-2xl p-4 transition-colors duration-200">
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2">
-          <span id="verdictRank" class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-slate-200 dark:bg-stone-800 text-slate-900 dark:text-stone-100">
+          <span id="verdictRank" class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-slate-200 dark:bg-stone-800 text-slate-900 dark:text-stone-200">
             READY
           </span>
-          <span id="verdictSummaryNum" class="verdict-sub mono-fixed text-sm font-extrabold">
+          <span id="verdictSummaryNum" class="mono-fixed text-sm font-extrabold text-slate-700 dark:text-stone-200">
             泡消え後に判定
           </span>
         </div>
-        <button id="btnQuickReset" class="text-xs text-amber-700 dark:text-amber-400 hover:underline font-extrabold cursor-pointer" type="button">
+        <button id="btnQuickReset" class="text-xs text-amber-700 dark:text-amber-400/90 hover:underline font-extrabold cursor-pointer" type="button">
           ライン変更
         </button>
       </div>
 
-      <p id="verdictComment" class="verdict-comment text-xs sm:text-sm leading-relaxed font-bold">
-        泡が消えた後の液面を目標ラインの <span class="text-emerald-700 dark:text-emerald-400 font-black">-5.0% 〜 0.0%</span> に止めろ。
+      <p id="verdictComment" class="text-xs sm:text-sm leading-relaxed font-bold text-slate-800 dark:text-stone-200">
+        泡消え後の液面を <span class="text-emerald-700 dark:text-emerald-400 font-black">-5.0% 〜 0.0%</span> に止めろ。
       </p>
     </section>
 
   </main>
 
-  <button id="nextRandomGameBtn" class="portal-next-btn" type="button">次のゲーム 🎲</button>
-
-  <script src="../../assets/js/catalog.js"></script>
   <script>
     function applyThemeMode(mode) {
       const target = mode === 'light' ? 'light' : 'dark';
@@ -508,21 +470,12 @@
       } catch (e) {}
     }
 
-    (function setupNextRandomGame() {
-      const CURRENT_GAME_ID = 'beer-pour';
-      const nextBtn = document.getElementById('nextRandomGameBtn');
-      nextBtn.addEventListener('click', () => {
-        const list = (window.PORTAL_GAMES || []).filter((g) => g.id !== CURRENT_GAME_ID);
-        if (!list.length) {
-          window.location.href = '../../index.html';
-          return;
-        }
-        const picked = list[Math.floor(Math.random() * list.length)];
-        const cleanPath = picked.url.replace(/^\.\//, '');
-        window.location.href = `../../${cleanPath}`;
-      });
-    })();
-
+    /**
+     * ==========================================================================
+     * BEER POUR // 黄金比率ビール注ぎ
+     * Single-File Physics, Dopamine Jackpot Effects & Web Audio Synthesizer
+     * ==========================================================================
+     */
     (() => {
       'use strict';
 
@@ -628,15 +581,6 @@
           } catch (e) {
             console.warn('Audio init skipped:', e);
           }
-        }
-
-        resetLoops() {
-          this.active = false;
-          if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-          if (this.pourGain) this.pourGain.gain.cancelAndHoldAtTime ? this.pourGain.gain.cancelAndHoldAtTime(now) : this.pourGain.gain.setValueAtTime(0, now);
-          if (this.pourGain) this.pourGain.gain.setValueAtTime(0, now);
-          if (this.fizzGain) this.fizzGain.gain.setValueAtTime(0, now);
         }
 
         setPouring(isPouring, ratio = 0) {
@@ -839,7 +783,7 @@
 
       function getMugMetrics() {
         const tableY = ch - 26;
-        const mugH = Math.min(240, ch * 0.68);
+        const mugH = Math.min(245, ch * 0.68);
         const mugTopY = tableY - mugH;
         const halfW = Math.min(80, cw * 0.21);
         const centerX = cw * 0.5 - 12;
@@ -851,13 +795,13 @@
         const el = document.getElementById('stageBadge');
         el.textContent = text;
         if (mode === 'settling') {
-          el.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-black px-3.5 py-1 rounded-full whitespace-nowrap animate-pulse';
+          el.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black px-3.5 py-1 rounded-full whitespace-nowrap animate-pulse';
         } else if (mode === 'out') {
           el.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-rose-600 text-white text-xs font-black px-3.5 py-1 rounded-full whitespace-nowrap';
         } else if (mode === 'win') {
           el.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-400 to-emerald-400 text-stone-950 text-xs font-black px-4 py-1 rounded-full whitespace-nowrap shadow-lg';
         } else {
-          el.className = 'stage-badge-normal pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-3.5 py-1 rounded-full whitespace-nowrap';
+          el.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-black/75 border border-amber-400/25 text-amber-200 text-xs font-bold px-3.5 py-1 rounded-full whitespace-nowrap';
         }
       }
 
@@ -887,7 +831,8 @@
         document.getElementById('comboCalloutBadge').classList.add('hidden');
         document.getElementById('flashOverlay').style.opacity = '0';
 
-        audio.resetLoops();
+        audio.setPouring(false);
+        audio.setFizz(0);
 
         document.getElementById('targetPercentDisplay').textContent = `${state.targetPct.toFixed(1)}%`;
         updateLiveReadout();
@@ -900,22 +845,16 @@
         document.getElementById('btnNextCup').classList.add('hidden');
 
         const card = document.getElementById('verdictCard');
-        card.classList.remove('jackpot-card', 'fail-card');
-        card.className = 'verdict-panel rounded-2xl p-4';
-
-        const rankEl = document.getElementById('verdictRank');
-        rankEl.className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-slate-200 dark:bg-stone-800 text-slate-900 dark:text-stone-100';
-        rankEl.textContent = 'READY';
-
-        const sumEl = document.getElementById('verdictSummaryNum');
-        sumEl.className = 'verdict-sub mono-fixed text-sm font-extrabold';
-        sumEl.textContent = '泡消え後に判定';
+        card.className = 'verdict-panel rounded-2xl p-4 transition-colors duration-200';
+        document.getElementById('verdictRank').className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-slate-200 dark:bg-stone-800 text-slate-900 dark:text-stone-200';
+        document.getElementById('verdictRank').textContent = 'READY';
+        document.getElementById('verdictSummaryNum').textContent = '泡消え後に判定';
+        document.getElementById('verdictSummaryNum').className = 'mono-fixed text-sm font-extrabold text-slate-700 dark:text-stone-200';
 
         const safeMin = Math.max(0, state.targetPct - 5.0).toFixed(1);
-        const commentEl = document.getElementById('verdictComment');
-        commentEl.className = 'verdict-comment text-xs sm:text-sm leading-relaxed font-bold';
-        commentEl.innerHTML = `
-          泡が消えた後の液面を目標ラインの <span class="text-emerald-700 dark:text-emerald-400 font-black">${safeMin}% 〜 ${state.targetPct.toFixed(1)}%</span> に止めろ。
+        document.getElementById('verdictComment').className = 'text-xs sm:text-sm leading-relaxed font-bold text-slate-800 dark:text-stone-200';
+        document.getElementById('verdictComment').innerHTML = `
+          泡消え後の液面を <span class="text-emerald-700 dark:text-emerald-400 font-black">${safeMin}% 〜 ${state.targetPct.toFixed(1)}%</span> に止めろ。
         `;
       }
 
@@ -1087,7 +1026,8 @@
       document.getElementById('btnAudioToggle').addEventListener('click', () => {
         audio.muted = !audio.muted;
         if (audio.muted) {
-          audio.resetLoops();
+          audio.setPouring(false);
+          audio.setFizz(0);
         }
         document.getElementById('audioIcon').textContent = audio.muted ? '🔇' : '🔊';
       });
@@ -1181,7 +1121,8 @@
           });
 
           if (state.phase === 'POURING') {
-            audio.resetLoops();
+            audio.setPouring(false);
+            audio.setFizz(0);
             evaluateResult();
           }
         }
@@ -1212,7 +1153,7 @@
 
         if (state.phase === 'SETTLING' && state.droplets.length === 0 && state.foamPct <= 0.05) {
           state.foamPct = 0;
-          audio.resetLoops();
+          audio.setFizz(0);
           evaluateResult();
         }
 
@@ -1255,7 +1196,8 @@
       function evaluateResult() {
         if (state.phase === 'FINISHED') return;
         state.phase = 'FINISHED';
-        audio.resetLoops();
+        audio.setPouring(false);
+        audio.setFizz(0);
 
         const finalPct = Math.round(state.liquidPct * 10) / 10;
         const diff = Math.round((finalPct - state.targetPct) * 10) / 10;
@@ -1294,7 +1236,7 @@
           if (state.comboCount >= 2) {
             setStageBadge(`🔥 ${state.comboCount}連続成功‼️ ${isGodTier ? 'GODLIKE!!' : 'PERFECT!!'}`, 'win');
             headerComboPill.classList.remove('hidden');
-            headerComboText.textContent = `🔥 ${state.comboCount}連続`;
+            headerComboText.textContent = `${state.comboCount}連続‼️`;
           } else {
             setStageBadge(isGodTier ? '👑 GODLIKE JACKPOT!!' : '✨ PERFECT POUR!!', 'win');
             headerComboPill.classList.add('hidden');
@@ -1318,7 +1260,7 @@
           audio.playFail();
           setStageBadge(isOverLine ? '💥 ライン超過・即アウト！' : '💀 不足・失格！', 'out');
 
-          card.className = 'fail-card bg-rose-950/90 border-2 border-rose-500 rounded-2xl p-4';
+          card.className = 'fail-card bg-rose-950/85 border-2 border-rose-500 rounded-2xl p-4';
           rankEl.className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-rose-500 text-white';
           rankEl.textContent = brokenStreak >= 2 ? `💀 ${brokenStreak}連続でストップ…` : '💀 OUT // F判定';
           sumEl.className = 'mono-fixed text-sm font-extrabold text-rose-200';
@@ -1353,12 +1295,12 @@
         }
 
         const tableGrad = ctx.createLinearGradient(0, m.tableY, 0, ch);
-        tableGrad.addColorStop(0, '#362619');
-        tableGrad.addColorStop(1, '#18110b');
+        tableGrad.addColorStop(0, '#291d14');
+        tableGrad.addColorStop(1, '#110d09');
         ctx.fillStyle = tableGrad;
         ctx.fillRect(0, m.tableY, cw, ch - m.tableY);
 
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(0, m.tableY);
@@ -1366,7 +1308,7 @@
         ctx.stroke();
 
         if (state.puddleW > 1) {
-          ctx.fillStyle = 'rgba(254, 243, 199, 0.45)';
+          ctx.fillStyle = 'rgba(254, 243, 199, 0.42)';
           ctx.beginPath();
           ctx.ellipse(m.centerX, m.tableY + 3, state.puddleW * 0.5, 5, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -1392,7 +1334,7 @@
           ctx.fill();
         }
 
-        ctx.strokeStyle = 'rgba(254, 243, 199, 0.48)';
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.42)';
         ctx.lineWidth = 10;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -1575,7 +1517,7 @@
         ctx.roundRect(m.centerX - m.halfW, m.tableY - 12, m.halfW * 2, 12, [0, 0, 14, 14]);
         ctx.fill();
 
-        ctx.strokeStyle = state.victoryActive ? '#fde047' : 'rgba(254, 243, 199, 0.68)';
+        ctx.strokeStyle = state.victoryActive ? '#fde047' : 'rgba(254, 243, 199, 0.65)';
         ctx.lineWidth = state.victoryActive ? 3.5 : 3;
         ctx.beginPath();
         ctx.moveTo(m.centerX - m.halfW, m.mugTopY);
@@ -1586,7 +1528,7 @@
         ctx.lineTo(m.centerX + m.halfW, m.mugTopY);
         ctx.stroke();
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
         ctx.fillRect(m.centerX - m.halfW + 9, m.mugTopY + 10, 6, m.mugH - 28);
       }
 
@@ -1597,13 +1539,13 @@
         [25, 50, 75, 100].forEach(pct => {
           const y = m.tableY - 4 - (pct / 100) * (m.mugH - 4);
           const lx = m.centerX - m.halfW;
-          ctx.strokeStyle = 'rgba(254, 243, 199, 0.34)';
+          ctx.strokeStyle = 'rgba(254, 243, 199, 0.32)';
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(lx - 6, y);
           ctx.lineTo(lx + 4, y);
           ctx.stroke();
-          ctx.fillStyle = 'rgba(254, 243, 199, 0.65)';
+          ctx.fillStyle = 'rgba(254, 243, 199, 0.6)';
           ctx.fillText(`${pct}%`, lx - 9, y);
         });
 
