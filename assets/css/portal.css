@@ -1,12 +1,26 @@
 :root {
-  --bg: #090b10;
-  --surface: #121622;
-  --surface-2: #191f30;
-  --border: rgba(255, 255, 255, 0.1);
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef1f7;
+  --border: #d8dee9;
+  --text: #0f172a;
+  --muted: #475569;
+  --primary: #2563eb;
+  --primary-text: #ffffff;
+  --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  --ad-safe-gap: 32px;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b0e14;
+  --surface: #141923;
+  --surface-2: #1e2636;
+  --border: #283246;
   --text: #f8fafc;
   --muted: #94a3b8;
-  --accent: #fbbf24;
-  --ad-safe-gap: 32px;
+  --primary: #3b82f6;
+  --primary-text: #ffffff;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -19,13 +33,19 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.6;
+  line-height: 1.5;
   min-height: 100dvh;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
 }
 
 .container {
@@ -39,15 +59,14 @@ a {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(9, 11, 16, 0.88);
-  backdrop-filter: blur(12px);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
 .header-inner {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 10px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -56,198 +75,323 @@ a {
 
 .brand {
   font-weight: 900;
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
+  font-size: 1.35rem;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  white-space: nowrap;
 }
 
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.nav-btn {
+.btn {
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
   font-size: 0.85rem;
   font-weight: 700;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
+  cursor: pointer;
   white-space: nowrap;
-  transition: transform 0.12s ease, background 0.15s ease;
 }
 
-.nav-btn:hover {
-  background: var(--surface-2);
-  transform: translateY(-1px);
+.btn:hover {
+  filter: brightness(0.97);
 }
 
-.nav-btn.primary {
-  background: var(--accent);
-  color: #111318;
+.btn.primary {
+  background: var(--primary);
+  color: var(--primary-text);
   border-color: transparent;
 }
 
-/* AdSense Safe Slots */
-.ad-zone {
-  margin-top: var(--ad-safe-gap);
-  margin-bottom: var(--ad-safe-gap);
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px dashed rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.02);
+/* Intro */
+.intro-bar {
+  padding: 18px 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.intro-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.intro-sub {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Default Slide Stage + Intuitive Selector Pills */
+.slide-stage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.selector-strip {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.game-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.game-pill.active {
+  background: var(--primary);
+  color: var(--primary-text);
+  border-color: transparent;
+}
+
+.stage-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.stage-current {
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stage-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-controls button,
+.stage-controls a {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.iframe-box {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  background: var(--surface-2);
+}
+
+.iframe-box iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  transition: opacity 0.18s ease, transform 0.2s ease;
+}
+
+.iframe-box iframe.switching {
+  opacity: 0.35;
+  transform: translateY(8px);
+}
+
+.stage-hint {
+  padding: 8px 14px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
   text-align: center;
 }
 
-.ad-label {
-  display: block;
-  font-size: 0.7rem;
-  color: var(--muted);
-  letter-spacing: 0.08em;
-  margin-bottom: 6px;
-}
-
-.ad-box {
-  min-height: 90px;
+/* Ranking Grid: 2 cols on mobile/tablet, 3 cols on desktop */
+.section-head {
+  margin-top: 32px;
+  margin-bottom: 14px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-body.hide-ad-guides .ad-zone {
-  border-style: solid;
-  border-color: transparent;
-  background: transparent;
-}
-
-body.hide-ad-guides .ad-placeholder {
-  display: none;
-}
-
-/* Hero & Grid */
-.hero {
-  padding: 28px 0 8px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
 }
 
-.hero h1 {
-  font-size: clamp(1.5rem, 4vw, 2.2rem);
+.section-head h2 {
+  font-size: 1.15rem;
   font-weight: 900;
-  line-height: 1.2;
-}
-
-.hero p {
-  color: var(--muted);
-  font-size: 0.92rem;
-  margin-top: 6px;
 }
 
 .game-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-  margin-top: 20px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 820px) {
+  .game-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
 }
 
 .game-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 18px;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease;
 }
 
 .game-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.28);
 }
 
-.card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.card-glyph {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+.thumb-box {
+  position: relative;
+  height: 124px;
   display: grid;
   place-items: center;
-  font-size: 1.5rem;
+  font-size: 3rem;
 }
 
-.card-badge {
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 4px 10px;
+/* Rank Badges */
+.rank-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  letter-spacing: 0.05em;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
 }
 
-.game-card h2 {
-  font-size: 1.15rem;
-  font-weight: 800;
-  margin-bottom: 6px;
+/* 急上昇：視認性の高いオレンジ枠 */
+.badge-hot {
+  background: #fff7ed;
+  color: #9a3412;
+  border: 2px solid #ea580c;
 }
 
-.game-card .desc {
-  font-size: 0.86rem;
-  color: var(--muted);
-  margin-bottom: 16px;
+/* 1位：視認性の高い金色枠 */
+.badge-rank-1 {
+  background: #fefce8;
+  color: #854d0e;
+  border: 2px solid #eab308;
 }
 
-.card-footer {
+/* 2位：銀枠 */
+.badge-rank-2 {
+  background: #f8fafc;
+  color: #1e293b;
+  border: 2px solid #94a3b8;
+}
+
+/* 3位：視認性の高い銅枠 */
+.badge-rank-3 {
+  background: #fff7ed;
+  color: #7c2d12;
+  border: 2px solid #b45309;
+}
+
+/* 4位以下：視認性の高い灰色枠 */
+.badge-rank-other {
+  background: #f1f5f9;
+  color: #334155;
+  border: 2px solid #64748b;
+}
+
+.card-body {
+  padding: 14px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.play-link {
+  flex-direction: column;
   flex: 1;
-  text-align: center;
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-weight: 800;
-  font-size: 0.9rem;
-  background: var(--accent);
-  color: #111318;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.share-mini {
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  font-size: 0.82rem;
+.card-tag {
+  font-size: 0.72rem;
   font-weight: 700;
+  color: var(--muted);
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 900;
+  margin-top: 2px;
+}
+
+.card-desc {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.card-open-btn {
+  display: block;
+  text-align: center;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--primary-text);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+/* Ad Zone (commented out in HTML for now) */
+.ad-zone {
+  margin-top: var(--ad-safe-gap);
+  margin-bottom: var(--ad-safe-gap);
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
 /* Footer */
 .site-footer {
-  margin-top: 48px;
+  margin-top: 44px;
   border-top: 1px solid var(--border);
-  padding: 24px 16px 40px;
-  color: var(--muted);
+  background: var(--surface);
+  padding: 20px 16px 36px;
   font-size: 0.82rem;
+  color: var(--muted);
 }
 
 .footer-inner {
@@ -262,21 +406,10 @@ body.hide-ad-guides .ad-placeholder {
 
 .footer-links {
   display: flex;
-  flex-wrap: wrap;
   gap: 16px;
 }
 
-.footer-links a:hover,
-.footer-links button:hover {
+.footer-links a:hover {
   color: var(--text);
-}
-
-.ghost-toggle {
-  background: none;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  padding: 5px 10px;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  cursor: pointer;
+  text-decoration: underline;
 }
