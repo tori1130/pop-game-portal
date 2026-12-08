@@ -82,9 +82,6 @@ input {
   font-weight: 900;
   font-size: 1.35rem;
   letter-spacing: 0.03em;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .header-actions {
@@ -108,135 +105,45 @@ input {
   filter: brightness(0.97);
 }
 
-.btn.primary {
-  background: var(--primary);
-  color: var(--primary-text);
-  border-color: transparent;
+/* ヘッダー下〜ランキング上のシンプル領域 */
+.top-hero {
+  padding: 20px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-/* 細長い1列のランダムボタン */
-.random-strip-wrap {
-  padding: 12px 0;
+.pop-desc {
+  font-size: 0.95rem;
+  color: var(--muted);
 }
 
-.random-wide-btn {
+.random-play-btn {
   width: 100%;
-  min-height: 48px;
-  padding: 10px 18px;
-  border-radius: 12px;
+  min-height: 54px;
+  padding: 12px 18px;
+  border-radius: 14px;
   border: none;
   background: var(--primary);
   color: var(--primary-text);
-  font-size: 0.98rem;
+  font-size: 1.02rem;
   font-weight: 900;
   cursor: pointer;
   box-shadow: var(--shadow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
   transition: transform 0.12s ease, filter 0.15s ease;
 }
 
-.random-wide-btn:active {
+.random-play-btn:hover {
+  filter: brightness(1.05);
+}
+
+.random-play-btn:active {
   transform: scale(0.99);
 }
 
-/* 常に全画面表示のゲームステージ */
-.fullscreen-stage {
-  position: relative;
-  width: 100%;
-  height: calc(100dvh - 120px);
-  min-height: 540px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-}
-
-.stage-top-overlay {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  pointer-events: none;
-}
-
-.stage-top-overlay > * {
-  pointer-events: auto;
-}
-
-.top-pop-link {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-weight: 900;
-  font-size: 0.9rem;
-  box-shadow: var(--shadow);
-}
-
-.stage-meta-pill {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-size: 0.8rem;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-shadow: var(--shadow);
-}
-
-.fullscreen-stage iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-  transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.fullscreen-stage iframe.anim-out {
-  opacity: 0;
-  transform: scale(0.97) translateY(14px);
-}
-
-/* 画面右下に常駐する「次へ」ボタン */
-.floating-next-btn {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 50;
-  padding: 12px 20px;
-  border-radius: 999px;
-  border: none;
-  background: var(--primary);
-  color: var(--primary-text);
-  font-size: 0.95rem;
-  font-weight: 900;
-  cursor: pointer;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-  transition: transform 0.14s ease, filter 0.15s ease;
-}
-
-.floating-next-btn:hover {
-  transform: translateY(-2px);
-}
-
-.floating-next-btn:active {
-  transform: scale(0.96);
-}
-
-/* 検索＆階層化ゲーム一覧 */
+/* ランキング（階層化＋検索対応） */
 .catalog-section {
-  margin-top: 32px;
+  margin-top: 24px;
 }
 
 .catalog-toolbar {
@@ -254,8 +161,8 @@ input {
 }
 
 .search-box {
-  flex: 1 1 260px;
-  max-width: 380px;
+  flex: 1 1 240px;
+  max-width: 360px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -407,12 +314,24 @@ input {
   font-weight: 800;
 }
 
+/* Ad Zone (commented out in HTML for now) */
+.ad-zone {
+  margin-top: var(--ad-safe-gap);
+  margin-bottom: var(--ad-safe-gap);
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 /* Footer */
 .site-footer {
   margin-top: 44px;
   border-top: 1px solid var(--border);
   background: var(--surface);
-  padding: 20px 16px 84px;
+  padding: 20px 16px 36px;
   font-size: 0.82rem;
   color: var(--muted);
 }
