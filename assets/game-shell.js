@@ -159,7 +159,7 @@
     const pillText = document.getElementById('headerComboText');
     if (!pill || !pillText) return;
     if (typeof count === 'number' && count >= 2) {
-      pillText.textContent = `${count}連勝中‼`;
+      pillText.textContent = `${count}連続`;
       pill.classList.remove('hidden');
       pill.style.display = '';
     } else {
