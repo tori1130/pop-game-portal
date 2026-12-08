@@ -11,21 +11,21 @@
   <style>
     :root {
       --bg-base: #110d09;
-      --bg-panel: #1a140e;
-      --bg-card: #241b13;
+      --bg-panel: #16110c;
+      --bg-card: #1a140e;
       --text-main: #f8fafc;
       --text-sub: #a8a29e;
       --accent-gold: #fbbf24;
-      --accent-amber: #f59e0b;
+      --accent-amber: #d97706;
       --accent-emerald: #34d399;
       --accent-sky: #38bdf8;
       --accent-danger: #f43f5e;
-      --border-subtle: rgba(251, 191, 36, 0.22);
+      --border-line: rgba(251, 191, 36, 0.22);
     }
 
     html[data-theme="light"] {
       --bg-base: #faf6f0;
-      --bg-panel: #f1e9dd;
+      --bg-panel: #f5efe6;
       --bg-card: #ffffff;
       --text-main: #1c1917;
       --text-sub: #57534e;
@@ -34,7 +34,7 @@
       --accent-emerald: #059669;
       --accent-sky: #0284c7;
       --accent-danger: #e11d48;
-      --border-subtle: rgba(180, 83, 9, 0.22);
+      --border-line: rgba(180, 83, 9, 0.22);
     }
 
     * {
@@ -44,10 +44,11 @@
       -webkit-touch-callout: none;
     }
 
-    body {
+    html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg-base);
+      background-color: var(--bg-base) !important;
+      background-image: none !important;
       color: var(--text-main);
       font-family: 'Noto Sans JP', sans-serif;
       min-height: 100dvh;
@@ -66,57 +67,82 @@
 
     .game-container {
       width: 100%;
-      max-width: 520px;
-      padding: 68px 16px 24px;
+      max-width: 460px;
+      padding: 64px 16px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       position: relative;
       z-index: 2;
     }
 
-    .title-area {
+    /* 上部2カラム情報カード（参照画像スタイル） */
+    .top-cards {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 16px;
+      padding: 12px 10px;
       text-align: center;
     }
 
-    .game-badge {
-      display: inline-block;
+    .info-label {
       font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
+      font-weight: 700;
       color: var(--accent-gold);
-      border: 1px solid var(--border-subtle);
-      background: rgba(251, 191, 36, 0.08);
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
-    .game-title {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
+    .info-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      line-height: 1.1;
     }
 
-    .game-sub {
-      margin: 4px 0 0;
-      font-size: 12px;
-      color: var(--text-sub);
+    .info-value.white {
+      color: var(--text-main);
     }
 
+    /* メインステージ（縁の変な色・シャドウを排したクリーン枠） */
     .stage-wrapper {
       width: 100%;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 1 / 1;
       max-height: 360px;
       background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-line);
       border-radius: 20px;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
       touch-action: manipulation;
+    }
+
+    .stage-pill {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 13, 9, 0.85);
+      border: 1px solid var(--border-line);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    html[data-theme="light"] .stage-pill {
+      background: rgba(255, 255, 255, 0.9);
     }
 
     canvas {
@@ -135,7 +161,7 @@
       justify-content: center;
       pointer-events: none;
       opacity: 0;
-      transform: scale(0.86);
+      transform: scale(0.88);
       transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
       padding: 16px;
       text-align: center;
@@ -148,13 +174,13 @@
     }
 
     .rank-stamp {
-      font-size: 44px;
+      font-size: 42px;
       font-weight: 900;
       line-height: 1;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       padding: 6px 18px;
       border-radius: 12px;
-      transform: rotate(-4deg);
+      transform: rotate(-3deg);
       margin-bottom: 8px;
     }
 
@@ -163,46 +189,42 @@
       background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6, #10b981);
       background-size: 300% 300%;
       animation: rainbowShift 1.4s linear infinite;
-      box-shadow: 0 0 32px rgba(251, 191, 36, 0.9);
       border: 2px solid #fff;
     }
 
     .rank-great {
       color: #082f49;
       background: linear-gradient(135deg, #38bdf8, #a5f3fc);
-      box-shadow: 0 0 26px rgba(56, 189, 248, 0.75);
       border: 2px solid #e0f2fe;
     }
 
     .rank-ok {
       color: #064e3b;
       background: var(--accent-emerald);
-      box-shadow: 0 0 22px rgba(52, 211, 153, 0.65);
     }
 
     .rank-fail {
       color: #fff;
       background: var(--accent-danger);
-      box-shadow: 0 0 22px rgba(244, 63, 94, 0.65);
       transform: rotate(3deg);
     }
 
     .result-distance {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       color: #fff;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
       margin-bottom: 4px;
     }
 
     .result-roast {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       padding: 4px 14px;
       border-radius: 999px;
-      background: rgba(17, 13, 9, 0.85);
+      background: rgba(17, 13, 9, 0.88);
       color: var(--accent-gold);
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      border: 1px solid var(--border-line);
     }
 
     .result-roast.fail {
@@ -216,85 +238,93 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* ステータスバー */
-    .stats-row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .stat-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 8px 10px;
-      text-align: center;
-    }
-
-    .stat-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-sub);
-      letter-spacing: 0.06em;
-    }
-
-    .stat-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--accent-gold);
-      margin-top: 2px;
-    }
-
-    .stat-val.emerald {
-      color: var(--accent-emerald);
-    }
-
-    /* 操作ボタン */
+    /* アクションボタン（参照画像スタイルのゴールドグラデーション） */
     .action-btn {
       width: 100%;
-      height: 68px;
+      height: 60px;
       border: none;
-      border-radius: 18px;
+      border-radius: 16px;
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 900;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.05em;
       cursor: pointer;
       color: #14100c;
-      background: linear-gradient(135deg, var(--accent-gold), var(--accent-amber));
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
-      transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      transition: transform 0.08s ease, filter 0.15s ease;
       touch-action: manipulation;
     }
 
     .action-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
     }
 
     .action-btn.armed {
-      background: linear-gradient(135deg, #34d399, #10b981);
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
       color: #052e16;
-      box-shadow: 0 8px 28px rgba(52, 211, 153, 0.45);
     }
 
     .action-btn.retry {
       background: var(--bg-card);
       color: var(--text-main);
-      border: 2px solid var(--accent-gold);
-      box-shadow: none;
+      border: 1px solid var(--accent-gold);
+    }
+
+    /* 下部コンパクトステータスカード（参照画像スタイル） */
+    .bottom-status {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .status-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .status-badge {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+    }
+
+    html[data-theme="light"] .status-badge {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .status-msg {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .status-msg span {
+      color: var(--accent-emerald);
     }
 
     /* 画面シェイク＆フラッシュ */
     .shake {
-      animation: shakeAnim 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      animation: shakeAnim 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
     @keyframes shakeAnim {
       10%, 90% { transform: translate3d(-4px, 2px, 0); }
       20%, 80% { transform: translate3d(6px, -3px, 0); }
-      30%, 50%, 70% { transform: translate3d(-9px, 3px, 0); }
-      40%, 60% { transform: translate3d(9px, -2px, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 3px, 0); }
+      40%, 60% { transform: translate3d(8px, -2px, 0); }
     }
 
     .flash-layer {
@@ -310,13 +340,19 @@
   <div id="flashLayer" class="flash-layer"></div>
 
   <main class="game-container" id="gameContainer">
-    <div class="title-area">
-      <span class="game-badge mono">JUST SLASH // GOD ≤ 0.20m · GREAT ≤ 0.60m</span>
-      <h1 class="game-title">限界見極め居合い斬り</h1>
-      <p class="game-sub">0.20m以内でGOD / 0.60m以内でGREAT / 2.00m以内でCLEAR！近くで斬るほど倍率上昇は控えめ</p>
+    <div class="top-cards">
+      <div class="info-card">
+        <div class="info-label">GOD / GREAT 基準</div>
+        <div class="info-value mono">0.20 / 0.60m</div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">スピード倍率</div>
+        <div class="info-value white mono" id="speedVal">1.00x</div>
+      </div>
     </div>
 
     <div class="stage-wrapper" id="stageWrapper">
+      <div class="stage-pill">2.0m以内で一閃（GODは倍率上昇なし）</div>
       <canvas id="gameCanvas"></canvas>
       <div class="result-overlay" id="resultOverlay">
         <div class="rank-stamp" id="rankStamp">GOD!!</div>
@@ -325,28 +361,22 @@
       </div>
     </div>
 
-    <div class="stats-row">
-      <div class="stat-box">
-        <div class="stat-label">CURRENT STREAK</div>
-        <div class="stat-val emerald mono" id="streakVal">0</div>
+    <button class="action-btn" id="actionBtn">⚔️ 抜刀する（START）</button>
+
+    <div class="bottom-status">
+      <div class="status-top">
+        <span class="status-badge mono" id="stateBadge">READY</span>
+        <span id="bestRecordText">ベスト記録: --.--m</span>
       </div>
-      <div class="stat-box">
-        <div class="stat-label">CLOSEST RECORD</div>
-        <div class="stat-val mono" id="bestDistVal">--.--m</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">TARGET SPEED</div>
-        <div class="stat-val mono" id="speedVal">1.00x</div>
+      <div class="status-msg" id="statusMsg">
+        刃を <span>0.00m 〜 2.0m</span> の間で斬り落とせ。
       </div>
     </div>
-
-    <button class="action-btn" id="actionBtn">抜刀する（START / SPACE）</button>
   </main>
 
   <script src="../../assets/game-shell.js"></script>
   <script>
     (() => {
-      // 1. 共通シェル初期化
       const shell = window.PopGameShell.init({
         streakKey: 'just-slash_best_streak_v1'
       });
@@ -363,16 +393,17 @@
       const resultDistance = document.getElementById('resultDistance');
       const resultRoast = document.getElementById('resultRoast');
 
-      const streakVal = document.getElementById('streakVal');
-      const bestDistVal = document.getElementById('bestDistVal');
       const speedVal = document.getElementById('speedVal');
+      const stateBadge = document.getElementById('stateBadge');
+      const bestRecordText = document.getElementById('bestRecordText');
+      const statusMsg = document.getElementById('statusMsg');
 
       if (shell && typeof shell.preventMagnifierOnHold === 'function') {
         shell.preventMagnifierOnHold(actionBtn);
         shell.preventMagnifierOnHold(canvas);
       }
 
-      // 2. Web Audio API シンセサイザー
+      // Web Audio API シンセサイザー
       let audioCtx = null;
       let isMuted = shell && typeof shell.isMuted === 'function' ? shell.isMuted() : false;
 
@@ -418,7 +449,6 @@
       }
 
       function playSlashSound(tier, combo) {
-        // 迫力ある二重斬撃音
         playTone(1500, 'sawtooth', 0.16, 0.24, 0, 140);
         playTone(920, 'square', 0.12, 0.12, 0.03, 220);
 
@@ -445,7 +475,7 @@
         playTone(130, 'sawtooth', 0.42, 0.24, 0.18, 65);
       }
 
-      // 3. ゲーム状態と定数
+      // ゲーム定数・状態
       const STATE = {
         IDLE: 'IDLE',
         RUNNING: 'RUNNING',
@@ -456,13 +486,11 @@
       let comboCount = 0;
       let bestDistance = null;
 
-      // 距離スケール: 0.00m (判定ライン) 〜 12.00m (スタート地点)
       const MAX_DIST_M = 12.0;
       const OK_THRESHOLD_M = 2.00;
       const GREAT_THRESHOLD_M = 0.60;
       const GOD_THRESHOLD_M = 0.20;
 
-      // デフォルトのターゲットスピード倍率は 1.00
       const BASE_SPEED_MPS = 7.4;
       let speedMultiplier = 1.00;
       let nextSpeedMultiplier = 1.00;
@@ -472,14 +500,13 @@
       let hideCoverAlpha = 0;
       let lastTimestamp = 0;
 
-      // 演出配列
       let particles = [];
       let shockwaves = [];
       let slashBursts = [];
       let rainDrops = [];
 
       const GOD_COMMENTS = [
-        '神の指先！！0.20m圏内の極限一閃！',
+        '神の指先！！倍率キープのまま次へ！',
         '天才かよ！！空間ごと断ち割った！',
         '最高すぎ！！限界突破の剣筋！',
         '鳥肌モノ！！人間やめてるだろ！'
@@ -493,10 +520,10 @@
       ];
 
       const OK_COMMENTS = [
-        'クリア！ただ少し遠め、次で倍率上がるぞ！',
+        'クリア！遠い分だけ次が速くなるぞ！',
         '一応斬れたが…もっと引きつけろ！',
         '安全圏カット！スピード上昇に備えろ！',
-        'ギリセーフ！次は0.60m以内を狙え！'
+        'ギリセーフ！次は0.20m以内を狙え！'
       ];
 
       const EARLY_ROASTS = [
@@ -517,16 +544,17 @@
         return arr[Math.floor(Math.random() * arr.length)];
       }
 
-      // 距離(0.00m〜2.00m)に応じた次回スピード倍率の上昇幅計算
-      // 0.00mに近いほど上昇幅は小さく (+0.03x付近)、2.00mに近いほど上昇幅は大きい (+0.34x付近)
+      // GOD(0.20m以内)なら倍率上昇ゼロ (+0.00x)、それ以外は近いほど小さく遠いほど大きく上昇
       function calcNextMultiplier(distM, currentMult) {
-        const clamped = Math.max(0, Math.min(distM, OK_THRESHOLD_M));
-        const ratio = clamped / OK_THRESHOLD_M; // 0.0 (超接近) 〜 1.0 (2.00m端)
-        const gain = 0.03 + Math.pow(ratio, 1.35) * 0.31;
+        if (distM <= GOD_THRESHOLD_M) {
+          return currentMult;
+        }
+        const clamped = Math.max(GOD_THRESHOLD_M, Math.min(distM, OK_THRESHOLD_M));
+        const ratio = (clamped - GOD_THRESHOLD_M) / (OK_THRESHOLD_M - GOD_THRESHOLD_M);
+        const gain = 0.04 + Math.pow(ratio, 1.35) * 0.32;
         return +(Math.min(currentMult + gain, 3.50)).toFixed(2);
       }
 
-      // 大げさな斬撃エフェクト生成
       function spawnSlashBurst(x, y, w, h, tier) {
         const isGod = tier === 'GOD';
         const isGreat = tier === 'GREAT';
@@ -552,7 +580,6 @@
           });
         }
 
-        // 画面を横切る大閃光スラッシュ
         slashBursts.push({
           x: w * 0.5,
           y: h * 0.5,
@@ -566,7 +593,6 @@
         });
       }
 
-      // パーティクル＆衝撃波生成
       function spawnSuccessParticles(x, y, tier) {
         const isGod = tier === 'GOD';
         const isGreat = tier === 'GREAT';
@@ -583,21 +609,10 @@
           x,
           y,
           radius: 10,
-          maxRadius: isGod ? 270 : isGreat ? 200 : 140,
+          maxRadius: isGod ? 260 : isGreat ? 195 : 140,
           alpha: 1,
           color: isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399'
         });
-
-        if (isGod || isGreat) {
-          shockwaves.push({
-            x,
-            y,
-            radius: 4,
-            maxRadius: isGod ? 190 : 135,
-            alpha: 0.9,
-            color: '#ffffff'
-          });
-        }
 
         for (let i = 0; i < count; i++) {
           const angle = Math.random() * Math.PI * 2;
@@ -651,7 +666,6 @@
         });
       }
 
-      // ラウンド開始
       function startRound() {
         ensureAudio();
         playStartSound();
@@ -662,16 +676,17 @@
         speedMps = BASE_SPEED_MPS * speedMultiplier;
 
         speedVal.textContent = `${speedMultiplier.toFixed(2)}x`;
+        stateBadge.textContent = 'ACTIVE';
+        statusMsg.innerHTML = '刃を <span>0.00m 〜 2.0m</span> の間で斬り落とせ。';
         resultOverlay.classList.remove('show');
         gameContainer.classList.remove('shake');
         rainDrops = [];
         slashBursts = [];
 
-        actionBtn.textContent = '斬る！！（TAP / SPACE）';
+        actionBtn.textContent = '⚔️ 斬る！！';
         actionBtn.className = 'action-btn armed';
       }
 
-      // 居合い発動
       function executeSlash() {
         if (state !== STATE.RUNNING) return;
         state = STATE.RESULT;
@@ -679,7 +694,7 @@
         const w = stageWrapper.clientWidth;
         const h = stageWrapper.clientHeight;
         const targetX = distToX(currentDistM, w);
-        const targetY = h * 0.5;
+        const targetY = h * 0.52;
 
         if (currentDistM >= 0 && currentDistM <= OK_THRESHOLD_M) {
           let tier = 'OK';
@@ -694,7 +709,6 @@
           const diffMult = +(nextSpeedMultiplier - prevMult).toFixed(2);
 
           comboCount += 1;
-          streakVal.textContent = comboCount;
           shell.updateStreak(comboCount);
 
           if (typeof shell.vibrateSuccess === 'function') {
@@ -703,7 +717,7 @@
 
           if (bestDistance === null || currentDistM < bestDistance) {
             bestDistance = currentDistM;
-            bestDistVal.textContent = `${bestDistance.toFixed(2)}m`;
+            bestRecordText.textContent = `ベスト記録: ${bestDistance.toFixed(2)}m`;
           }
 
           playSlashSound(tier, comboCount);
@@ -727,21 +741,23 @@
             resultRoast.textContent = pickRandom(OK_COMMENTS);
           }
 
-          resultDistance.textContent = `残り ${currentDistM.toFixed(2)}m（次回 +${diffMult.toFixed(2)}x → ${nextSpeedMultiplier.toFixed(2)}x）`;
+          const boostLabel = diffMult === 0 ? '倍率上昇なし' : `次回 +${diffMult.toFixed(2)}x`;
+          resultDistance.textContent = `残り ${currentDistM.toFixed(2)}m（${boostLabel}）`;
           resultRoast.className = 'result-roast';
+
+          stateBadge.textContent = tier;
+          statusMsg.innerHTML = `<span>${currentDistM.toFixed(2)}m</span> で成功！次回倍率 <span>${nextSpeedMultiplier.toFixed(2)}x</span>`;
 
           gameContainer.classList.remove('shake');
           void gameContainer.offsetWidth;
           gameContainer.classList.add('shake');
         } else {
-          // 失敗時はデフォルトの 1.00x にリセット
-          nextSpeedMultiplier = 1.00;
           const isLate = currentDistM < 0;
           handleFail(isLate ? pickRandom(LATE_ROASTS) : pickRandom(EARLY_ROASTS), isLate ? 'OVER!!' : 'TOO EARLY');
         }
 
         resultOverlay.classList.add('show');
-        actionBtn.textContent = '次の勝負へ（RETRY / SPACE）';
+        actionBtn.textContent = '次の勝負へ';
         actionBtn.className = 'action-btn retry';
       }
 
@@ -751,7 +767,6 @@
         nextSpeedMultiplier = 1.00;
         speedMultiplier = 1.00;
         speedVal.textContent = '1.00x';
-        streakVal.textContent = '0';
         shell.updateStreak(0);
 
         playFailSound();
@@ -766,12 +781,15 @@
         rankStamp.className = 'rank-stamp rank-fail';
         resultDistance.textContent = currentDistM < 0
           ? `通過 +${Math.abs(currentDistM).toFixed(2)}m`
-          : `残り ${currentDistM.toFixed(2)}m（遠すぎ）`;
+          : `残り ${currentDistM.toFixed(2)}m`;
         resultRoast.textContent = roastText;
         resultRoast.className = 'result-roast fail';
         resultOverlay.classList.add('show');
 
-        actionBtn.textContent = 'もう一回（RETRY / SPACE）';
+        stateBadge.textContent = 'MISS';
+        statusMsg.textContent = '連勝リセット。倍率 1.00x からやり直し。';
+
+        actionBtn.textContent = 'もう一回';
         actionBtn.className = 'action-btn retry';
       }
 
@@ -824,76 +842,61 @@
           }
         }
 
-        ctx.clearRect(0, 0, w, h);
-
-        // グリッド背景
-        ctx.strokeStyle = isLight ? 'rgba(180, 83, 9, 0.08)' : 'rgba(251, 191, 36, 0.07)';
-        ctx.lineWidth = 1;
-        const gridStep = 32;
-        for (let gx = 0; gx < w; gx += gridStep) {
-          ctx.beginPath();
-          ctx.moveTo(gx, 0);
-          ctx.lineTo(gx, h);
-          ctx.stroke();
-        }
-        for (let gy = 0; gy < h; gy += gridStep) {
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.lineTo(w, gy);
-          ctx.stroke();
-        }
+        // 背景を均一色で塗りつぶし（変なグラデーションや縁の色を排除）
+        ctx.fillStyle = isLight ? '#f5efe6' : '#16110c';
+        ctx.fillRect(0, 0, w, h);
 
         const lineX = w * 0.22;
         const okZoneStartX = distToX(OK_THRESHOLD_M, w);
         const greatZoneStartX = distToX(GREAT_THRESHOLD_M, w);
         const godZoneStartX = distToX(GOD_THRESHOLD_M, w);
 
-        // ゾーン描画: CLEAR (〜2.00m) / GREAT (〜0.60m) / GOD (〜0.20m)
-        ctx.fillStyle = 'rgba(52, 211, 153, 0.12)';
-        ctx.fillRect(lineX, 0, okZoneStartX - lineX, h);
+        // 判定ゾーン帯
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.10)';
+        ctx.fillRect(lineX, 46, okZoneStartX - lineX, h - 68);
 
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.20)';
-        ctx.fillRect(lineX, 0, greatZoneStartX - lineX, h);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+        ctx.fillRect(lineX, 46, greatZoneStartX - lineX, h - 68);
 
-        ctx.fillStyle = 'rgba(251, 191, 36, 0.34)';
-        ctx.fillRect(lineX, 0, godZoneStartX - lineX, h);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.30)';
+        ctx.fillRect(lineX, 46, godZoneStartX - lineX, h - 68);
 
-        // 境界線（2.00m / 0.60m）
+        // 2.0m 境界線
         ctx.setLineDash([5, 5]);
         ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(okZoneStartX, 0);
-        ctx.lineTo(okZoneStartX, h);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
-        ctx.beginPath();
-        ctx.moveTo(greatZoneStartX, 0);
-        ctx.lineTo(greatZoneStartX, h);
+        ctx.moveTo(okZoneStartX, 46);
+        ctx.lineTo(okZoneStartX, h - 22);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // 絶対防衛ライン（0.00m）
+        // 防衛ライン
         ctx.strokeStyle = '#f43f5e';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(lineX, 0);
-        ctx.lineTo(lineX, h);
+        ctx.moveTo(lineX, 46);
+        ctx.lineTo(lineX, h - 22);
         ctx.stroke();
 
-        // ゾーンラベル
-        ctx.font = '700 10px "JetBrains Mono", monospace';
-        ctx.fillStyle = '#f43f5e';
-        ctx.fillText('0.00m', lineX + 4, 16);
-        ctx.fillStyle = isLight ? '#0284c7' : '#38bdf8';
-        ctx.fillText('0.60m', greatZoneStartX + 4, 16);
+        // 床ライン
+        ctx.strokeStyle = isLight ? 'rgba(180, 83, 9, 0.25)' : 'rgba(251, 191, 36, 0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(16, h - 22);
+        ctx.lineTo(w - 16, h - 22);
+        ctx.stroke();
+
+        // 距離表記は 2.0m のみ
+        ctx.font = '800 11px "JetBrains Mono", monospace';
         ctx.fillStyle = isLight ? '#059669' : '#34d399';
-        ctx.fillText('2.00m', okZoneStartX + 4, 16);
+        ctx.textAlign = 'center';
+        ctx.fillText('2.0m', okZoneStartX, 38);
+        ctx.textAlign = 'start';
 
         // 侍シルエット
         const samuraiX = lineX - 28;
-        const samuraiY = h * 0.5;
+        const samuraiY = h * 0.52;
         ctx.fillStyle = isLight ? '#1c1917' : '#f8fafc';
         ctx.beginPath();
         ctx.arc(samuraiX, samuraiY - 18, 11, 0, Math.PI * 2);
@@ -905,19 +908,19 @@
         ctx.closePath();
         ctx.fill();
 
-        // 迫りくるターゲット
+        // ターゲット
         const targetX = distToX(currentDistM, w);
-        const targetY = h * 0.5;
+        const targetY = h * 0.52;
 
         if (state === STATE.RUNNING) {
-          const grad = ctx.createLinearGradient(targetX, targetY, targetX + 95, targetY);
-          grad.addColorStop(0, 'rgba(251, 191, 36, 0.55)');
+          const grad = ctx.createLinearGradient(targetX, targetY, targetX + 90, targetY);
+          grad.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
           grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.moveTo(targetX, targetY - 14);
-          ctx.lineTo(targetX + 95, targetY);
-          ctx.lineTo(targetX, targetY + 14);
+          ctx.moveTo(targetX, targetY - 13);
+          ctx.lineTo(targetX + 90, targetY);
+          ctx.lineTo(targetX, targetY + 13);
           ctx.closePath();
           ctx.fill();
         }
@@ -926,30 +929,28 @@
         ctx.translate(targetX, targetY);
         ctx.rotate(Math.PI / 4);
         ctx.fillStyle = currentDistM <= OK_THRESHOLD_M && currentDistM >= 0 ? '#34d399' : '#fbbf24';
-        ctx.shadowColor = '#fbbf24';
-        ctx.shadowBlur = 16;
         ctx.fillRect(-13, -13, 26, 26);
         ctx.restore();
 
         // 3連勝以上でフェイント目隠し幕
         if (state === STATE.RUNNING && comboCount >= 3 && currentDistM < 5.2 && currentDistM > 1.35) {
-          hideCoverAlpha = Math.min(hideCoverAlpha + dt * 5, 0.88);
+          hideCoverAlpha = Math.min(hideCoverAlpha + dt * 5, 0.92);
         } else {
           hideCoverAlpha = Math.max(hideCoverAlpha - dt * 6, 0);
         }
         if (hideCoverAlpha > 0.01) {
           ctx.fillStyle = isLight
-            ? `rgba(241, 233, 221, ${hideCoverAlpha})`
-            : `rgba(17, 13, 9, ${hideCoverAlpha})`;
-          ctx.fillRect(okZoneStartX - 8, 26, w * 0.45, h - 52);
+            ? `rgba(245, 239, 230, ${hideCoverAlpha})`
+            : `rgba(22, 17, 12, ${hideCoverAlpha})`;
+          ctx.fillRect(okZoneStartX - 6, 46, w * 0.45, h - 70);
           ctx.fillStyle = `rgba(251, 191, 36, ${hideCoverAlpha})`;
           ctx.font = '800 13px "Noto Sans JP", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('心眼で見極めろ…！', okZoneStartX + w * 0.2, h * 0.5 + 4);
+          ctx.fillText('心眼で見極めろ…！', okZoneStartX + w * 0.2, h * 0.52 + 4);
           ctx.textAlign = 'start';
         }
 
-        // 大げさな斬撃閃光バースト（テーパー刃＋グロー）
+        // 斬撃閃光バースト
         for (let i = slashBursts.length - 1; i >= 0; i--) {
           const sb = slashBursts[i];
           sb.alpha -= dt * sb.decay;
@@ -963,7 +964,7 @@
           ctx.translate(sb.x, sb.y);
           ctx.rotate(sb.angle);
           ctx.shadowColor = sb.glow;
-          ctx.shadowBlur = 26;
+          ctx.shadowBlur = 24;
 
           const halfLen = sb.len * 0.5;
           const halfW = (sb.width * 0.5) * sb.alpha;
@@ -996,7 +997,7 @@
           ctx.globalAlpha = 1;
         }
 
-        // 紙吹雪・金貨パーティクル
+        // パーティクル
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx * dt;
