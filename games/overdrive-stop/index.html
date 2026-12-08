@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OVERDRIVE STOP // 限界ブレーキ | POP! GAME PORTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/game-shell.css" />
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/game-shell.js"></script>
+  <style>
+    :root {
+      --bg-base: #110d09;
+      --bg-panel: #16110c;
+      --bg-card: #1a140e;
+      --text-main: #f8fafc;
+      --text-sub: #a8a29e;
+      --accent-gold: #fbbf24;
+      --accent-amber: #d97706;
+      --accent-emerald: #34d399;
+      --accent-sky: #38bdf8;
+      --accent-danger: #f43f5e;
+      --border-line: rgba(251, 191, 36, 0.22);
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #faf6f0;
+      --bg-panel: #f5efe6;
+      --bg-card: #ffffff;
+      --text-main: #1c1917;
+      --text-sub: #57534e;
+      --accent-gold: #d97706;
+      --accent-amber: #b45309;
+      --accent-emerald: #059669;
+      --accent-sky: #0284c7;
+      --accent-danger: #e11d48;
+      --border-line: rgba(180, 83, 9, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .ad-slot-spacer {
+      display: none !important;
+      height: 0 !important;
+    }
+
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-base) !important;
+      background-image: none !important;
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 460px;
+      padding: 66px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-cards {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 16px;
+      padding: 9px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .info-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      line-height: 1.1;
+    }
+
+    .info-value.white {
+      color: var(--text-main);
+    }
+
+    .zone-graph {
+      width: 100%;
+      height: 20px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .zone-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      white-space: nowrap;
+    }
+
+    .seg-god {
+      width: 24%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      color: #1c1917;
+    }
+
+    .seg-great {
+      width: 32%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      color: #082f49;
+    }
+
+    .seg-ok {
+      width: 44%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      color: #064e3b;
+    }
+
+    .zone-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 2px;
+      padding: 0 2px;
+    }
+
+    .stage-wrapper {
+      width: 100%;
+      aspect-ratio: 4 / 3.7;
+      max-height: 320px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-line);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .stage-pill {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 13, 9, 0.88);
+      border: 1px solid var(--border-line);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    html[data-theme="light"] .stage-pill {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .combo-banner {
+      position: absolute;
+      top: 38px;
+      right: 12px;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--accent-gold);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .combo-banner.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .combo-banner.pop {
+      transform: scale(1.18);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .result-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.88);
+      transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      padding: 14px;
+      text-align: center;
+      z-index: 5;
+    }
+
+    .result-overlay.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .rank-stamp {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      padding: 6px 16px;
+      border-radius: 12px;
+      transform: rotate(-3deg);
+      margin-bottom: 6px;
+    }
+
+    .rank-god {
+      color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6, #10b981);
+      background-size: 300% 300%;
+      animation: rainbowShift 1.2s linear infinite;
+      border: 2px solid #fff;
+    }
+
+    .rank-great {
+      color: #082f49;
+      background: linear-gradient(135deg, #38bdf8, #a5f3fc);
+      border: 2px solid #e0f2fe;
+    }
+
+    .rank-ok {
+      color: #064e3b;
+      background: var(--accent-emerald);
+    }
+
+    .rank-fail {
+      color: #fff;
+      background: var(--accent-danger);
+      transform: rotate(3deg);
+    }
+
+    .result-distance {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      margin-bottom: 4px;
+    }
+
+    .result-roast {
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(17, 13, 9, 0.9);
+      color: var(--accent-gold);
+      border: 1px solid var(--border-line);
+    }
+
+    .result-roast.fail {
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    @keyframes rainbowShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .action-btn {
+      width: 100%;
+      height: 56px;
+      border: none;
+      border-radius: 16px;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      color: #14100c;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      transition: transform 0.08s ease, filter 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn.armed {
+      background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+      color: #ffffff;
+    }
+
+    .action-btn.retry {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--accent-gold);
+    }
+
+    .bottom-status {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .status-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .status-badge {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+    }
+
+    html[data-theme="light"] .status-badge {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .status-msg {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .status-msg span {
+      color: var(--accent-emerald);
+    }
+
+    .status-msg span.danger {
+      color: var(--accent-danger);
+    }
+
+    .shake {
+      animation: shakeAnim 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-4px, 2px, 0); }
+      20%, 80% { transform: translate3d(6px, -3px, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 3px, 0); }
+      40%, 60% { transform: translate3d(8px, -2px, 0); }
+    }
+
+    .flash-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <div id="flashLayer" class="flash-layer"></div>
+
+  <main class="game-container" id="gameContainer">
+    <div class="top-cards">
+      <div class="info-card">
+        <div class="info-label">崖っぷち停止ゾーン</div>
+        <div class="zone-graph" aria-label="GOD 0.25m, GREAT 0.75m, OK 2.00m">
+          <div class="zone-seg seg-god">GOD</div>
+          <div class="zone-seg seg-great">GREAT</div>
+          <div class="zone-seg seg-ok">OK</div>
+        </div>
+        <div class="zone-scale mono">
+          <span>0m</span>
+          <span>0.25</span>
+          <span>0.75</span>
+          <span>2.0m</span>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">加速倍率</div>
+        <div class="info-value white mono" id="speedVal">1.00x</div>
+      </div>
+    </div>
+
+    <div class="stage-wrapper" id="stageWrapper">
+      <div class="stage-pill" id="stagePill">崖の手前 2.0m 以内で急ブレーキをかけろ！</div>
+      <div class="combo-banner mono" id="comboBanner">1連続‼️</div>
+      <canvas id="gameCanvas"></canvas>
+      <div class="result-overlay" id="resultOverlay">
+        <div class="rank-stamp" id="rankStamp">GOD STOP!!</div>
+        <div class="result-distance mono" id="resultDistance">崖まで残り 0.08m</div>
+        <div class="result-roast" id="resultRoast">神の指先！！タイヤ1枚分の神業！！</div>
+      </div>
+    </div>
+
+    <button class="action-btn" id="actionBtn">🔥 発進する（START）</button>
+
+    <div class="bottom-status">
+      <div class="status-top">
+        <span class="status-badge mono" id="stateBadge">READY</span>
+        <span id="bestRecordText">ベスト記録: --.--m</span>
+      </div>
+      <div class="status-msg" id="statusMsg">
+        爆走トロッコを <span>0.00m 〜 2.00m</span> のレッドゾーンでピタリと止めろ！
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const shell = window.PopGameShell.init({
+        streakKey: 'overdrive-stop_best_streak_v1'
+      });
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrapper = document.getElementById('stageWrapper');
+      const actionBtn = document.getElementById('actionBtn');
+      const gameContainer = document.getElementById('gameContainer');
+      const flashLayer = document.getElementById('flashLayer');
+      const comboBanner = document.getElementById('comboBanner');
+
+      const resultOverlay = document.getElementById('resultOverlay');
+      const rankStamp = document.getElementById('rankStamp');
+      const resultDistance = document.getElementById('resultDistance');
+      const resultRoast = document.getElementById('resultRoast');
+
+      const speedVal = document.getElementById('speedVal');
+      const stateBadge = document.getElementById('stateBadge');
+      const bestRecordText = document.getElementById('bestRecordText');
+      const statusMsg = document.getElementById('statusMsg');
+      const stagePill = document.getElementById('stagePill');
+
+      if (shell && typeof shell.preventMagnifierOnHold === 'function') {
+        shell.preventMagnifierOnHold(actionBtn);
+        shell.preventMagnifierOnHold(canvas);
+      }
+
+      // =========================================================================
+      // Web Audio API シンセサイザー
+      // =========================================================================
+      let audioCtx = null;
+      let isMuted = shell && typeof shell.isMuted === 'function' ? shell.isMuted() : false;
+
+      window.addEventListener('pop:mutechange', (e) => {
+        isMuted = !!(e.detail && e.detail.muted);
+      });
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playTone(freq, type, duration, gainVal = 0.18, delay = 0, slideTo = null) {
+        if (isMuted) return;
+        ensureAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function playLaunchSound() {
+        playTone(180, 'sawtooth', 0.24, 0.16, 0, 640);
+        playTone(360, 'triangle', 0.18, 0.12, 0.04, 880);
+      }
+
+      function playBrakeSuccessSound(tier, combo) {
+        // 急ブレーキスキール音 ＋ ファンファーレ
+        playTone(1400, 'sawtooth', 0.15, 0.2, 0, 420);
+
+        const semitoneBoost = Math.min(combo, 12);
+        const base = 523.25 * Math.pow(1.059463, semitoneBoost);
+
+        if (tier === 'GOD') {
+          playTone(base, 'triangle', 0.2, 0.24, 0.04);
+          playTone(base * 1.25, 'triangle', 0.22, 0.24, 0.10);
+          playTone(base * 1.5, 'triangle', 0.28, 0.26, 0.16);
+          playTone(base * 2.0, 'sine', 0.46, 0.28, 0.22);
+        } else if (tier === 'GREAT') {
+          playTone(base, 'triangle', 0.18, 0.2, 0.04);
+          playTone(base * 1.25, 'triangle', 0.2, 0.2, 0.11);
+          playTone(base * 1.5, 'sine', 0.32, 0.22, 0.18);
+        } else {
+          playTone(base, 'triangle', 0.16, 0.17, 0.05);
+          playTone(base * 1.5, 'triangle', 0.24, 0.18, 0.12);
+        }
+      }
+
+      function playCrashSound() {
+        playTone(150, 'sawtooth', 0.28, 0.24, 0, 82);
+        playTone(110, 'sawtooth', 0.45, 0.25, 0.16, 48);
+      }
+
+      // =========================================================================
+      // ゲーム状態・物理演算パラメータ
+      // =========================================================================
+      const STATE = {
+        IDLE: 'IDLE',
+        RUNNING: 'RUNNING',
+        RESULT: 'RESULT'
+      };
+
+      let state = STATE.IDLE;
+      let comboCount = 0;
+      let bestDistance = null;
+
+      const MAX_DIST_M = 12.0;
+      const OK_THRESHOLD_M = 2.00;
+      const GREAT_THRESHOLD_M = 0.75;
+      const GOD_THRESHOLD_M = 0.25;
+
+      const BASE_SPEED_MPS = 5.2;
+      const BASE_ACCEL_MPS2 = 4.6;
+
+      let speedMultiplier = 1.00;
+      let nextSpeedMultiplier = 1.00;
+      let currentDistM = MAX_DIST_M;
+      let currentVelocityMps = 0;
+
+      // トロッコ落下・スキッド演出用
+      let cartFallY = 0;
+      let cartFallVy = 0;
+      let cartAngle = 0;
+      let wheelAngle = 0;
+      let skidSparksTimer = 0;
+      let smokeCoverAlpha = 0;
+
+      let lastTimestamp = 0;
+      let elapsedTime = 0;
+
+      let particles = [];
+      let shockwaves = [];
+      let rainDrops = [];
+
+      const GOD_COMMENTS = [
+        '神の指先！！崖ギリギリ0.25m以内の神業！！',
+        '天才かよ！！物理法則をねじ伏せる超絶制動！！',
+        '最高すぎ！！限界突破のデッドストップ！！',
+        '鳥肌モノ！！心臓に毛が生えてるだろ！！'
+      ];
+
+      const GREAT_COMMENTS = [
+        'グレート！！見事なフルブレーキング！！',
+        '鋭い判断！！あと少しでGODだ！！',
+        'キレキレ！！攻めのチキンレース！！',
+        'ナイス度胸！！この調子で押し切れ！！'
+      ];
+
+      const OK_COMMENTS = [
+        'セーフ！安全マージン残して停車！',
+        '一応止まったが…もっと崖まで引きつけろ！',
+        'ビビりブレーキ！次は0.25m以内を狙え！',
+        'ギリ圏内！スピード上昇に備えろ！'
+      ];
+
+      const EARLY_ROASTS = [
+        '甘すぎる！！崖までまだ全然遠い！！',
+        'ビビりすぎ。安全運転すぎて即・失格。',
+        '目測ガバガバ。どこでブレーキ踏んでんだ。',
+        'チキンすぎ！もっとギリギリまで攻めろ！'
+      ];
+
+      const LATE_ROASTS = [
+        '欲張りすぎ！！そのまま崖下へダイブ！！',
+        'ブレーキ遅すぎ！鉄クズ確定！',
+        '寝てた？完全に手遅れで転落！',
+        '我慢しすぎて大惨事！即・敗北！'
+      ];
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function updateComboBanner(count, isFailed = false) {
+        if (count > 0) {
+          comboBanner.textContent = `${count}連続‼️`;
+          comboBanner.style.color = isFailed ? 'var(--accent-danger)' : 'var(--accent-gold)';
+          comboBanner.classList.add('show', 'pop');
+          setTimeout(() => {
+            comboBanner.classList.remove('pop');
+          }, 160);
+        } else {
+          comboBanner.classList.remove('show', 'pop');
+        }
+      }
+
+      function clearEffects() {
+        particles = [];
+        shockwaves = [];
+        rainDrops = [];
+      }
+
+      function calcNextMultiplier(distM, currentMult) {
+        // ギリギリで止めるほど次の加速倍率が大きく跳ねる（ハイリスク・ハイリターン）
+        const clamped = Math.max(0, Math.min(distM, OK_THRESHOLD_M));
+        const closeness = 1 - (clamped / OK_THRESHOLD_M);
+        const gain = 0.08 + Math.pow(closeness, 1.4) * 0.28;
+        return +(Math.min(currentMult + gain, 3.60)).toFixed(2);
+      }
+
+      function spawnBrakeSparks(x, y, tier) {
+        const isGod = tier === 'GOD';
+        const isGreat = tier === 'GREAT';
+        const colors = isGod
+          ? ['#fbbf24', '#34d399', '#f472b6', '#60a5fa', '#ffffff']
+          : isGreat
+          ? ['#38bdf8', '#a5f3fc', '#fbbf24', '#ffffff']
+          : ['#34d399', '#fde68a', '#ffffff'];
+
+        const count = isGod ? 80 : isGreat ? 48 : 26;
+
+        shockwaves.push({
+          x,
+          y,
+          radius: 8,
+          maxRadius: isGod ? 240 : isGreat ? 175 : 120,
+          alpha: 1,
+          color: isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399'
+        });
+
+        for (let i = 0; i < count; i++) {
+          const angle = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+          const speed = (isGod ? 180 : isGreat ? 130 : 85) + Math.random() * (isGod ? 360 : 220);
+          particles.push({
+            x: x + (Math.random() * 24 - 12),
+            y: y + (Math.random() * 8 - 4),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (isGod ? 70 : 35),
+            size: (isGod ? 5 : 3.8) + Math.random() * (isGod ? 6 : 3.5),
+            color: pickRandom(colors),
+            alpha: 1,
+            gravity: 560,
+            isCoin: isGod && Math.random() < 0.38,
+            rot: Math.random() * Math.PI
+          });
+        }
+      }
+
+      function spawnRain() {
+        rainDrops = [];
+        const w = stageWrapper.clientWidth;
+        const h = stageWrapper.clientHeight;
+        for (let i = 0; i < 42; i++) {
+          rainDrops.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            len: 12 + Math.random() * 14,
+            speed: 380 + Math.random() * 220
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = stageWrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function triggerFlash(color, duration = 240) {
+        flashLayer.style.backgroundColor = color;
+        flashLayer.style.transition = 'none';
+        flashLayer.style.opacity = '0.68';
+        requestAnimationFrame(() => {
+          flashLayer.style.transition = `opacity ${duration}ms ease-out`;
+          flashLayer.style.opacity = '0';
+        });
+      }
+
+      function startRound() {
+        ensureAudio();
+        playLaunchSound();
+
+        clearEffects();
+        state = STATE.RUNNING;
+        currentDistM = MAX_DIST_M;
+        speedMultiplier = nextSpeedMultiplier;
+        currentVelocityMps = BASE_SPEED_MPS * speedMultiplier;
+
+        cartFallY = 0;
+        cartFallVy = 0;
+        cartAngle = 0;
+        skidSparksTimer = 0;
+        smokeCoverAlpha = 0;
+
+        speedVal.textContent = `${speedMultiplier.toFixed(2)}x`;
+        stateBadge.textContent = 'ACTIVE';
+        stagePill.textContent = comboCount >= 3
+          ? '濃霧発生！距離感覚を研ぎ澄ませて止めろ！'
+          : '崖の手前 2.0m 以内で急ブレーキをかけろ！';
+        statusMsg.innerHTML = 'トロッコを <span>0.00m 〜 2.00m</span> の間で緊急停止させろ！';
+        resultOverlay.classList.remove('show');
+        gameContainer.classList.remove('shake');
+        updateComboBanner(comboCount, false);
+
+        actionBtn.textContent = '🛑 急ブレーキ！！';
+        actionBtn.className = 'action-btn armed';
+      }
+
+      function executeBrake() {
+        if (state !== STATE.RUNNING) return;
+        state = STATE.RESULT;
+
+        const w = stageWrapper.clientWidth;
+        const h = stageWrapper.clientHeight;
+        const groundY = h - 46;
+        const cartX = distToX(currentDistM, w);
+
+        skidSparksTimer = 1.0;
+
+        if (currentDistM >= 0 && currentDistM <= OK_THRESHOLD_M) {
+          let tier = 'OK';
+          if (currentDistM <= GOD_THRESHOLD_M) {
+            tier = 'GOD';
+          } else if (currentDistM <= GREAT_THRESHOLD_M) {
+            tier = 'GREAT';
+          }
+
+          const prevMult = speedMultiplier;
+          nextSpeedMultiplier = calcNextMultiplier(currentDistM, prevMult);
+          const diffMult = +(nextSpeedMultiplier - prevMult).toFixed(2);
+
+          comboCount += 1;
+          shell.updateStreak(comboCount);
+          updateComboBanner(comboCount, false);
+
+          if (typeof shell.vibrateSuccess === 'function') {
+            shell.vibrateSuccess(tier === 'GOD' || comboCount >= 3);
+          }
+
+          if (bestDistance === null || currentDistM < bestDistance) {
+            bestDistance = currentDistM;
+            bestRecordText.textContent = `ベスト記録: ${bestDistance.toFixed(2)}m`;
+          }
+
+          playBrakeSuccessSound(tier, comboCount);
+          spawnBrakeSparks(cartX, groundY, tier);
+
+          if (tier === 'GOD') {
+            triggerFlash('#fbbf24', 380);
+            rankStamp.textContent = 'GOD STOP!!';
+            rankStamp.className = 'rank-stamp rank-god';
+            resultRoast.textContent = pickRandom(GOD_COMMENTS);
+          } else if (tier === 'GREAT') {
+            triggerFlash('#38bdf8', 300);
+            rankStamp.textContent = 'GREAT!!';
+            rankStamp.className = 'rank-stamp rank-great';
+            resultRoast.textContent = pickRandom(GREAT_COMMENTS);
+          } else {
+            triggerFlash('#34d399', 220);
+            rankStamp.textContent = 'STOPPED!!';
+            rankStamp.className = 'rank-stamp rank-ok';
+            resultRoast.textContent = pickRandom(OK_COMMENTS);
+          }
+
+          resultDistance.textContent = `崖まで残り ${currentDistM.toFixed(2)}m（次回 +${diffMult.toFixed(2)}x）`;
+          resultRoast.className = 'result-roast';
+          stateBadge.textContent = tier;
+          statusMsg.innerHTML = `<span>${comboCount}連続‼️</span> 崖手前 ${currentDistM.toFixed(2)}m で急停止（次回 <span>${nextSpeedMultiplier.toFixed(2)}x</span>）`;
+
+          gameContainer.classList.remove('shake');
+          void gameContainer.offsetWidth;
+          gameContainer.classList.add('shake');
+        } else {
+          const isOver = currentDistM < 0;
+          handleFail(
+            isOver ? pickRandom(LATE_ROASTS) : pickRandom(EARLY_ROASTS),
+            isOver ? 'CLIFF DIVE!!' : 'TOO CHICKEN',
+            isOver
+          );
+        }
+
+        resultOverlay.classList.add('show');
+        actionBtn.textContent = '次の勝負へ';
+        actionBtn.className = 'action-btn retry';
+      }
+
+      function handleFail(roastText, stampText, fellOffCliff = false) {
+        const lostStreak = comboCount;
+        state = STATE.RESULT;
+
+        if (fellOffCliff) {
+          cartFallVy = 120;
+        }
+
+        comboCount = 0;
+        nextSpeedMultiplier = 1.00;
+        shell.updateStreak(0);
+        updateComboBanner(lostStreak, true);
+
+        playCrashSound();
+        triggerFlash('#f43f5e', 280);
+        spawnRain();
+
+        gameContainer.classList.remove('shake');
+        void gameContainer.offsetWidth;
+        gameContainer.classList.add('shake');
+
+        rankStamp.textContent = stampText;
+        rankStamp.className = 'rank-stamp rank-fail';
+        resultDistance.textContent = currentDistM < 0
+          ? `崖オーバー +${Math.abs(currentDistM).toFixed(2)}m`
+          : `崖まで残り ${currentDistM.toFixed(2)}m`;
+        resultRoast.textContent = roastText;
+        resultRoast.className = 'result-roast fail';
+        resultOverlay.classList.add('show');
+
+        stateBadge.textContent = 'MISS';
+        statusMsg.innerHTML = `<span class="danger">${lostStreak}連続‼️</span> で終了！次の勝負へで <span>1.00x</span> から再戦。`;
+
+        actionBtn.textContent = '次の勝負へ';
+        actionBtn.className = 'action-btn retry';
+      }
+
+      function handlePrimaryAction() {
+        if (state === STATE.IDLE || state === STATE.RESULT) {
+          startRound();
+        } else if (state === STATE.RUNNING) {
+          executeBrake();
+        }
+      }
+
+      actionBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        handlePrimaryAction();
+      });
+
+      stageWrapper.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handlePrimaryAction();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          if (e.repeat) return;
+          e.preventDefault();
+          handlePrimaryAction();
+        }
+      });
+
+      // =========================================================================
+      // 描画（トロッコ・線路・崖・停止ゾーン）
+      // =========================================================================
+      function distToX(distM, width) {
+        // 左端(0.12w)からスタートし、右側の崖ライン(0.84w)へ突っ込む
+        const cliffX = width * 0.84;
+        const startX = width * 0.12;
+        const ratio = distM / MAX_DIST_M;
+        return cliffX - (cliffX - startX) * ratio;
+      }
+
+      function drawCart(x, y, angle, wheelRot, isBraking, isLight) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        // スピード線・ブレーキ火花
+        if (isBraking) {
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-36, -2);
+          ctx.lineTo(-10, -2);
+          ctx.stroke();
+        }
+
+        // トロッコ本体（台形バケット）
+        ctx.fillStyle = isLight ? '#d97706' : '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(-26, -28);
+        ctx.lineTo(26, -28);
+        ctx.lineTo(20, -8);
+        ctx.lineTo(-20, -8);
+        ctx.closePath();
+        ctx.fill();
+
+        // リム・補強ライン
+        ctx.strokeStyle = isLight ? '#78350f' : '#fef3c7';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 乗っているドライバーシルエット
+        ctx.fillStyle = isLight ? '#1c1917' : '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(4, -36, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 赤いハチマキ風アクセント
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(-2, -39, 12, 3);
+
+        // 前後の車輪
+        const wheels = [-13, 13];
+        for (const wx of wheels) {
+          ctx.save();
+          ctx.translate(wx, -6);
+          ctx.rotate(wheelRot);
+
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-5, 0);
+          ctx.lineTo(5, 0);
+          ctx.moveTo(0, -5);
+          ctx.lineTo(0, 5);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function updateAndRender(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+        lastTimestamp = timestamp;
+        elapsedTime += dt;
+
+        const w = stageWrapper.clientWidth;
+        const h = stageWrapper.clientHeight;
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+        if (state === STATE.RUNNING) {
+          // 等加速度でグングン加速
+          currentVelocityMps += BASE_ACCEL_MPS2 * speedMultiplier * dt;
+          currentDistM -= currentVelocityMps * dt;
+          wheelAngle += currentVelocityMps * 2.4 * dt;
+
+          if (currentDistM < -0.25) {
+            handleFail(pickRandom(LATE_ROASTS), 'CLIFF DIVE!!', true);
+          }
+        } else if (state === STATE.IDLE) {
+          wheelAngle += 3.5 * dt;
+        } else if (state === STATE.RESULT && currentDistM < 0) {
+          // 崖から転落する物理アニメーション
+          currentDistM -= 2.4 * dt;
+          cartFallVy += 720 * dt;
+          cartFallY += cartFallVy * dt;
+          cartAngle += 3.2 * dt;
+        }
+
+        if (skidSparksTimer > 0) {
+          skidSparksTimer = Math.max(0, skidSparksTimer - dt * 1.6);
+        }
+
+        ctx.fillStyle = isLight ? '#f5efe6' : '#16110c';
+        ctx.fillRect(0, 0, w, h);
+
+        const cliffX = w * 0.84;
+        const groundY = h - 46;
+        const zoneTopY = 58;
+
+        const okZoneStartX = distToX(OK_THRESHOLD_M, w);
+        const greatZoneStartX = distToX(GREAT_THRESHOLD_M, w);
+        const godZoneStartX = distToX(GOD_THRESHOLD_M, w);
+
+        // 停止判定ゾーン（OK / GREAT / GOD）
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.11)';
+        ctx.fillRect(okZoneStartX, zoneTopY, cliffX - okZoneStartX, groundY - zoneTopY);
+
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+        ctx.fillRect(greatZoneStartX, zoneTopY, cliffX - greatZoneStartX, groundY - zoneTopY);
+
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.32)';
+        ctx.fillRect(godZoneStartX, zoneTopY, cliffX - godZoneStartX, groundY - zoneTopY);
+
+        // 2.0m 入口ライン
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(okZoneStartX, zoneTopY);
+        ctx.lineTo(okZoneStartX, groundY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '800 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = isLight ? '#059669' : '#34d399';
+        ctx.textAlign = 'center';
+        ctx.fillText('2.0m', okZoneStartX, zoneTopY - 6);
+        ctx.textAlign = 'start';
+
+        // 崖エッジライン（0.0m）
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cliffX, zoneTopY);
+        ctx.lineTo(cliffX, groundY);
+        ctx.stroke();
+
+        // 大地・崖ブロック描画
+        ctx.fillStyle = isLight ? '#d6ccc2' : '#261e17';
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(cliffX, groundY);
+        ctx.lineTo(cliffX - 10, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // 線路の枕木＆レール
+        ctx.strokeStyle = isLight ? '#78350f' : '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(cliffX, groundY);
+        ctx.stroke();
+
+        ctx.fillStyle = isLight ? 'rgba(120, 53, 15, 0.45)' : 'rgba(251, 191, 36, 0.35)';
+        for (let rx = 12; rx < cliffX - 6; rx += 18) {
+          ctx.fillRect(rx, groundY + 2, 10, 4);
+        }
+
+        // 崖の危険標識ポール
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(cliffX - 4, groundY - 26, 4, 26);
+        ctx.beginPath();
+        ctx.moveTo(cliffX - 4, groundY - 26);
+        ctx.lineTo(cliffX - 16, groundY - 21);
+        ctx.lineTo(cliffX - 4, groundY - 16);
+        ctx.closePath();
+        ctx.fill();
+
+        // トロッコ描画
+        const cartX = distToX(currentDistM, w);
+        const cartY = groundY + cartFallY;
+        const isBraking = state === STATE.RESULT && currentDistM >= 0 && currentDistM <= OK_THRESHOLD_M;
+        drawCart(cartX, cartY, cartAngle, wheelAngle, isBraking, isLight);
+
+        // 3連勝以上の濃霧ギミック（中間区間を隠す）
+        if (state === STATE.RUNNING && comboCount >= 3 && currentDistM < 6.5 && currentDistM > 1.6) {
+          smokeCoverAlpha = Math.min(smokeCoverAlpha + dt * 4.5, 0.92);
+        } else {
+          smokeCoverAlpha = Math.max(smokeCoverAlpha - dt * 6, 0);
+        }
+
+        if (smokeCoverAlpha > 0.01) {
+          ctx.fillStyle = isLight
+            ? `rgba(245, 239, 230, ${smokeCoverAlpha})`
+            : `rgba(22, 17, 12, ${smokeCoverAlpha})`;
+          ctx.fillRect(w * 0.35, zoneTopY, okZoneStartX - w * 0.35 + 6, groundY - zoneTopY - 2);
+          ctx.fillStyle = `rgba(251, 191, 36, ${smokeCoverAlpha})`;
+          ctx.font = '800 13px "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('濃霧発生…加速を読め！', (w * 0.35 + okZoneStartX) * 0.5, groundY - 26);
+          ctx.textAlign = 'start';
+        }
+
+        // 衝撃波
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.radius += (sw.maxRadius - sw.radius) * 11 * dt;
+          sw.alpha -= dt * 2.2;
+          if (sw.alpha <= 0) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // パーティクル
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += p.gravity * dt;
+          p.rot += 7.5 * dt;
+          p.alpha -= dt * 1.5;
+
+          if (p.alpha <= 0 || p.y > h + 12) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.isCoin) {
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size, p.size * 0.65, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          }
+          ctx.restore();
+        }
+
+        // 失敗時の暗転＆雨粒
+        if (state === STATE.RESULT && comboCount === 0 && rainDrops.length > 0) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.lineWidth = 1.5;
+          for (const drop of rainDrops) {
+            drop.y += drop.speed * dt;
+            if (drop.y > h) drop.y = -drop.len;
+            ctx.beginPath();
+            ctx.moveTo(drop.x, drop.y);
+            ctx.lineTo(drop.x - 3, drop.y + drop.len);
+            ctx.stroke();
+          }
+        }
+
+        requestAnimationFrame(updateAndRender);
+      }
+
+      requestAnimationFrame(updateAndRender);
+    })();
+  </script>
+</body>
+</html>
