@@ -44,20 +44,28 @@
       -webkit-touch-callout: none;
     }
 
+    /* game-shell.css の余白・グロー・スペーサーを打ち消してクリーン化 */
+    .ad-slot-spacer {
+      display: none !important;
+      height: 0 !important;
+    }
+
     html, body {
-      margin: 0;
-      padding: 0;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
       background-color: var(--bg-base) !important;
       background-image: none !important;
       color: var(--text-main);
       font-family: 'Noto Sans JP', sans-serif;
-      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow: hidden !important;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .mono {
@@ -498,7 +506,6 @@
         shell.preventMagnifierOnHold(canvas);
       }
 
-      // Web Audio API シンセサイザー
       let audioCtx = null;
       let isMuted = shell && typeof shell.isMuted === 'function' ? shell.isMuted() : false;
 
@@ -571,7 +578,6 @@
         playTone(130, 'sawtooth', 0.42, 0.24, 0.18, 65);
       }
 
-      // ゲーム定数・状態
       const STATE = {
         IDLE: 'IDLE',
         RUNNING: 'RUNNING',
@@ -712,15 +718,15 @@
         for (let i = 0; i < bladeCount; i++) {
           const spread = isGod ? 0.28 : isGreat ? 0.34 : 0.38;
           const baseAngle = -0.68 + (i - (bladeCount - 1) / 2) * spread + (Math.random() * 0.12 - 0.06);
-          const len = (isGod ? 270 : isGreat ? 200 : 140) + Math.random() * (isGod ? 60 : 35);
+          const len = (isGod ? 260 : isGreat ? 195 : 135) + Math.random() * (isGod ? 55 : 30);
           slashBursts.push({
-            x: x + (Math.random() * (isGod ? 32 : 18) - (isGod ? 16 : 9)),
-            y: y + (Math.random() * (isGod ? 28 : 16) - (isGod ? 14 : 8)),
+            x: x + (Math.random() * (isGod ? 28 : 16) - (isGod ? 14 : 8)),
+            y: y + (Math.random() * (isGod ? 24 : 14) - (isGod ? 12 : 7)),
             angle: baseAngle,
             len,
-            width: isGod ? 18 : isGreat ? 12 : 7,
+            width: isGod ? 16 : isGreat ? 11 : 6,
             alpha: 1,
-            decay: isGod ? 1.55 : isGreat ? 2.1 : 2.5,
+            decay: isGod ? 1.75 : isGreat ? 2.2 : 2.6,
             color: isGod
               ? (i % 2 === 0 ? '#ffffff' : '#fbbf24')
               : isGreat
@@ -729,18 +735,6 @@
             glow: isGod ? '#f472b6' : isGreat ? '#38bdf8' : '#34d399'
           });
         }
-
-        slashBursts.push({
-          x: isGod ? w * 0.52 : x - 15,
-          y: isGod ? h * 0.56 : y,
-          angle: isGod ? -0.34 : isGreat ? -0.44 : -0.52,
-          len: isGod ? Math.max(w, h) * 1.4 : isGreat ? Math.max(w, h) * 1.1 : Math.max(w, h) * 0.85,
-          width: isGod ? 24 : isGreat ? 14 : 7,
-          alpha: isGod ? 1.0 : isGreat ? 0.85 : 0.72,
-          decay: isGod ? 2.0 : 2.6,
-          color: '#ffffff',
-          glow: isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399'
-        });
       }
 
       function spawnSuccessParticles(x, y, tier) {
@@ -753,41 +747,30 @@
           ? ['#38bdf8', '#a5f3fc', '#fbbf24', '#ffffff']
           : ['#34d399', '#a7f3d0', '#fde68a'];
 
-        const count = isGod ? 95 : isGreat ? 58 : 28;
+        const count = isGod ? 75 : isGreat ? 45 : 22;
 
         shockwaves.push({
           x,
           y,
           radius: 10,
-          maxRadius: isGod ? 260 : isGreat ? 190 : 125,
+          maxRadius: isGod ? 230 : isGreat ? 170 : 115,
           alpha: 1,
           color: isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399'
         });
 
-        if (isGod) {
-          shockwaves.push({
-            x,
-            y,
-            radius: 4,
-            maxRadius: 200,
-            alpha: 0.95,
-            color: '#f472b6'
-          });
-        }
-
         for (let i = 0; i < count; i++) {
           const angle = Math.random() * Math.PI * 2;
-          const speed = (isGod ? 180 : isGreat ? 130 : 85) + Math.random() * (isGod ? 380 : 240);
+          const speed = (isGod ? 170 : isGreat ? 125 : 80) + Math.random() * (isGod ? 340 : 210);
           particles.push({
             x,
             y,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - (isGod ? 100 : 50),
-            size: (isGod ? 5.5 : 4) + Math.random() * (isGod ? 8 : 4),
+            vy: Math.sin(angle) * speed - (isGod ? 90 : 45),
+            size: (isGod ? 5 : 3.5) + Math.random() * (isGod ? 6 : 3.5),
             color: pickRandom(colors),
             alpha: 1,
-            gravity: 540,
-            isCoin: isGod && Math.random() < 0.4,
+            gravity: 560,
+            isCoin: isGod && Math.random() < 0.35,
             rot: Math.random() * Math.PI
           });
         }
@@ -797,12 +780,12 @@
         rainDrops = [];
         const w = stageWrapper.clientWidth;
         const h = stageWrapper.clientHeight;
-        for (let i = 0; i < 45; i++) {
+        for (let i = 0; i < 40; i++) {
           rainDrops.push({
             x: Math.random() * w,
             y: Math.random() * h,
-            len: 12 + Math.random() * 14,
-            speed: 380 + Math.random() * 240
+            len: 12 + Math.random() * 12,
+            speed: 380 + Math.random() * 220
           });
         }
       }
@@ -817,10 +800,10 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      function triggerFlash(color, duration = 260) {
+      function triggerFlash(color, duration = 240) {
         flashLayer.style.backgroundColor = color;
         flashLayer.style.transition = 'none';
-        flashLayer.style.opacity = '0.72';
+        flashLayer.style.opacity = '0.65';
         requestAnimationFrame(() => {
           flashLayer.style.transition = `opacity ${duration}ms ease-out`;
           flashLayer.style.opacity = '0';
@@ -896,12 +879,12 @@
           spawnSuccessParticles(targetX, targetY, tier);
 
           if (tier === 'GOD') {
-            triggerFlash('#fbbf24', 420);
+            triggerFlash('#fbbf24', 380);
             rankStamp.textContent = 'GOD SLASH!!';
             rankStamp.className = 'rank-stamp rank-god';
             resultRoast.textContent = pickRandom(GOD_COMMENTS);
           } else if (tier === 'GREAT') {
-            triggerFlash('#38bdf8', 320);
+            triggerFlash('#38bdf8', 300);
             rankStamp.textContent = 'GREAT!!';
             rankStamp.className = 'rank-stamp rank-great';
             resultRoast.textContent = pickRandom(GREAT_COMMENTS);
@@ -948,7 +931,6 @@
 
         nextSpeedMultiplier = 1.00;
         shell.updateStreak(0);
-        // 失敗時も「次の勝負へ」を押すまでは到達した連続数を表示したままにする
         updateComboBanner(lostStreak, true);
 
         playFailSound();
@@ -985,6 +967,7 @@
 
       actionBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        e.stopPropagation();
         handlePrimaryAction();
       });
 
@@ -1139,35 +1122,24 @@
         } else if (pose === 'SLASHED') {
           const isGod = tier === 'GOD';
           const isGreat = tier === 'GREAT';
-          const lungeMax = isGod ? 34 : isGreat ? 24 : 16;
+          const lungeMax = isGod ? 32 : isGreat ? 22 : 15;
           const lungeOffset = lungeMax * Math.min(1, animProgress * 1.4);
           const sx = baseX + lungeOffset;
-
-          if ((isGod || isGreat) && animProgress > 0.25) {
-            ctx.save();
-            ctx.globalAlpha = animProgress * (isGod ? 0.35 : 0.2);
-            ctx.fillStyle = isGod ? '#fbbf24' : '#38bdf8';
-            ctx.beginPath();
-            ctx.arc(baseX + 4, groundY - 48, 12, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillRect(baseX - 10, groundY - 36, 28, 36);
-            ctx.restore();
-          }
 
           ctx.strokeStyle = crimsonColor;
           ctx.lineWidth = 3.4;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(sx - 6, groundY - 52);
-          ctx.quadraticCurveTo(sx - 30, groundY - 64, sx - (isGod ? 58 : 46), groundY - 54);
+          ctx.quadraticCurveTo(sx - 30, groundY - 64, sx - (isGod ? 56 : 44), groundY - 54);
           ctx.stroke();
 
           ctx.fillStyle = hakamaColor;
           ctx.beginPath();
-          ctx.moveTo(sx - (isGod ? 32 : 26), groundY);
+          ctx.moveTo(sx - (isGod ? 30 : 24), groundY);
           ctx.lineTo(sx - 6, groundY - 24);
           ctx.lineTo(sx + 10, groundY - 24);
-          ctx.lineTo(sx + (isGod ? 34 : 26), groundY);
+          ctx.lineTo(sx + (isGod ? 32 : 24), groundY);
           ctx.lineTo(sx + 12, groundY);
           ctx.lineTo(sx + 2, groundY - 12);
           ctx.lineTo(sx - 12, groundY);
@@ -1192,36 +1164,28 @@
 
           const handX = sx + 16;
           const handY = groundY - 36;
-          const bladeLen = isGod ? 78 : isGreat ? 62 : 48;
+          const bladeLen = isGod ? 74 : isGreat ? 58 : 46;
           const tipX = handX + bladeLen * 0.85;
           const tipY = handY - bladeLen * 0.56;
 
           if (animProgress > 0.12) {
             ctx.save();
             const arcColor = isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399';
-            ctx.strokeStyle = `rgba(255, 255, 255, ${animProgress * (isGod ? 0.95 : 0.72)})`;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${animProgress * (isGod ? 0.9 : 0.7)})`;
             ctx.shadowColor = arcColor;
-            ctx.shadowBlur = isGod ? 28 : isGreat ? 18 : 10;
-            ctx.lineWidth = (isGod ? 12 : isGreat ? 7 : 4) * animProgress;
+            ctx.shadowBlur = isGod ? 24 : isGreat ? 16 : 8;
+            ctx.lineWidth = (isGod ? 10 : isGreat ? 6 : 4) * animProgress;
             ctx.beginPath();
-            ctx.arc(sx + 12, groundY - 36, isGod ? 72 : isGreat ? 58 : 46, -1.35, 0.42);
+            ctx.arc(sx + 12, groundY - 36, isGod ? 68 : isGreat ? 56 : 45, -1.35, 0.42);
             ctx.stroke();
-
-            if (isGod) {
-              ctx.strokeStyle = `rgba(244, 114, 182, ${animProgress * 0.75})`;
-              ctx.lineWidth = 6 * animProgress;
-              ctx.beginPath();
-              ctx.arc(sx + 12, groundY - 36, 84, -1.2, 0.35);
-              ctx.stroke();
-            }
             ctx.restore();
           }
 
           ctx.save();
           ctx.strokeStyle = '#ffffff';
           ctx.shadowColor = isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399';
-          ctx.shadowBlur = isGod ? 20 : 12;
-          ctx.lineWidth = isGod ? 4.5 : 3.5;
+          ctx.shadowBlur = isGod ? 18 : 10;
+          ctx.lineWidth = isGod ? 4.2 : 3.5;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(handX, handY);
@@ -1285,7 +1249,7 @@
         }
 
         if (slashAnimTimer > 0) {
-          slashAnimTimer = Math.max(0, slashAnimTimer - dt * 1.4);
+          slashAnimTimer = Math.max(0, slashAnimTimer - dt * 1.5);
         }
 
         ctx.fillStyle = isLight ? '#f5efe6' : '#16110c';
@@ -1350,9 +1314,9 @@
             half.y += half.vy * dt;
             half.vy += 580 * dt;
             half.angle += half.vRot * dt;
-            half.alpha -= dt * 1.6;
+            half.alpha -= dt * 1.8;
 
-            if (half.alpha <= 0 || half.y > groundY + 24) {
+            if (half.alpha <= 0 || half.y > groundY + 20) {
               splitHalves.splice(i, 1);
               continue;
             }
@@ -1409,7 +1373,7 @@
           ctx.translate(sb.x, sb.y);
           ctx.rotate(sb.angle);
           ctx.shadowColor = sb.glow;
-          ctx.shadowBlur = 26;
+          ctx.shadowBlur = 22;
 
           const halfLen = sb.len * 0.5;
           const halfW = (sb.width * 0.5) * sb.alpha;
@@ -1427,7 +1391,7 @@
         for (let i = shockwaves.length - 1; i >= 0; i--) {
           const sw = shockwaves[i];
           sw.radius += (sw.maxRadius - sw.radius) * 11 * dt;
-          sw.alpha -= dt * 2.1;
+          sw.alpha -= dt * 2.2;
           if (sw.alpha <= 0) {
             shockwaves.splice(i, 1);
             continue;
@@ -1447,9 +1411,9 @@
           p.y += p.vy * dt;
           p.vy += p.gravity * dt;
           p.rot += 7.5 * dt;
-          p.alpha -= dt * 1.4;
+          p.alpha -= dt * 1.6;
 
-          if (p.alpha <= 0 || p.y > groundY + 12) {
+          if (p.alpha <= 0 || p.y > groundY + 10) {
             particles.splice(i, 1);
             continue;
           }
