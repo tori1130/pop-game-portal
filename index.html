@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>POP!</title>
-  <link rel="stylesheet" href="./assets/css/portal.css" />
+  <link rel="stylesheet" href="./assets/css/portal.css?v=2" />
   <script>
     (function () {
       const saved = localStorage.getItem('pop_theme');
@@ -19,30 +19,19 @@
     <div class="header-inner">
       <a class="brand" href="./index.html">POP!</a>
       <div class="header-actions">
-        <a class="btn" href="#catalogSection">ゲーム一覧・検索</a>
+        <a class="btn" href="#catalogSection">ゲーム一覧</a>
         <button id="themeToggle" class="btn" type="button">🌙 ダーク</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- 細長い1列のランダムボタン -->
-    <div class="random-strip-wrap">
-      <button id="randomTopBtn" class="random-wide-btn" type="button">
-        🎲 ランダムなゲームを遊ぶ
+    <!-- ヘッダー〜ランキングの間は「POP!の説明」と「ランダムなゲームをプレイ🎮」だけ -->
+    <section class="top-hero" aria-label="POP!について">
+      <p class="pop-desc">1タップでサクッと遊べるミニゲーム集。気分で選んでも、ランダムで飛び込んでもOK。</p>
+      <button id="randomPlayBtn" class="random-play-btn" type="button">
+        ランダムなゲームをプレイ🎮
       </button>
-    </div>
-
-    <!-- 常に全画面表示のゲームステージ（左上POP!リンク付き） -->
-    <section id="gameStage" class="fullscreen-stage" aria-label="ゲーム画面">
-      <div class="stage-top-overlay">
-        <a class="top-pop-link" href="./index.html">POP!</a>
-        <div class="stage-meta-pill">
-          <span id="stageTitle">読み込み中...</span>
-          <span id="stageBadge" class="rank-badge"></span>
-        </div>
-      </div>
-      <iframe id="stageFrame" title="ゲームプレイヤー" allow="autoplay"></iframe>
     </section>
 
     <!-- 広告枠はコメントアウト -->
@@ -52,10 +41,10 @@
     </div>
     -->
 
-    <!-- 階層化＋検索対応のゲーム一覧 -->
-    <section id="catalogSection" class="catalog-section" aria-label="ゲーム一覧">
+    <!-- ランキング（階層化＋検索対応） -->
+    <section id="catalogSection" class="catalog-section" aria-label="ランキング">
       <div class="catalog-toolbar">
-        <h2>ゲーム一覧</h2>
+        <h2>ランキング</h2>
         <label class="search-box">
           <span>🔍</span>
           <input id="searchInput" type="search" placeholder="ゲーム名・ジャンルで検索..." autocomplete="off" />
@@ -72,14 +61,9 @@
     -->
   </main>
 
-  <!-- 画面右下に常に表示される「次へ」ボタン -->
-  <button id="floatingNextBtn" class="floating-next-btn" type="button">
-    次へ 🎲
-  </button>
-
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>POP!</span>
+      <span>© POP!</span>
       <div class="footer-links">
         <a href="./privacy.html">プライバシーポリシー</a>
         <a href="./about.html">運営者情報・お問い合わせ</a>
@@ -87,7 +71,7 @@
     </div>
   </footer>
 
-  <script src="./assets/js/catalog.js"></script>
+  <script src="./assets/js/catalog.js?v=2"></script>
   <script>
     const themeBtn = document.getElementById('themeToggle');
     function syncThemeButton() {
@@ -104,51 +88,14 @@
     syncThemeButton();
 
     const games = window.PortalRank.getSortedGames();
-    const stageFrame = document.getElementById('stageFrame');
-    const stageTitle = document.getElementById('stageTitle');
-    const stageBadge = document.getElementById('stageBadge');
     const groupedCatalog = document.getElementById('groupedCatalog');
     const searchInput = document.getElementById('searchInput');
 
-    let currentIdx = 0;
-
-    function applyBadge(el, badge) {
-      el.className = `rank-badge badge-${badge.type}`;
-      el.textContent = badge.text;
-    }
-
-    function loadGameAt(idx) {
+    document.getElementById('randomPlayBtn').addEventListener('click', () => {
       if (!games.length) return;
-      currentIdx = ((idx % games.length) + games.length) % games.length;
-      const g = games[currentIdx];
-      const badge = window.PortalRank.getRankBadge(g);
-
-      stageFrame.classList.add('anim-out');
-      setTimeout(() => {
-        stageFrame.src = g.url;
-        stageTitle.textContent = `${g.glyph} ${g.title}`;
-        applyBadge(stageBadge, badge);
-        stageFrame.classList.remove('anim-out');
-      }, 170);
-    }
-
-    function playRandomGame(scrollToStage = false) {
-      if (games.length <= 1) {
-        loadGameAt(0);
-        return;
-      }
-      let next = Math.floor(Math.random() * games.length);
-      if (next === currentIdx) {
-        next = (currentIdx + 1) % games.length;
-      }
-      loadGameAt(next);
-      if (scrollToStage) {
-        document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-
-    document.getElementById('randomTopBtn').addEventListener('click', () => playRandomGame(true));
-    document.getElementById('floatingNextBtn').addEventListener('click', () => playRandomGame(false));
+      const picked = games[Math.floor(Math.random() * games.length)];
+      window.location.href = picked.url;
+    });
 
     function renderGroupedCatalog(keyword = '') {
       const q = keyword.trim().toLowerCase();
@@ -205,7 +152,6 @@
       renderGroupedCatalog(e.target.value);
     });
 
-    loadGameAt(0);
     renderGroupedCatalog('');
   </script>
 </body>
