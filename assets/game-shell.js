@@ -7,14 +7,40 @@
 (() => {
   'use strict';
 
-  const GAMES = [
-    { id: 'beer-pour', path: '../beer-pour/index.html' },
-    { id: 'chicken-dice', path: '../chicken-dice/index.html' },
-    { id: 'just-slash', path: '../just-slash/index.html' }
+  const FALLBACK_GAMES = [
+    { id: 'beer-pour', url: '../beer-pour/index.html', streakKey: 'beer_pour_best_streak_v1' },
+    { id: 'just-slash', url: '../just-slash/index.html', streakKey: 'just_slash_best_streak_v1' },
+    { id: 'chicken-dice', url: '../chicken-dice/index.html', streakKey: 'chicken_dice_best_streak_v1' }
   ];
 
   const THEME_KEYS = ['pop_theme', 'portal_theme', 'theme', 'color-theme'];
   const MUTE_KEY = 'pop_audio_muted';
+
+  function resolveGameUrlFromShell(rawUrl, id) {
+    // catalog.js の ./games/xxx/index.html を、games/yyy/index.html からの相対パス ../xxx/index.html に変換
+    const targetId = id || '';
+    if (rawUrl && rawUrl.startsWith('./games/')) {
+      return rawUrl.replace('./games/', '../');
+    }
+    if (rawUrl && rawUrl.startsWith('/games/')) {
+      return rawUrl.replace('/games/', '../');
+    }
+    if (rawUrl) {
+      return rawUrl;
+    }
+    return `../${targetId}/index.html`;
+  }
+
+  function getGamesList() {
+    if (window.PortalCatalog && typeof window.PortalCatalog.getAllGames === 'function') {
+      return window.PortalCatalog.getAllGames().map((g) => ({
+        id: g.id,
+        url: resolveGameUrlFromShell(g.url, g.id),
+        streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`
+      }));
+    }
+    return FALLBACK_GAMES;
+  }
 
   function getStoredTheme() {
     try {
@@ -65,14 +91,17 @@
   }
 
   function goToNextRandomGame() {
+    const games = getGamesList();
     const href = window.location.href;
-    const candidates = GAMES.filter((g) => !href.includes(`/${g.id}/`));
-    const pool = candidates.length > 0 ? candidates : GAMES;
+    const candidates = games.filter((g) => g.id && !href.includes(`/${g.id}/`));
+    const pool = candidates.length > 0 ? candidates : games;
+    if (!pool.length) return;
+
     const picked = pool[Math.floor(Math.random() * pool.length)];
     try {
-      window.location.assign(new URL(picked.path, href).href);
+      window.location.assign(new URL(picked.url, href).href);
     } catch (e) {
-      window.location.href = picked.path;
+      window.location.href = picked.url;
     }
   }
 
@@ -91,14 +120,17 @@
   }
 
   function initShell(options = {}) {
-    const streakKey = options.streakKey || 'pop_default_streak';
+    const games = getGamesList();
+    const href = window.location.href;
+    const matchedGame = games.find((g) => g.id && href.includes(`/${g.id}/`));
+    const streakKey = options.streakKey || (matchedGame && matchedGame.streakKey) || 'pop_default_streak';
+
     let bestStreak = 0;
     try {
       const saved = parseInt(localStorage.getItem(streakKey) || '0', 10);
       if (!isNaN(saved)) bestStreak = Math.max(0, saved);
     } catch (e) {}
 
-    // ヘッダーが未配置なら自動挿入
     if (!document.querySelector('.pop-header')) {
       const header = document.createElement('header');
       header.className = 'pop-header';
@@ -127,7 +159,6 @@
       document.body.prepend(header);
     }
 
-    // 広告スペーサーが未配置なら挿入
     if (!document.querySelector('.ad-slot-spacer')) {
       const spacer = document.createElement('div');
       spacer.className = 'ad-slot-spacer';
@@ -135,7 +166,6 @@
       document.querySelector('.pop-header').after(spacer);
     }
 
-    // 「次のゲーム🔀」ボタンが未配置なら自動挿入
     if (!document.getElementById('btnNextGame')) {
       const fab = document.createElement('button');
       fab.id = 'btnNextGame';
@@ -188,7 +218,6 @@
     };
   }
 
-  // 描画前に即座にテーマ適用（白画面チラつき防止）
   applyTheme(getStoredTheme());
 
   window.PopGameShell = {
