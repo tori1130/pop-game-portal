@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>POP!</title>
-  <link rel="stylesheet" href="./assets/css/portal.css?v=2" />
+  <link rel="stylesheet" href="./assets/css/portal.css?v=3" />
   <script>
     (function () {
       const saved = localStorage.getItem('pop_theme');
@@ -19,14 +19,13 @@
     <div class="header-inner">
       <a class="brand" href="./index.html">POP!</a>
       <div class="header-actions">
-        <a class="btn" href="#catalogSection">ゲーム一覧</a>
+        <a class="btn" href="#rankingSection">ゲーム一覧</a>
         <button id="themeToggle" class="btn" type="button">🌙 ダーク</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- ヘッダー〜ランキングの間は「POP!の説明」と「ランダムなゲームをプレイ🎮」だけ -->
     <section class="top-hero" aria-label="POP!について">
       <p class="pop-desc">1タップでサクッと遊べるミニゲーム集。気分で選んでも、ランダムで飛び込んでもOK。</p>
       <button id="randomPlayBtn" class="random-play-btn" type="button">
@@ -34,26 +33,19 @@
       </button>
     </section>
 
-    <!-- 広告枠はコメントアウト -->
     <!--
     <div class="ad-zone" aria-label="広告枠">
       <div>ADVERTISEMENT SLOT</div>
     </div>
     -->
 
-    <!-- ランキング（階層化＋検索対応） -->
-    <section id="catalogSection" class="catalog-section" aria-label="ランキング">
-      <div class="catalog-toolbar">
+    <section id="rankingSection" aria-label="ゲームランキング">
+      <div class="section-head">
         <h2>ランキング</h2>
-        <label class="search-box">
-          <span>🔍</span>
-          <input id="searchInput" type="search" placeholder="ゲーム名・ジャンルで検索..." autocomplete="off" />
-        </label>
       </div>
-      <div id="groupedCatalog"></div>
+      <div id="gameGrid" class="game-grid"></div>
     </section>
 
-    <!-- 広告枠はコメントアウト -->
     <!--
     <div class="ad-zone" aria-label="広告枠">
       <div>ADVERTISEMENT SLOT</div>
@@ -63,7 +55,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>© POP!</span>
+      <span>POP!</span>
       <div class="footer-links">
         <a href="./privacy.html">プライバシーポリシー</a>
         <a href="./about.html">運営者情報・お問い合わせ</a>
@@ -71,7 +63,7 @@
     </div>
   </footer>
 
-  <script src="./assets/js/catalog.js?v=2"></script>
+  <script src="./assets/js/catalog.js?v=3"></script>
   <script>
     const themeBtn = document.getElementById('themeToggle');
     function syncThemeButton() {
@@ -88,8 +80,7 @@
     syncThemeButton();
 
     const games = window.PortalRank.getSortedGames();
-    const groupedCatalog = document.getElementById('groupedCatalog');
-    const searchInput = document.getElementById('searchInput');
+    const gameGrid = document.getElementById('gameGrid');
 
     document.getElementById('randomPlayBtn').addEventListener('click', () => {
       if (!games.length) return;
@@ -97,62 +88,25 @@
       window.location.href = picked.url;
     });
 
-    function renderGroupedCatalog(keyword = '') {
-      const q = keyword.trim().toLowerCase();
-      const filtered = q
-        ? games.filter((g) =>
-            g.title.toLowerCase().includes(q) ||
-            g.category.toLowerCase().includes(q) ||
-            g.tag.toLowerCase().includes(q) ||
-            g.description.toLowerCase().includes(q)
-          )
-        : games;
-
-      if (!filtered.length) {
-        groupedCatalog.innerHTML = '<p style="color:var(--muted);">該当するゲームが見つからないぞ。</p>';
-        return;
-      }
-
-      const groups = new Map();
-      filtered.forEach((g) => {
-        const cat = g.category || 'その他';
-        if (!groups.has(cat)) groups.set(cat, []);
-        groups.get(cat).push(g);
-      });
-
-      groupedCatalog.innerHTML = Array.from(groups.entries()).map(([cat, list]) => `
-        <div class="category-group">
-          <h3 class="category-heading">${cat}</h3>
-          <div class="game-grid">
-            ${list.map((g) => {
-              const badge = window.PortalRank.getRankBadge(g);
-              return `
-                <article class="game-card">
-                  <a href="${g.url}" class="thumb-box" style="background:${g.thumbBg};color:${g.thumbFg};">
-                    <span class="rank-badge badge-${badge.type}">${badge.text}</span>
-                    <span>${g.glyph}</span>
-                  </a>
-                  <div class="card-body">
-                    <div>
-                      <div class="card-tag">${g.tag}</div>
-                      <h4 class="card-title">${g.title}</h4>
-                      <p class="card-desc">${g.description}</p>
-                    </div>
-                    <a class="card-open-btn" href="${g.url}">遊ぶ</a>
-                  </div>
-                </article>
-              `;
-            }).join('')}
+    gameGrid.innerHTML = games.map((g) => {
+      const badge = window.PortalRank.getRankBadge(g);
+      return `
+        <article class="game-card">
+          <a href="${g.url}" class="thumb-box" style="background:${g.thumbBg};color:${g.thumbFg};">
+            <span class="rank-badge badge-${badge.type}">${badge.text}</span>
+            <span>${g.glyph}</span>
+          </a>
+          <div class="card-body">
+            <div>
+              <div class="card-tag">${g.tag}</div>
+              <h3 class="card-title">${g.title}</h3>
+              <p class="card-desc">${g.description}</p>
+            </div>
+            <a class="card-open-btn" href="${g.url}">遊ぶ</a>
           </div>
-        </div>
-      `).join('');
-    }
-
-    searchInput.addEventListener('input', (e) => {
-      renderGroupedCatalog(e.target.value);
-    });
-
-    renderGroupedCatalog('');
+        </article>
+      `;
+    }).join('');
   </script>
 </body>
 </html>
