@@ -18,6 +18,7 @@
       --accent-gold: #fbbf24;
       --accent-amber: #f59e0b;
       --accent-emerald: #34d399;
+      --accent-sky: #38bdf8;
       --accent-danger: #f43f5e;
       --border-subtle: rgba(251, 191, 36, 0.22);
     }
@@ -31,6 +32,7 @@
       --accent-gold: #d97706;
       --accent-amber: #b45309;
       --accent-emerald: #059669;
+      --accent-sky: #0284c7;
       --accent-danger: #e11d48;
       --border-subtle: rgba(180, 83, 9, 0.22);
     }
@@ -133,8 +135,8 @@
       justify-content: center;
       pointer-events: none;
       opacity: 0;
-      transform: scale(0.88);
-      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      transform: scale(0.86);
+      transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
       padding: 16px;
       text-align: center;
       z-index: 5;
@@ -146,7 +148,7 @@
     }
 
     .rank-stamp {
-      font-size: 46px;
+      font-size: 44px;
       font-weight: 900;
       line-height: 1;
       letter-spacing: 0.06em;
@@ -160,9 +162,16 @@
       color: #fff;
       background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6, #10b981);
       background-size: 300% 300%;
-      animation: rainbowShift 1.6s linear infinite;
-      box-shadow: 0 0 28px rgba(251, 191, 36, 0.85);
+      animation: rainbowShift 1.4s linear infinite;
+      box-shadow: 0 0 32px rgba(251, 191, 36, 0.9);
       border: 2px solid #fff;
+    }
+
+    .rank-great {
+      color: #082f49;
+      background: linear-gradient(135deg, #38bdf8, #a5f3fc);
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.75);
+      border: 2px solid #e0f2fe;
     }
 
     .rank-ok {
@@ -179,7 +188,7 @@
     }
 
     .result-distance {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       color: #fff;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
@@ -187,18 +196,18 @@
     }
 
     .result-roast {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       padding: 4px 14px;
       border-radius: 999px;
-      background: rgba(17, 13, 9, 0.82);
+      background: rgba(17, 13, 9, 0.85);
       color: var(--accent-gold);
-      border: 1px solid rgba(251, 191, 36, 0.4);
+      border: 1px solid rgba(251, 191, 36, 0.45);
     }
 
     .result-roast.fail {
       color: #fda4af;
-      border-color: rgba(244, 63, 94, 0.5);
+      border-color: rgba(244, 63, 94, 0.55);
     }
 
     @keyframes rainbowShift {
@@ -278,14 +287,14 @@
 
     /* 画面シェイク＆フラッシュ */
     .shake {
-      animation: shakeAnim 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      animation: shakeAnim 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
     @keyframes shakeAnim {
-      10%, 90% { transform: translate3d(-3px, 1px, 0); }
-      20%, 80% { transform: translate3d(5px, -2px, 0); }
-      30%, 50%, 70% { transform: translate3d(-7px, 2px, 0); }
-      40%, 60% { transform: translate3d(7px, -1px, 0); }
+      10%, 90% { transform: translate3d(-4px, 2px, 0); }
+      20%, 80% { transform: translate3d(6px, -3px, 0); }
+      30%, 50%, 70% { transform: translate3d(-9px, 3px, 0); }
+      40%, 60% { transform: translate3d(9px, -2px, 0); }
     }
 
     .flash-layer {
@@ -302,9 +311,9 @@
 
   <main class="game-container" id="gameContainer">
     <div class="title-area">
-      <span class="game-badge mono">JUST SLASH // 0.00m</span>
+      <span class="game-badge mono">JUST SLASH // GOD ≤ 0.20m · GREAT ≤ 0.60m</span>
       <h1 class="game-title">限界見極め居合い斬り</h1>
-      <p class="game-sub">迫りくる刃を白線ギリギリ（2.00m以内）で一閃！0.30m以内は神判定</p>
+      <p class="game-sub">0.20m以内でGOD / 0.60m以内でGREAT / 2.00m以内でCLEAR！近くで斬るほど倍率上昇は控えめ</p>
     </div>
 
     <div class="stage-wrapper" id="stageWrapper">
@@ -327,7 +336,7 @@
       </div>
       <div class="stat-box">
         <div class="stat-label">TARGET SPEED</div>
-        <div class="stat-val mono" id="speedVal">1.0x</div>
+        <div class="stat-val mono" id="speedVal">1.00x</div>
       </div>
     </div>
 
@@ -358,7 +367,6 @@
       const bestDistVal = document.getElementById('bestDistVal');
       const speedVal = document.getElementById('speedVal');
 
-      // 長押し拡大鏡・コンテキストメニュー防止
       if (shell && typeof shell.preventMagnifierOnHold === 'function') {
         shell.preventMagnifierOnHold(actionBtn);
         shell.preventMagnifierOnHold(canvas);
@@ -409,20 +417,26 @@
         playTone(320, 'triangle', 0.12, 0.14, 0, 640);
       }
 
-      function playSlashSound(isGod, combo) {
-        // 鋭い斬撃音
-        playTone(1200, 'sawtooth', 0.14, 0.2, 0, 180);
-        // 連勝に応じてピッチ上昇するファンファーレ
+      function playSlashSound(tier, combo) {
+        // 迫力ある二重斬撃音
+        playTone(1500, 'sawtooth', 0.16, 0.24, 0, 140);
+        playTone(920, 'square', 0.12, 0.12, 0.03, 220);
+
         const semitoneBoost = Math.min(combo, 12);
         const base = 523.25 * Math.pow(1.059463, semitoneBoost);
-        if (isGod) {
-          playTone(base, 'triangle', 0.22, 0.22, 0.04);
-          playTone(base * 1.25, 'triangle', 0.25, 0.22, 0.11);
-          playTone(base * 1.5, 'triangle', 0.35, 0.24, 0.18);
-          playTone(base * 2, 'sine', 0.45, 0.24, 0.25);
+
+        if (tier === 'GOD') {
+          playTone(base, 'triangle', 0.22, 0.24, 0.04);
+          playTone(base * 1.25, 'triangle', 0.24, 0.24, 0.10);
+          playTone(base * 1.5, 'triangle', 0.32, 0.26, 0.16);
+          playTone(base * 2.0, 'sine', 0.5, 0.28, 0.22);
+        } else if (tier === 'GREAT') {
+          playTone(base, 'triangle', 0.2, 0.2, 0.04);
+          playTone(base * 1.25, 'triangle', 0.22, 0.2, 0.11);
+          playTone(base * 1.5, 'sine', 0.34, 0.22, 0.18);
         } else {
-          playTone(base, 'triangle', 0.2, 0.18, 0.05);
-          playTone(base * 1.5, 'triangle', 0.3, 0.2, 0.13);
+          playTone(base, 'triangle', 0.18, 0.17, 0.05);
+          playTone(base * 1.5, 'triangle', 0.26, 0.18, 0.12);
         }
       }
 
@@ -442,35 +456,47 @@
       let comboCount = 0;
       let bestDistance = null;
 
-      // 距離スケール: 0m (判定ライン) 〜 12.0m (スタート地点)
+      // 距離スケール: 0.00m (判定ライン) 〜 12.00m (スタート地点)
       const MAX_DIST_M = 12.0;
-      const OK_THRESHOLD_M = 2.00;   // 2.00m以内で成功
-      const GOD_THRESHOLD_M = 0.30;  // 0.30m以内で神判定
+      const OK_THRESHOLD_M = 2.00;
+      const GREAT_THRESHOLD_M = 0.60;
+      const GOD_THRESHOLD_M = 0.20;
+
+      // デフォルトのターゲットスピード倍率は 1.00
+      const BASE_SPEED_MPS = 7.4;
+      let speedMultiplier = 1.00;
+      let nextSpeedMultiplier = 1.00;
+      let speedMps = BASE_SPEED_MPS * speedMultiplier;
 
       let currentDistM = MAX_DIST_M;
-      let speedMps = 7.5;            // メートル毎秒
-      let speedMultiplier = 1.0;
-      let hideCoverAlpha = 0;        // 連勝が進むと目隠し幕が出現して緊張感UP
+      let hideCoverAlpha = 0;
       let lastTimestamp = 0;
 
-      // パーティクル・演出配列
+      // 演出配列
       let particles = [];
       let shockwaves = [];
+      let slashBursts = [];
       let rainDrops = [];
-      let slashTrail = null;
 
       const GOD_COMMENTS = [
-        '神の指先！！人間卒業レベル！',
-        '天才かよ！！ミリ単位の芸術！',
-        '最高すぎ！！鳥肌モノの一閃！',
-        '極限突破！！反射神経バケモノ！'
+        '神の指先！！0.20m圏内の極限一閃！',
+        '天才かよ！！空間ごと断ち割った！',
+        '最高すぎ！！限界突破の剣筋！',
+        '鳥肌モノ！！人間やめてるだろ！'
+      ];
+
+      const GREAT_COMMENTS = [
+        'グレート！！ギリギリ攻めたキレ味！',
+        '鋭い踏み込み！！あと少しでGODだ！',
+        '見事な間合い！！リズム完璧！',
+        'キレキレ！！この調子で押し切れ！'
       ];
 
       const OK_COMMENTS = [
-        'ナイス一閃！次はいける！',
-        '見事な見極め！まだ余裕あるな？',
-        'キレてる！次は0.30m以内狙え！',
-        'いい反応！リズムに乗ってきた！'
+        'クリア！ただ少し遠め、次で倍率上がるぞ！',
+        '一応斬れたが…もっと引きつけろ！',
+        '安全圏カット！スピード上昇に備えろ！',
+        'ギリセーフ！次は0.60m以内を狙え！'
       ];
 
       const EARLY_ROASTS = [
@@ -491,56 +517,100 @@
         return arr[Math.floor(Math.random() * arr.length)];
       }
 
-      // Canvasリサイズ対応
-      function resizeCanvas() {
-        const rect = stageWrapper.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // 距離(0.00m〜2.00m)に応じた次回スピード倍率の上昇幅計算
+      // 0.00mに近いほど上昇幅は小さく (+0.03x付近)、2.00mに近いほど上昇幅は大きい (+0.34x付近)
+      function calcNextMultiplier(distM, currentMult) {
+        const clamped = Math.max(0, Math.min(distM, OK_THRESHOLD_M));
+        const ratio = clamped / OK_THRESHOLD_M; // 0.0 (超接近) 〜 1.0 (2.00m端)
+        const gain = 0.03 + Math.pow(ratio, 1.35) * 0.31;
+        return +(Math.min(currentMult + gain, 3.50)).toFixed(2);
       }
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
 
-      // 画面フラッシュ
-      function triggerFlash(color, duration = 260) {
-        flashLayer.style.backgroundColor = color;
-        flashLayer.style.transition = 'none';
-        flashLayer.style.opacity = '0.65';
-        requestAnimationFrame(() => {
-          flashLayer.style.transition = `opacity ${duration}ms ease-out`;
-          flashLayer.style.opacity = '0';
+      // 大げさな斬撃エフェクト生成
+      function spawnSlashBurst(x, y, w, h, tier) {
+        const isGod = tier === 'GOD';
+        const isGreat = tier === 'GREAT';
+
+        const bladeCount = isGod ? 5 : isGreat ? 3 : 2;
+        for (let i = 0; i < bladeCount; i++) {
+          const baseAngle = -0.68 + (i - (bladeCount - 1) / 2) * 0.36 + (Math.random() * 0.14 - 0.07);
+          const len = (isGod ? 240 : isGreat ? 190 : 145) + Math.random() * 50;
+          slashBursts.push({
+            x: x + (Math.random() * 24 - 12),
+            y: y + (Math.random() * 24 - 12),
+            angle: baseAngle,
+            len,
+            width: isGod ? 14 : isGreat ? 10 : 7,
+            alpha: 1,
+            decay: isGod ? 1.85 : 2.3,
+            color: isGod
+              ? (i % 2 === 0 ? '#ffffff' : '#fbbf24')
+              : isGreat
+              ? (i === 0 ? '#ffffff' : '#38bdf8')
+              : '#ecfdf5',
+            glow: isGod ? '#f472b6' : isGreat ? '#38bdf8' : '#34d399'
+          });
+        }
+
+        // 画面を横切る大閃光スラッシュ
+        slashBursts.push({
+          x: w * 0.5,
+          y: h * 0.5,
+          angle: isGod ? -0.42 : -0.55,
+          len: Math.max(w, h) * 1.25,
+          width: isGod ? 18 : isGreat ? 11 : 6,
+          alpha: isGod ? 0.95 : 0.7,
+          decay: 2.8,
+          color: '#ffffff',
+          glow: isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399'
         });
       }
 
-      // パーティクル生成
-      function spawnSuccessParticles(x, y, isGod) {
+      // パーティクル＆衝撃波生成
+      function spawnSuccessParticles(x, y, tier) {
+        const isGod = tier === 'GOD';
+        const isGreat = tier === 'GREAT';
+
         const colors = isGod
           ? ['#fbbf24', '#34d399', '#f472b6', '#60a5fa', '#ffffff']
-          : ['#fbbf24', '#34d399', '#fde68a'];
-        const count = isGod ? 65 : 32;
+          : isGreat
+          ? ['#38bdf8', '#a5f3fc', '#fbbf24', '#ffffff']
+          : ['#34d399', '#a7f3d0', '#fde68a'];
+
+        const count = isGod ? 80 : isGreat ? 52 : 30;
 
         shockwaves.push({
           x,
           y,
-          radius: 8,
-          maxRadius: isGod ? 240 : 150,
+          radius: 10,
+          maxRadius: isGod ? 270 : isGreat ? 200 : 140,
           alpha: 1,
-          color: isGod ? '#fbbf24' : '#34d399'
+          color: isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399'
         });
+
+        if (isGod || isGreat) {
+          shockwaves.push({
+            x,
+            y,
+            radius: 4,
+            maxRadius: isGod ? 190 : 135,
+            alpha: 0.9,
+            color: '#ffffff'
+          });
+        }
 
         for (let i = 0; i < count; i++) {
           const angle = Math.random() * Math.PI * 2;
-          const speed = (isGod ? 140 : 90) + Math.random() * (isGod ? 320 : 200);
+          const speed = (isGod ? 170 : isGreat ? 130 : 90) + Math.random() * (isGod ? 360 : 240);
           particles.push({
             x,
             y,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 60,
-            size: 4 + Math.random() * (isGod ? 6 : 4),
+            vy: Math.sin(angle) * speed - (isGod ? 90 : 55),
+            size: (isGod ? 5 : 4) + Math.random() * (isGod ? 7 : 4),
             color: pickRandom(colors),
             alpha: 1,
-            gravity: 520,
+            gravity: 540,
             isCoin: isGod && Math.random() < 0.35,
             rot: Math.random() * Math.PI
           });
@@ -561,6 +631,26 @@
         }
       }
 
+      function resizeCanvas() {
+        const rect = stageWrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function triggerFlash(color, duration = 260) {
+        flashLayer.style.backgroundColor = color;
+        flashLayer.style.transition = 'none';
+        flashLayer.style.opacity = '0.7';
+        requestAnimationFrame(() => {
+          flashLayer.style.transition = `opacity ${duration}ms ease-out`;
+          flashLayer.style.opacity = '0';
+        });
+      }
+
       // ラウンド開始
       function startRound() {
         ensureAudio();
@@ -568,17 +658,14 @@
 
         state = STATE.RUNNING;
         currentDistM = MAX_DIST_M;
-
-        // 連勝に応じてスピード上昇＆微ランダム揺らぎ
-        speedMultiplier = +(1.0 + comboCount * 0.14 + (Math.random() * 0.18 - 0.05)).toFixed(2);
-        speedMultiplier = Math.max(0.95, Math.min(speedMultiplier, 2.85));
-        speedMps = 7.4 * speedMultiplier;
+        speedMultiplier = nextSpeedMultiplier;
+        speedMps = BASE_SPEED_MPS * speedMultiplier;
 
         speedVal.textContent = `${speedMultiplier.toFixed(2)}x`;
         resultOverlay.classList.remove('show');
         gameContainer.classList.remove('shake');
         rainDrops = [];
-        slashTrail = null;
+        slashBursts = [];
 
         actionBtn.textContent = '斬る！！（TAP / SPACE）';
         actionBtn.className = 'action-btn armed';
@@ -591,24 +678,27 @@
 
         const w = stageWrapper.clientWidth;
         const h = stageWrapper.clientHeight;
-        const lineX = w * 0.22;
         const targetX = distToX(currentDistM, w);
-
-        slashTrail = {
-          x: targetX,
-          y: h * 0.5,
-          alpha: 1
-        };
+        const targetY = h * 0.5;
 
         if (currentDistM >= 0 && currentDistM <= OK_THRESHOLD_M) {
-          // 成功
-          const isGod = currentDistM <= GOD_THRESHOLD_M;
+          let tier = 'OK';
+          if (currentDistM <= GOD_THRESHOLD_M) {
+            tier = 'GOD';
+          } else if (currentDistM <= GREAT_THRESHOLD_M) {
+            tier = 'GREAT';
+          }
+
+          const prevMult = speedMultiplier;
+          nextSpeedMultiplier = calcNextMultiplier(currentDistM, prevMult);
+          const diffMult = +(nextSpeedMultiplier - prevMult).toFixed(2);
+
           comboCount += 1;
           streakVal.textContent = comboCount;
           shell.updateStreak(comboCount);
 
           if (typeof shell.vibrateSuccess === 'function') {
-            shell.vibrateSuccess(isGod || comboCount >= 3);
+            shell.vibrateSuccess(tier === 'GOD' || comboCount >= 3);
           }
 
           if (bestDistance === null || currentDistM < bestDistance) {
@@ -616,23 +706,36 @@
             bestDistVal.textContent = `${bestDistance.toFixed(2)}m`;
           }
 
-          playSlashSound(isGod, comboCount);
-          triggerFlash(isGod ? '#fbbf24' : '#34d399', isGod ? 360 : 220);
-          spawnSuccessParticles(targetX, h * 0.5, isGod);
+          playSlashSound(tier, comboCount);
+          spawnSlashBurst(targetX, targetY, w, h, tier);
+          spawnSuccessParticles(targetX, targetY, tier);
 
-          if (isGod || comboCount >= 3) {
-            gameContainer.classList.remove('shake');
-            void gameContainer.offsetWidth;
-            gameContainer.classList.add('shake');
+          if (tier === 'GOD') {
+            triggerFlash('#fbbf24', 380);
+            rankStamp.textContent = 'GOD SLASH!!';
+            rankStamp.className = 'rank-stamp rank-god';
+            resultRoast.textContent = pickRandom(GOD_COMMENTS);
+          } else if (tier === 'GREAT') {
+            triggerFlash('#38bdf8', 300);
+            rankStamp.textContent = 'GREAT!!';
+            rankStamp.className = 'rank-stamp rank-great';
+            resultRoast.textContent = pickRandom(GREAT_COMMENTS);
+          } else {
+            triggerFlash('#34d399', 220);
+            rankStamp.textContent = 'CLEAR!!';
+            rankStamp.className = 'rank-stamp rank-ok';
+            resultRoast.textContent = pickRandom(OK_COMMENTS);
           }
 
-          rankStamp.textContent = isGod ? 'GOD SLASH!!' : 'CLEAR!!';
-          rankStamp.className = `rank-stamp ${isGod ? 'rank-god' : 'rank-ok'}`;
-          resultDistance.textContent = `残り ${currentDistM.toFixed(2)}m`;
-          resultRoast.textContent = isGod ? pickRandom(GOD_COMMENTS) : pickRandom(OK_COMMENTS);
+          resultDistance.textContent = `残り ${currentDistM.toFixed(2)}m（次回 +${diffMult.toFixed(2)}x → ${nextSpeedMultiplier.toFixed(2)}x）`;
           resultRoast.className = 'result-roast';
+
+          gameContainer.classList.remove('shake');
+          void gameContainer.offsetWidth;
+          gameContainer.classList.add('shake');
         } else {
-          // 失敗（早すぎ or 通り過ぎ）
+          // 失敗時はデフォルトの 1.00x にリセット
+          nextSpeedMultiplier = 1.00;
           const isLate = currentDistM < 0;
           handleFail(isLate ? pickRandom(LATE_ROASTS) : pickRandom(EARLY_ROASTS), isLate ? 'OVER!!' : 'TOO EARLY');
         }
@@ -645,6 +748,9 @@
       function handleFail(roastText, stampText) {
         state = STATE.RESULT;
         comboCount = 0;
+        nextSpeedMultiplier = 1.00;
+        speedMultiplier = 1.00;
+        speedVal.textContent = '1.00x';
         streakVal.textContent = '0';
         shell.updateStreak(0);
 
@@ -677,7 +783,6 @@
         }
       }
 
-      // 入力イベント（ポインター＆キーボード）
       actionBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         handlePrimaryAction();
@@ -696,7 +801,6 @@
         }
       });
 
-      // 座標変換
       function distToX(distM, width) {
         const lineX = width * 0.22;
         const startX = width * 0.90;
@@ -704,7 +808,6 @@
         return lineX + (startX - lineX) * ratio;
       }
 
-      // 描画ループ
       function updateAndRender(timestamp) {
         if (!lastTimestamp) lastTimestamp = timestamp;
         const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
@@ -714,7 +817,6 @@
         const h = stageWrapper.clientHeight;
         const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
-        // 更新
         if (state === STATE.RUNNING) {
           currentDistM -= speedMps * dt;
           if (currentDistM < -0.45) {
@@ -722,7 +824,6 @@
           }
         }
 
-        // 背景クリア
         ctx.clearRect(0, 0, w, h);
 
         // グリッド背景
@@ -744,23 +845,32 @@
 
         const lineX = w * 0.22;
         const okZoneStartX = distToX(OK_THRESHOLD_M, w);
+        const greatZoneStartX = distToX(GREAT_THRESHOLD_M, w);
         const godZoneStartX = distToX(GOD_THRESHOLD_M, w);
 
-        // 成功ゾーン（2.00m以内）
-        ctx.fillStyle = 'rgba(52, 211, 153, 0.14)';
+        // ゾーン描画: CLEAR (〜2.00m) / GREAT (〜0.60m) / GOD (〜0.20m)
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.12)';
         ctx.fillRect(lineX, 0, okZoneStartX - lineX, h);
 
-        // 神ゾーン（0.30m以内）
-        ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.20)';
+        ctx.fillRect(lineX, 0, greatZoneStartX - lineX, h);
+
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.34)';
         ctx.fillRect(lineX, 0, godZoneStartX - lineX, h);
 
-        // ゾーン境界線（2.00m）
+        // 境界線（2.00m / 0.60m）
         ctx.setLineDash([5, 5]);
         ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(okZoneStartX, 0);
         ctx.lineTo(okZoneStartX, h);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(greatZoneStartX, 0);
+        ctx.lineTo(greatZoneStartX, h);
         ctx.stroke();
         ctx.setLineDash([]);
 
@@ -775,11 +885,13 @@
         // ゾーンラベル
         ctx.font = '700 10px "JetBrains Mono", monospace';
         ctx.fillStyle = '#f43f5e';
-        ctx.fillText('0.00m', lineX + 5, 18);
+        ctx.fillText('0.00m', lineX + 4, 16);
+        ctx.fillStyle = isLight ? '#0284c7' : '#38bdf8';
+        ctx.fillText('0.60m', greatZoneStartX + 4, 16);
         ctx.fillStyle = isLight ? '#059669' : '#34d399';
-        ctx.fillText('2.00m', okZoneStartX + 5, 18);
+        ctx.fillText('2.00m', okZoneStartX + 4, 16);
 
-        // 侍シルエット（左側）
+        // 侍シルエット
         const samuraiX = lineX - 28;
         const samuraiY = h * 0.5;
         ctx.fillStyle = isLight ? '#1c1917' : '#f8fafc';
@@ -793,11 +905,10 @@
         ctx.closePath();
         ctx.fill();
 
-        // 迫りくるターゲット（光の刃・コア）
+        // 迫りくるターゲット
         const targetX = distToX(currentDistM, w);
         const targetY = h * 0.5;
 
-        // 残像トレイル
         if (state === STATE.RUNNING) {
           const grad = ctx.createLinearGradient(targetX, targetY, targetX + 95, targetY);
           grad.addColorStop(0, 'rgba(251, 191, 36, 0.55)');
@@ -811,7 +922,6 @@
           ctx.fill();
         }
 
-        // ターゲット本体
         ctx.save();
         ctx.translate(targetX, targetY);
         ctx.rotate(Math.PI / 4);
@@ -821,7 +931,7 @@
         ctx.fillRect(-13, -13, 26, 26);
         ctx.restore();
 
-        // 3連勝以上でフェイント目隠し幕（心理戦ギミック）
+        // 3連勝以上でフェイント目隠し幕
         if (state === STATE.RUNNING && comboCount >= 3 && currentDistM < 5.2 && currentDistM > 1.35) {
           hideCoverAlpha = Math.min(hideCoverAlpha + dt * 5, 0.88);
         } else {
@@ -839,33 +949,47 @@
           ctx.textAlign = 'start';
         }
 
-        // 斬撃閃光ライン
-        if (slashTrail && slashTrail.alpha > 0) {
+        // 大げさな斬撃閃光バースト（テーパー刃＋グロー）
+        for (let i = slashBursts.length - 1; i >= 0; i--) {
+          const sb = slashBursts[i];
+          sb.alpha -= dt * sb.decay;
+          if (sb.alpha <= 0) {
+            slashBursts.splice(i, 1);
+            continue;
+          }
+
           ctx.save();
-          ctx.strokeStyle = `rgba(255, 255, 255, ${slashTrail.alpha})`;
-          ctx.shadowColor = '#fbbf24';
-          ctx.shadowBlur = 20;
-          ctx.lineWidth = 5 * slashTrail.alpha;
+          ctx.globalAlpha = Math.max(0, sb.alpha);
+          ctx.translate(sb.x, sb.y);
+          ctx.rotate(sb.angle);
+          ctx.shadowColor = sb.glow;
+          ctx.shadowBlur = 26;
+
+          const halfLen = sb.len * 0.5;
+          const halfW = (sb.width * 0.5) * sb.alpha;
+
+          ctx.fillStyle = sb.color;
           ctx.beginPath();
-          ctx.moveTo(slashTrail.x - 45, slashTrail.y + 65);
-          ctx.lineTo(slashTrail.x + 45, slashTrail.y - 65);
-          ctx.stroke();
+          ctx.moveTo(-halfLen, 0);
+          ctx.quadraticCurveTo(0, -halfW, halfLen, 0);
+          ctx.quadraticCurveTo(0, halfW, -halfLen, 0);
+          ctx.closePath();
+          ctx.fill();
           ctx.restore();
-          slashTrail.alpha -= dt * 2.4;
         }
 
         // 衝撃波
         for (let i = shockwaves.length - 1; i >= 0; i--) {
           const sw = shockwaves[i];
-          sw.radius += (sw.maxRadius - sw.radius) * 10 * dt;
-          sw.alpha -= dt * 2.2;
+          sw.radius += (sw.maxRadius - sw.radius) * 11 * dt;
+          sw.alpha -= dt * 2.1;
           if (sw.alpha <= 0) {
             shockwaves.splice(i, 1);
             continue;
           }
           ctx.strokeStyle = sw.color;
           ctx.globalAlpha = Math.max(0, sw.alpha);
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 3.5;
           ctx.beginPath();
           ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
           ctx.stroke();
@@ -878,8 +1002,8 @@
           p.x += p.vx * dt;
           p.y += p.vy * dt;
           p.vy += p.gravity * dt;
-          p.rot += 7 * dt;
-          p.alpha -= dt * 1.15;
+          p.rot += 7.5 * dt;
+          p.alpha -= dt * 1.1;
 
           if (p.alpha <= 0) {
             particles.splice(i, 1);
