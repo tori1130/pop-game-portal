@@ -45,7 +45,7 @@ CRAFT BEER TAPROOM & DOPAMINE JACKPOT DESIGN SYSTEM
   --bg-glow: radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.14), transparent 58%);
   --header-bg: #14100c;
   --header-border: rgba(251, 191, 36, 0.15);
-  --brand-color: #fef3c7;
+  --brand-color: #ffffff;
   --surface-card: #1b1510;
   --surface-stage: #1f1812;
   --surface-pill: #231c15;
@@ -125,22 +125,22 @@ html, body {
   width: 100%;
   background: var(--header-bg);
   border-bottom: 1px solid var(--header-border);
-  padding: 10px 16px;
+  padding: 14px 20px;
 }
 
 .pop-header-inner {
   width: 100%;
-  max-width: 440px;
+  max-width: 520px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .pop-brand {
   font-weight: 900;
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   letter-spacing: -0.02em;
   color: var(--brand-color);
   line-height: 1;
@@ -152,8 +152,8 @@ html, body {
   border: 1px solid var(--pill-border);
   color: var(--text-primary);
   border-radius: 999px;
-  padding: 6px 11px;
-  font-size: 0.78rem;
+  padding: 7px 12px;
+  font-size: 0.8rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -859,6 +859,18 @@ osc.stop(t + 0.46);
 
 const audio = new BeerAudio();
 
+function triggerSuccessVibration(godTier = false, comboCount = 1) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      if (godTier || comboCount >= 3) {
+        navigator.vibrate([70, 45, 90, 45, 160]);
+      } else {
+        navigator.vibrate([65, 45, 120]);
+      }
+    }
+  } catch (e) {}
+}
+
 // ------------------------------------------------------------------------
 // 3. BEER & FOAM SIMULATION + DOPAMINE VICTORY & GLOOMY FAIL EFFECTS STATE
 // ------------------------------------------------------------------------
@@ -1431,6 +1443,7 @@ document.getElementById('bestStreakDisplay').textContent = `${state.bestStreak}é
 try { localStorage.setItem(STREAK_STORAGE_KEY, String(state.bestStreak)); } catch (e) {}
 }
 
+triggerSuccessVibration(isGodTier, state.comboCount);
 audio.playJackpotFanfare(isGodTier, state.comboCount);
 triggerDopamineVictory(isGodTier, state.comboCount);
 
