@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BEAT SLICE // ビートスライス | POP! GAME PORTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/game-shell.css" />
+  <style>
+    :root {
+      --bg-base: #110d09;
+      --bg-panel: #16110c;
+      --bg-card: #1a140e;
+      --text-main: #f8fafc;
+      --text-sub: #a8a29e;
+      --accent-gold: #fbbf24;
+      --accent-amber: #d97706;
+      --accent-emerald: #34d399;
+      --accent-sky: #38bdf8;
+      --accent-danger: #f43f5e;
+      --border-line: rgba(251, 191, 36, 0.22);
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #faf6f0;
+      --bg-panel: #f5efe6;
+      --bg-card: #ffffff;
+      --text-main: #1c1917;
+      --text-sub: #57534e;
+      --accent-gold: #d97706;
+      --accent-amber: #b45309;
+      --accent-emerald: #059669;
+      --accent-sky: #0284c7;
+      --accent-danger: #e11d48;
+      --border-line: rgba(180, 83, 9, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .ad-slot-spacer {
+      display: none !important;
+      height: 0 !important;
+    }
+
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-base) !important;
+      background-image: none !important;
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 460px;
+      padding: 66px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-cards {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 16px;
+      padding: 9px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .info-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      line-height: 1.1;
+    }
+
+    .info-value.white {
+      color: var(--text-main);
+    }
+
+    .zone-graph {
+      width: 100%;
+      height: 20px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .zone-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      white-space: nowrap;
+    }
+
+    .seg-god {
+      width: 26%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      color: #1c1917;
+    }
+
+    .seg-great {
+      width: 32%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      color: #082f49;
+    }
+
+    .seg-ok {
+      width: 42%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      color: #064e3b;
+    }
+
+    .zone-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 2px;
+      padding: 0 2px;
+    }
+
+    .stage-wrapper {
+      width: 100%;
+      aspect-ratio: 4 / 3.7;
+      max-height: 320px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-line);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .stage-pill {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 13, 9, 0.88);
+      border: 1px solid var(--border-line);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    html[data-theme="light"] .stage-pill {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .combo-banner {
+      position: absolute;
+      top: 38px;
+      right: 12px;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--accent-gold);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .combo-banner.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .combo-banner.pop {
+      transform: scale(1.18);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .result-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.88);
+      transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      padding: 14px;
+      text-align: center;
+      z-index: 5;
+    }
+
+    .result-overlay.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .rank-stamp {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      padding: 6px 16px;
+      border-radius: 12px;
+      transform: rotate(-3deg);
+      margin-bottom: 6px;
+    }
+
+    .rank-god {
+      color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6, #10b981);
+      background-size: 300% 300%;
+      animation: rainbowShift 1.2s linear infinite;
+      border: 2px solid #fff;
+    }
+
+    .rank-great {
+      color: #082f49;
+      background: linear-gradient(135deg, #38bdf8, #a5f3fc);
+      border: 2px solid #e0f2fe;
+    }
+
+    .rank-ok {
+      color: #064e3b;
+      background: var(--accent-emerald);
+    }
+
+    .rank-fail {
+      color: #fff;
+      background: var(--accent-danger);
+      transform: rotate(3deg);
+    }
+
+    .result-distance {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      margin-bottom: 4px;
+    }
+
+    .result-roast {
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(17, 13, 9, 0.9);
+      color: var(--accent-gold);
+      border: 1px solid var(--border-line);
+    }
+
+    .result-roast.fail {
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    @keyframes rainbowShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .action-btn {
+      width: 100%;
+      height: 56px;
+      border: none;
+      border-radius: 16px;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      color: #14100c;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      transition: transform 0.08s ease, filter 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn.armed {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #052e16;
+    }
+
+    .action-btn.retry {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--accent-gold);
+    }
+
+    .bottom-status {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .status-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .status-badge {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+    }
+
+    html[data-theme="light"] .status-badge {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .status-msg {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .status-msg span {
+      color: var(--accent-emerald);
+    }
+
+    .status-msg span.danger {
+      color: var(--accent-danger);
+    }
+
+    .shake {
+      animation: shakeAnim 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-4px, 2px, 0); }
+      20%, 80% { transform: translate3d(6px, -3px, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 3px, 0); }
+      40%, 60% { transform: translate3d(8px, -2px, 0); }
+    }
+
+    .flash-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <div id="flashLayer" class="flash-layer"></div>
+
+  <main class="game-container" id="gameContainer">
+    <div class="top-cards">
+      <div class="info-card">
+        <div class="info-label">ビート判定ズレ</div>
+        <div class="zone-graph" aria-label="GOD 45ms, GREAT 110ms, OK 210ms">
+          <div class="zone-seg seg-god">GOD</div>
+          <div class="zone-seg seg-great">GREAT</div>
+          <div class="zone-seg seg-ok">OK</div>
+        </div>
+        <div class="zone-scale mono">
+          <span>0ms</span>
+          <span>45</span>
+          <span>110</span>
+          <span>210ms</span>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">BPM / パターン</div>
+        <div class="info-value white mono" id="bpmVal">120 BPM</div>
+      </div>
+    </div>
+
+    <div class="stage-wrapper" id="stageWrapper">
+      <div class="stage-pill" id="stagePill">刃がビート線に重なる瞬間に斬れ！</div>
+      <div class="combo-banner mono" id="comboBanner">1連続‼️</div>
+      <canvas id="gameCanvas"></canvas>
+      <div class="result-overlay" id="resultOverlay">
+        <div class="rank-stamp" id="rankStamp">GOD BEAT!!</div>
+        <div class="result-distance mono" id="resultDistance">ズレ 12ms</div>
+        <div class="result-roast" id="resultRoast">神の指先！！音ハメ完璧！！</div>
+      </div>
+    </div>
+
+    <button class="action-btn" id="actionBtn">🔪 ビートに合わせて斬る（START）</button>
+
+    <div class="bottom-status">
+      <div class="status-top">
+        <span class="status-badge mono" id="stateBadge">READY</span>
+        <span id="patternLabel">通常4拍</span>
+      </div>
+      <div class="status-msg" id="statusMsg">
+        BGMのビートと刃の交差に合わせて <span>野菜・果物</span> を斬り落とせ！
+      </div>
+    </div>
+  </main>
+
+  <script src="../../assets/game-shell.js"></script>
+  <script>
+    (() => {
+      const shell = window.PopGameShell.init({
+        streakKey: 'beat-slice_best_streak_v1'
+      });
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrapper = document.getElementById('stageWrapper');
+      const actionBtn = document.getElementById('actionBtn');
+      const gameContainer = document.getElementById('gameContainer');
+      const flashLayer = document.getElementById('flashLayer');
+      const comboBanner = document.getElementById('comboBanner');
+
+      const resultOverlay = document.getElementById('resultOverlay');
+      const rankStamp = document.getElementById('rankStamp');
+      const resultDistance = document.getElementById('resultDistance');
+      const resultRoast = document.getElementById('resultRoast');
+
+      const bpmVal = document.getElementById('bpmVal');
+      const stateBadge = document.getElementById('stateBadge');
+      const patternLabel = document.getElementById('patternLabel');
+      const statusMsg = document.getElementById('statusMsg');
+      const stagePill = document.getElementById('stagePill');
+
+      if (shell && typeof shell.preventMagnifierOnHold === 'function') {
+        shell.preventMagnifierOnHold(actionBtn);
+        shell.preventMagnifierOnHold(canvas);
+      }
+
+      // =========================================================================
+      // Web Audio API シンセサイザー＆BGMシーケンサー
+      // =========================================================================
+      let audioCtx = null;
+      let isMuted = shell && typeof shell.isMuted === 'function' ? shell.isMuted() : false;
+
+      window.addEventListener('pop:mutechange', (e) => {
+        isMuted = !!(e.detail && e.detail.muted);
+        if (isMuted) {
+          stopBgmScheduler();
+        } else if (state === STATE.RUNNING) {
+          startBgmScheduler();
+        }
+      });
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playTone(freq, type, duration, gainVal = 0.18, delay = 0, slideTo = null) {
+        if (isMuted) return;
+        ensureAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function playNoiseHit(duration = 0.045, filterFreq = 4500, gainVal = 0.08) {
+        if (isMuted) return;
+        ensureAudio();
+        if (!audioCtx) return;
+
+        const sampleRate = audioCtx.sampleRate;
+        const length = Math.max(1, Math.floor(sampleRate * duration));
+        const buffer = audioCtx.createBuffer(1, length, sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.35));
+        }
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(filterFreq, audioCtx.currentTime);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start();
+      }
+
+      // BGM ステップシーケンサー（8分音符単位でスケジュール）
+      let bgmTimer = null;
+      let nextStepTime = 0;
+      let bgmStep = 0;
+
+      const BASS_NOTES = [110, 110, 130.81, 146.83, 164.81, 146.83, 130.81, 98];
+      const LEAD_NOTES = [440, 523.25, 659.25, 587.33, 523.25, 659.25, 783.99, 659.25];
+
+      function scheduleBgmStep(stepIdx, time) {
+        if (!audioCtx || isMuted) return;
+
+        // 強拍（偶数ステップ = 4分拍）にキック＆ベース
+        if (stepIdx % 2 === 0) {
+          const kickOsc = audioCtx.createOscillator();
+          const kickGain = audioCtx.createGain();
+          kickOsc.type = 'sine';
+          kickOsc.frequency.setValueAtTime(145, time);
+          kickOsc.frequency.exponentialRampToValueAtTime(38, time + 0.11);
+          kickGain.gain.setValueAtTime(0.22, time);
+          kickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+          kickOsc.connect(kickGain);
+          kickGain.connect(audioCtx.destination);
+          kickOsc.start(time);
+          kickOsc.stop(time + 0.12);
+
+          const bassOsc = audioCtx.createOscillator();
+          const bassGain = audioCtx.createGain();
+          bassOsc.type = 'triangle';
+          bassOsc.frequency.setValueAtTime(BASS_NOTES[stepIdx % BASS_NOTES.length], time);
+          bassGain.gain.setValueAtTime(0.09, time);
+          bassGain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+          bassOsc.connect(bassGain);
+          bassGain.connect(audioCtx.destination);
+          bassOsc.start(time);
+          bassOsc.stop(time + 0.17);
+        }
+
+        // 裏拍（奇数ステップ）にハイハット＆軽快なプラック音
+        if (stepIdx % 2 === 1) {
+          playNoiseHit(0.035, 6500, 0.045);
+        }
+
+        const leadOsc = audioCtx.createOscillator();
+        const leadGain = audioCtx.createGain();
+        leadOsc.type = 'square';
+        const noteFreq = LEAD_NOTES[stepIdx % LEAD_NOTES.length] * (stepIdx % 16 >= 8 ? 1.0 : 0.75);
+        leadOsc.frequency.setValueAtTime(noteFreq, time);
+        leadGain.gain.setValueAtTime(0.024, time);
+        leadGain.gain.exponentialRampToValueAtTime(0.0008, time + 0.09);
+        leadOsc.connect(leadGain);
+        leadGain.connect(audioCtx.destination);
+        leadOsc.start(time);
+        leadOsc.stop(time + 0.095);
+      }
+
+      function runBgmScheduler() {
+        if (!audioCtx || isMuted || state !== STATE.RUNNING) return;
+        const eighthSec = 60 / currentBpm / 2;
+        while (nextStepTime < audioCtx.currentTime + 0.14) {
+          scheduleBgmStep(bgmStep, nextStepTime);
+          nextStepTime += eighthSec;
+          bgmStep = (bgmStep + 1) % 32;
+        }
+      }
+
+      function startBgmScheduler() {
+        stopBgmScheduler();
+        if (isMuted) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        nextStepTime = audioCtx.currentTime + 0.03;
+        bgmTimer = setInterval(runBgmScheduler, 25);
+      }
+
+      function stopBgmScheduler() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function playStartSound() {
+        playTone(523.25, 'triangle', 0.10, 0.14, 0, 783.99);
+        playTone(1046.5, 'sine', 0.12, 0.08, 0.04, 1318.5);
+      }
+
+      function playSliceSound(tier, combo) {
+        // シャキン！＋ 野菜がサクッと割れる音
+        playTone(1850, 'sawtooth', 0.13, 0.22, 0, 260);
+        playNoiseHit(0.06, 2200, 0.14);
+
+        const semitoneBoost = Math.min(combo, 12);
+        const base = 523.25 * Math.pow(1.059463, semitoneBoost);
+
+        if (tier === 'GOD') {
+          playTone(base, 'triangle', 0.18, 0.22, 0.02);
+          playTone(base * 1.25, 'triangle', 0.20, 0.22, 0.07);
+          playTone(base * 1.5, 'triangle', 0.26, 0.24, 0.12);
+          playTone(base * 2.0, 'sine', 0.42, 0.26, 0.17);
+        } else if (tier === 'GREAT') {
+          playTone(base, 'triangle', 0.16, 0.18, 0.02);
+          playTone(base * 1.25, 'triangle', 0.18, 0.18, 0.08);
+          playTone(base * 1.5, 'sine', 0.28, 0.20, 0.14);
+        } else {
+          playTone(base, 'triangle', 0.15, 0.16, 0.03);
+          playTone(base * 1.5, 'triangle', 0.22, 0.16, 0.09);
+        }
+      }
+
+      function playFailSound() {
+        playTone(170, 'sawtooth', 0.24, 0.22, 0, 95);
+        playTone(125, 'sawtooth', 0.38, 0.24, 0.16, 58);
+      }
+
+      // =========================================================================
+      // ゲーム状態・野菜/果物データ
+      // =========================================================================
+      const STATE = {
+        IDLE: 'IDLE',
+        RUNNING: 'RUNNING',
+        RESULT: 'RESULT'
+      };
+
+      const PRODUCE_TYPES = [
+        { name: 'トマト', body: '#ef4444', inner: '#fca5a5', leaf: '#22c55e', shape: 'round' },
+        { name: 'スイカ', body: '#16a34a', inner: '#fb7185', leaf: '#15803d', shape: 'round' },
+        { name: 'ニンジン', body: '#f97316', inner: '#fed7aa', leaf: '#4ade80', shape: 'carrot' },
+        { name: 'レモン', body: '#eab308', inner: '#fef08a', leaf: '#22c55e', shape: 'oval' },
+        { name: 'ナス', body: '#7e22ce', inner: '#f3e8ff', leaf: '#22c55e', shape: 'oval' },
+        { name: 'リンゴ', body: '#e11d48', inner: '#fef3c7', leaf: '#16a34a', shape: 'round' }
+      ];
+
+      let state = STATE.IDLE;
+      let comboCount = 0;
+
+      // 判定閾値（ミリ秒）
+      const GOD_MS = 45;
+      const GREAT_MS = 110;
+      const OK_MS = 210;
+
+      // BPM＆フェイント／裏拍パターン
+      const BASE_BPM = 120;
+      let currentBpm = BASE_BPM;
+      let beatPhase = 0; // 0.0〜1.0（0.5 が刃の打点＝拍の中心）
+      let bladeSwing = 0; // -1.0〜+1.0
+      let patternMode = 'NORMAL'; // 'NORMAL' | 'OFFBEAT' | 'FEINT'
+
+      // 放り投げられる野菜の状態
+      let currentProduce = PRODUCE_TYPES[0];
+      let tossTossProgress = 0; // 0.0（下から放り投げ）〜 1.0（拍の頂点・刃の交差）〜 1.45（落下）
+      let hasSlicedThisBeat = false;
+      let tossDirection = 1; // 放り投げの横弧方向
+
+      let lastTimestamp = 0;
+      let elapsedTime = 0;
+      let slashAnimTimer = 0;
+      let lastTier = 'OK';
+
+      let particles = [];
+      let shockwaves = [];
+      let slashBursts = [];
+      let splitProduceHalves = [];
+      let rainDrops = [];
+
+      const GOD_COMMENTS = [
+        '神の指先！！音ハメ完璧で超絶両断！！',
+        '天才かよ！！ビートと刃が完全に同期！！',
+        '最高すぎ！！鮮やかすぎる一刀両断！！',
+        '鳥肌モノ！！リズム感バケモン級！！'
+      ];
+
+      const GREAT_COMMENTS = [
+        'グレート！！いいノリで真っ二つ！！',
+        '鋭いタップ！！グルーヴに乗ってる！！',
+        '見事なカット！！あと少しでGODだ！！',
+        'キレキレ！！このビートを逃すな！！'
+      ];
+
+      const OK_COMMENTS = [
+        'ナイスカット！！リズムを崩さず次へ！！',
+        '一応斬れた！！次はもっと中心を狙え！！',
+        'ビート圏内セーフ！！テンポUPに備えろ！！',
+        'ギリセーフ！！フェイントにも食らいつけ！！'
+      ];
+
+      const EARLY_ROASTS = [
+        '早すぎ！！ビートを待てずに空振り！！',
+        '焦りすぎ。野菜がまだ上がりきってない。',
+        'フライング抜刀！リズム感どこいった？',
+        '甘すぎる。刃が交差する瞬間を見ろ。'
+      ];
+
+      const LATE_ROASTS = [
+        '遅すぎ！！拍を逃して野菜が落下！！',
+        'ぼーっとしてた？完全にビート乗り遅れ。',
+        '反応がワンテンポ遅い！即・敗北！',
+        '見逃し三振ならぬ見逃し包丁！'
+      ];
+
+      const FEINT_ROASTS = [
+        'フェイントに引っかかった！緩急を見極めろ！',
+        'タメに騙された！ビートの芯を撃て！'
+      ];
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function updateComboBanner(count, isFailed = false) {
+        if (count > 0) {
+          comboBanner.textContent = `${count}連続‼️`;
+          comboBanner.style.color = isFailed ? 'var(--accent-danger)' : 'var(--accent-gold)';
+          comboBanner.classList.add('show', 'pop');
+          setTimeout(() => {
+            comboBanner.classList.remove('pop');
+          }, 160);
+        } else {
+          comboBanner.classList.remove('show', 'pop');
+        }
+      }
+
+      function clearEffects() {
+        particles = [];
+        shockwaves = [];
+        slashBursts = [];
+        splitProduceHalves = [];
+        rainDrops = [];
+      }
+
+      function selectNextProduceAndPattern() {
+        currentProduce = PRODUCE_TYPES[Math.floor(Math.random() * PRODUCE_TYPES.length)];
+        tossDirection = Math.random() < 0.5 ? -1 : 1;
+
+        // 連勝が伸びると裏拍・フェイント緩急が混ざる
+        const roll = Math.random();
+        if (comboCount >= 5 && roll < 0.34) {
+          patternMode = 'FEINT';
+          patternLabel.textContent = 'フェイント緩急';
+          stagePill.textContent = 'フェイント注意！ビートの頂点で斬れ！';
+        } else if (comboCount >= 2 && roll < 0.68) {
+          patternMode = 'OFFBEAT';
+          patternLabel.textContent = '裏拍アクセント';
+          stagePill.textContent = '裏拍リズムに注意！刃の交差を狙え！';
+        } else {
+          patternMode = 'NORMAL';
+          patternLabel.textContent = '通常ビート';
+          stagePill.textContent = '刃がビート線に重なる瞬間に斬れ！';
+        }
+
+        // BPMは連勝に応じて少しずつ上昇（最大168 BPM）
+        currentBpm = Math.min(168, BASE_BPM + comboCount * 2.5);
+        bpmVal.textContent = `${Math.round(currentBpm)} BPM`;
+      }
+
+      function spawnSplitProduce(x, y, produce, tier) {
+        const boost = tier === 'GOD' ? 1.35 : tier === 'GREAT' ? 1.15 : 1.0;
+        splitProduceHalves = [
+          {
+            x: x - 4,
+            y,
+            vx: -135 * boost,
+            vy: -210 * boost,
+            angle: -0.25,
+            vRot: -9.5,
+            side: -1,
+            alpha: 1,
+            produce
+          },
+          {
+            x: x + 4,
+            y,
+            vx: 145 * boost,
+            vy: -175 * boost,
+            angle: 0.25,
+            vRot: 10.5,
+            side: 1,
+            alpha: 1,
+            produce
+          }
+        ];
+      }
+
+      function spawnSlashBurst(x, y, w, h, tier) {
+        const isGod = tier === 'GOD';
+        const isGreat = tier === 'GREAT';
+        const count = isGod ? 6 : isGreat ? 4 : 2;
+
+        for (let i = 0; i < count; i++) {
+          const angle = -0.35 + (i - (count - 1) / 2) * 0.28 + (Math.random() * 0.1 - 0.05);
+          const len = (isGod ? 240 : isGreat ? 180 : 130) + Math.random() * 40;
+          slashBursts.push({
+            x: x + (Math.random() * 24 - 12),
+            y: y + (Math.random() * 16 - 8),
+            angle,
+            len,
+            width: isGod ? 15 : isGreat ? 10 : 6,
+            alpha: 1,
+            decay: isGod ? 1.8 : isGreat ? 2.2 : 2.6,
+            color: isGod ? (i % 2 === 0 ? '#ffffff' : '#fbbf24') : isGreat ? '#38bdf8' : '#34d399',
+            glow: isGod ? '#f472b6' : isGreat ? '#38bdf8' : '#34d399'
+          });
+        }
+      }
+
+      function spawnSuccessParticles(x, y, produce, tier) {
+        const isGod = tier === 'GOD';
+        const isGreat = tier === 'GREAT';
+        const colors = isGod
+          ? ['#fbbf24', '#34d399', '#f472b6', '#60a5fa', produce.body, produce.inner]
+          : isGreat
+          ? ['#38bdf8', '#a5f3fc', '#fbbf24', produce.body]
+          : ['#34d399', produce.body, produce.inner];
+
+        const count = isGod ? 75 : isGreat ? 45 : 24;
+
+        shockwaves.push({
+          x,
+          y,
+          radius: 8,
+          maxRadius: isGod ? 220 : isGreat ? 165 : 115,
+          alpha: 1,
+          color: isGod ? '#fbbf24' : isGreat ? '#38bdf8' : '#34d399'
+        });
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (isGod ? 165 : isGreat ? 120 : 80) + Math.random() * (isGod ? 320 : 200);
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (isGod ? 95 : 50),
+            size: (isGod ? 5 : 3.8) + Math.random() * (isGod ? 6 : 3.5),
+            color: pickRandom(colors),
+            alpha: 1,
+            gravity: 560,
+            isCoin: isGod && Math.random() < 0.35,
+            rot: Math.random() * Math.PI
+          });
+        }
+      }
+
+      function spawnRain() {
+        rainDrops = [];
+        const w = stageWrapper.clientWidth;
+        const h = stageWrapper.clientHeight;
+        for (let i = 0; i < 40; i++) {
+          rainDrops.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            len: 12 + Math.random() * 12,
+            speed: 380 + Math.random() * 220
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = stageWrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function triggerFlash(color, duration = 240) {
+        flashLayer.style.backgroundColor = color;
+        flashLayer.style.transition = 'none';
+        flashLayer.style.opacity = '0.65';
+        requestAnimationFrame(() => {
+          flashLayer.style.transition = `opacity ${duration}ms ease-out`;
+          flashLayer.style.opacity = '0';
+        });
+      }
+
+      function startRound() {
+        ensureAudio();
+        playStartSound();
+
+        clearEffects();
+        state = STATE.RUNNING;
+        hasSlicedThisBeat = false;
+        beatPhase = 0.05;
+        slashAnimTimer = 0;
+        selectNextProduceAndPattern();
+
+        stateBadge.textContent = 'ACTIVE';
+        statusMsg.innerHTML = '刃がビート線に重なる瞬間に <span>タップ / SPACE</span> で斬れ！';
+        resultOverlay.classList.remove('show');
+        gameContainer.classList.remove('shake');
+        updateComboBanner(comboCount, false);
+
+        actionBtn.textContent = '🔪 斬る！！';
+        actionBtn.className = 'action-btn armed';
+
+        startBgmScheduler();
+      }
+
+      function getCurrentDiffMs() {
+        // beatPhase === 0.5 が理想の打点
+        const beatDurationSec = 60 / currentBpm;
+        const deltaPhase = Math.abs(beatPhase - 0.5);
+        return deltaPhase * beatDurationSec * 1000;
+      }
+
+      function executeSlice() {
+        if (state !== STATE.RUNNING || hasSlicedThisBeat) return;
+        hasSlicedThisBeat = true;
+
+        const w = stageWrapper.clientWidth;
+        const h = stageWrapper.clientHeight;
+        const hitLineY = h * 0.44;
+        const centerX = w * 0.5;
+        const diffMs = getCurrentDiffMs();
+
+        slashAnimTimer = 1.0;
+
+        if (diffMs <= OK_MS) {
+          let tier = 'OK';
+          if (diffMs <= GOD_MS) {
+            tier = 'GOD';
+          } else if (diffMs <= GREAT_MS) {
+            tier = 'GREAT';
+          }
+          lastTier = tier;
+
+          comboCount += 1;
+          shell.updateStreak(comboCount);
+          updateComboBanner(comboCount, false);
+
+          if (typeof shell.vibrateSuccess === 'function') {
+            shell.vibrateSuccess(tier === 'GOD' || comboCount >= 3);
+          }
+
+          playSliceSound(tier, comboCount);
+          spawnSplitProduce(centerX, hitLineY, currentProduce, tier);
+          spawnSlashBurst(centerX, hitLineY, w, h, tier);
+          spawnSuccessParticles(centerX, hitLineY, currentProduce, tier);
+
+          if (tier === 'GOD') {
+            triggerFlash('#fbbf24', 360);
+            rankStamp.textContent = 'GOD BEAT!!';
+            rankStamp.className = 'rank-stamp rank-god';
+            resultRoast.textContent = pickRandom(GOD_COMMENTS);
+          } else if (tier === 'GREAT') {
+            triggerFlash('#38bdf8', 280);
+            rankStamp.textContent = 'GREAT!!';
+            rankStamp.className = 'rank-stamp rank-great';
+            resultRoast.textContent = pickRandom(GREAT_COMMENTS);
+          } else {
+            triggerFlash('#34d399', 220);
+            rankStamp.textContent = 'SLICE!!';
+            rankStamp.className = 'rank-stamp rank-ok';
+            resultRoast.textContent = pickRandom(OK_COMMENTS);
+          }
+
+          resultDistance.textContent = `${currentProduce.name} 両断（ズレ ${Math.round(diffMs)}ms）`;
+          resultRoast.className = 'result-roast';
+          stateBadge.textContent = tier;
+          statusMsg.innerHTML = `<span>${comboCount}連続‼️</span> ${currentProduce.name}を音ハメ撃破（<span>${Math.round(currentBpm)} BPM</span>）`;
+
+          gameContainer.classList.remove('shake');
+          void gameContainer.offsetWidth;
+          gameContainer.classList.add('shake');
+
+          // 次の野菜を次のビートへ向けて準備
+          setTimeout(() => {
+            if (state === STATE.RUNNING) {
+              hasSlicedThisBeat = false;
+              beatPhase = 0;
+              selectNextProduceAndPattern();
+            }
+          }, 140);
+        } else {
+          const isEarly = beatPhase < 0.5;
+          const roast = patternMode === 'FEINT'
+            ? pickRandom(FEINT_ROASTS)
+            : (isEarly ? pickRandom(EARLY_ROASTS) : pickRandom(LATE_ROASTS));
+          handleFail(roast, isEarly ? 'TOO EARLY' : 'MISS BEAT', Math.round(diffMs));
+        }
+      }
+
+      function handleFail(roastText, stampText, diffMs) {
+        const lostStreak = comboCount;
+        state = STATE.RESULT;
+        stopBgmScheduler();
+
+        comboCount = 0;
+        currentBpm = BASE_BPM;
+        bpmVal.textContent = `${BASE_BPM} BPM`;
+        shell.updateStreak(0);
+        updateComboBanner(lostStreak, true);
+
+        playFailSound();
+        triggerFlash('#f43f5e', 280);
+        spawnRain();
+
+        gameContainer.classList.remove('shake');
+        void gameContainer.offsetWidth;
+        gameContainer.classList.add('shake');
+
+        rankStamp.textContent = stampText;
+        rankStamp.className = 'rank-stamp rank-fail';
+        resultDistance.textContent = `${currentProduce.name} 失敗（ズレ ${diffMs}ms）`;
+        resultRoast.textContent = roastText;
+        resultRoast.className = 'result-roast fail';
+        resultOverlay.classList.add('show');
+
+        stateBadge.textContent = 'MISS';
+        statusMsg.innerHTML = `<span class="danger">${lostStreak}連続‼️</span> で終了！次の勝負へで <span>120 BPM</span> から再戦。`;
+
+        actionBtn.textContent = '次の勝負へ';
+        actionBtn.className = 'action-btn retry';
+      }
+
+      function handlePrimaryAction() {
+        if (state === STATE.IDLE || state === STATE.RESULT) {
+          startRound();
+        } else if (state === STATE.RUNNING) {
+          executeSlice();
+        }
+      }
+
+      actionBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        handlePrimaryAction();
+      });
+
+      stageWrapper.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handlePrimaryAction();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          if (e.repeat) return;
+          e.preventDefault();
+          handlePrimaryAction();
+        }
+      });
+
+      // =========================================================================
+      // 描画（放り投げられる野菜・往復する刃・ビート判定ライン）
+      // =========================================================================
+      function drawProduceItem(x, y, radius, angle, produce, clipSide = 0, isLight = false) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        if (clipSide !== 0) {
+          ctx.beginPath();
+          if (clipSide < 0) {
+            ctx.rect(-radius * 1.8, -radius * 1.8, radius * 1.8, radius * 3.6);
+          } else {
+            ctx.rect(0, -radius * 1.8, radius * 1.8, radius * 3.6);
+          }
+          ctx.clip();
+        }
+
+        ctx.rotate(angle);
+
+        // ヘタ／葉っぱ
+        ctx.fillStyle = produce.leaf;
+        ctx.beginPath();
+        ctx.ellipse(0, -radius * 0.92, radius * 0.35, radius * 0.16, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 本体
+        ctx.fillStyle = produce.body;
+        ctx.beginPath();
+        if (produce.shape === 'carrot') {
+          ctx.moveTo(-radius * 0.65, -radius * 0.75);
+          ctx.lineTo(radius * 0.65, -radius * 0.75);
+          ctx.lineTo(0, radius * 1.15);
+          ctx.closePath();
+        } else if (produce.shape === 'oval') {
+          ctx.ellipse(0, 0, radius * 0.85, radius * 1.08, 0, 0, Math.PI * 2);
+        } else {
+          ctx.arc(0, 0, radius * 0.95, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        // 光沢ハイライト
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.beginPath();
+        ctx.arc(-radius * 0.3, -radius * 0.3, radius * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 断面（分割時）
+        if (clipSide !== 0) {
+          ctx.fillStyle = produce.inner;
+          ctx.fillRect(-3, -radius * 0.9, 6, radius * 1.8);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, -radius * 0.95);
+          ctx.lineTo(0, radius * 0.95);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function draw往復Blade(w, hitLineY, swing, animProg, tier, isLight) {
+        ctx.save();
+        // 左右に往復する刃のX座標
+        const bladeX = w * 0.5 + swing * (w * 0.34);
+        const bladeY = hitLineY;
+
+        // 刃の軌跡レール
+        ctx.strokeStyle = isLight ? 'rgba(180, 83, 9, 0.22)' : 'rgba(251, 191, 36, 0.20)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.14, bladeY);
+        ctx.lineTo(w * 0.86, bladeY);
+        ctx.stroke();
+
+        // 中央のビート打点マーカー
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, bladeY - 26);
+        ctx.lineTo(w * 0.5, bladeY + 26);
+        ctx.stroke();
+
+        // 斬撃フラッシュ時の刃拡大
+        const scale = animProg > 0 ? 1 + animProg * 0.35 : 1;
+        ctx.translate(bladeX, bladeY);
+        ctx.scale(scale, scale);
+
+        const glowColor = tier === 'GOD' ? '#fbbf24' : tier === 'GREAT' ? '#38bdf8' : '#34d399';
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = animProg > 0 ? 22 : 10;
+
+        // 包丁／ブレード本体
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(-36, -5);
+        ctx.lineTo(28, -7);
+        ctx.lineTo(38, 0);
+        ctx.lineTo(28, 6);
+        ctx.lineTo(-36, 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // 刃先の輝き
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-34, 4);
+        ctx.lineTo(36, 0);
+        ctx.stroke();
+
+        // 柄（グリップ）
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(-52, -4, 16, 8);
+
+        ctx.restore();
+      }
+
+      function updateAndRender(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+        lastTimestamp = timestamp;
+        elapsedTime += dt;
+
+        const w = stageWrapper.clientWidth;
+        const h = stageWrapper.clientHeight;
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+        const beatDurationSec = 60 / currentBpm;
+        let effectiveRate = 1 / beatDurationSec;
+
+        // フェイント緩急：拍の序盤はタメて中盤で加速
+        if (state === STATE.RUNNING && patternMode === 'FEINT') {
+          if (beatPhase < 0.35) {
+            effectiveRate *= 0.65;
+          } else {
+            effectiveRate *= 1.38;
+          }
+        }
+
+        if (state === STATE.RUNNING) {
+          beatPhase += effectiveRate * dt;
+          if (beatPhase > 1.38 && !hasSlicedThisBeat) {
+            handleFail(pickRandom(LATE_ROASTS), 'MISSED BEAT', Math.round((beatPhase - 0.5) * beatDurationSec * 1000));
+          }
+        } else if (state === STATE.IDLE) {
+          beatPhase = (beatPhase + (1 / 1.0) * dt) % 1.0;
+        }
+
+        // 刃は beatPhase === 0.5 で中央（0）を通過して往復
+        bladeSwing = Math.sin((beatPhase - 0.5) * Math.PI * 2);
+
+        if (slashAnimTimer > 0) {
+          slashAnimTimer = Math.max(0, slashAnimTimer - dt * 2.2);
+        }
+
+        ctx.fillStyle = isLight ? '#f5efe6' : '#16110c';
+        ctx.fillRect(0, 0, w, h);
+
+        const hitLineY = h * 0.44;
+        const launchY = h - 22;
+        const centerX = w * 0.5;
+
+        // ビート到達の視覚パルス（0.5 に近づくほど中央リングが光る）
+        const proximity = Math.max(0, 1 - Math.abs(beatPhase - 0.5) * 3.5);
+        if (proximity > 0.02) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(251, 191, 36, ${proximity * 0.65})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(centerX, hitLineY, 22 + (1 - proximity) * 26, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        draw往復Blade(w, hitLineY, bladeSwing, slashAnimTimer, lastTier, isLight);
+
+        // 下から放り投げられる野菜（放物線アニメーション）
+        // beatPhase 0.0 → 0.5 で hitLineY に到達し、0.5 → 1.0 で落下
+        if (!hasSlicedThisBeat && splitProduceHalves.length === 0) {
+          const arcT = Math.min(1.35, beatPhase * 2); // 0.5拍で 1.0（頂点＝hitLineY）
+          const parabolaY = 1 - Math.pow(arcT - 1, 2); // 頂点 1.0 で hitLineY、0.0 で launchY
+          const prodY = launchY - parabolaY * (launchY - hitLineY);
+          const prodX = centerX + tossDirection * Math.sin(arcT * Math.PI) * (w * 0.14);
+          const prodAngle = arcT * Math.PI * 1.4 * tossDirection;
+
+          drawProduceItem(prodX, prodY, 22, prodAngle, currentProduce, 0, isLight);
+        }
+
+        // 斬られた野菜の左右分裂アニメーション
+        for (let i = splitProduceHalves.length - 1; i >= 0; i--) {
+          const half = splitProduceHalves[i];
+          half.x += half.vx * dt;
+          half.y += half.vy * dt;
+          half.vy += 560 * dt;
+          half.angle += half.vRot * dt;
+          half.alpha -= dt * 1.7;
+
+          if (half.alpha <= 0 || half.y > h + 24) {
+            splitProduceHalves.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, half.alpha);
+          drawProduceItem(half.x, half.y, 22, half.angle, half.produce, half.side, isLight);
+          ctx.restore();
+        }
+
+        // 斬撃バースト
+        for (let i = slashBursts.length - 1; i >= 0; i--) {
+          const sb = slashBursts[i];
+          sb.alpha -= dt * sb.decay;
+          if (sb.alpha <= 0) {
+            slashBursts.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sb.alpha);
+          ctx.translate(sb.x, sb.y);
+          ctx.rotate(sb.angle);
+          ctx.shadowColor = sb.glow;
+          ctx.shadowBlur = 20;
+          const halfLen = sb.len * 0.5;
+          const halfW = (sb.width * 0.5) * sb.alpha;
+          ctx.fillStyle = sb.color;
+          ctx.beginPath();
+          ctx.moveTo(-halfLen, 0);
+          ctx.quadraticCurveTo(0, -halfW, halfLen, 0);
+          ctx.quadraticCurveTo(0, halfW, -halfLen, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 衝撃波
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.radius += (sw.maxRadius - sw.radius) * 11 * dt;
+          sw.alpha -= dt * 2.2;
+          if (sw.alpha <= 0) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // パーティクル
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += p.gravity * dt;
+          p.rot += 7.5 * dt;
+          p.alpha -= dt * 1.6;
+          if (p.alpha <= 0 || p.y > h + 12) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.isCoin) {
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size, p.size * 0.65, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          }
+          ctx.restore();
+        }
+
+        // 失敗時の暗転＆雨粒
+        if (state === STATE.RESULT && comboCount === 0 && rainDrops.length > 0) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.lineWidth = 1.5;
+          for (const drop of rainDrops) {
+            drop.y += drop.speed * dt;
+            if (drop.y > h) drop.y = -drop.len;
+            ctx.beginPath();
+            ctx.moveTo(drop.x, drop.y);
+            ctx.lineTo(drop.x - 3, drop.y + drop.len);
+            ctx.stroke();
+          }
+        }
+
+        requestAnimationFrame(updateAndRender);
+      }
+
+      requestAnimationFrame(updateAndRender);
+    })();
+  </script>
+</body>
+</html>
