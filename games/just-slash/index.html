@@ -164,7 +164,7 @@
       padding: 0 2px;
     }
 
-    /* メインステージ（参考のビールゲーム同様に縦長で上余白を圧縮） */
+    /* メインステージ */
     .stage-wrapper {
       width: 100%;
       aspect-ratio: 4 / 3.6;
@@ -647,9 +647,10 @@
         return arr[Math.floor(Math.random() * arr.length)];
       }
 
-      function updateComboBanner(count) {
+      function updateComboBanner(count, isFailed = false) {
         if (count > 0) {
           comboBanner.textContent = `${count}連続‼️`;
+          comboBanner.style.color = isFailed ? 'var(--accent-danger)' : 'var(--accent-gold)';
           comboBanner.classList.add('show', 'pop');
           setTimeout(() => {
             comboBanner.classList.remove('pop');
@@ -845,6 +846,7 @@
         statusMsg.innerHTML = '手裏剣を <span>0.00m 〜 2.0m</span> の間で斬り落とせ。';
         resultOverlay.classList.remove('show');
         gameContainer.classList.remove('shake');
+        updateComboBanner(comboCount, false);
 
         actionBtn.textContent = '⚔️ 斬る！！';
         actionBtn.className = 'action-btn armed';
@@ -877,7 +879,7 @@
 
           comboCount += 1;
           shell.updateStreak(comboCount);
-          updateComboBanner(comboCount);
+          updateComboBanner(comboCount, false);
 
           if (typeof shell.vibrateSuccess === 'function') {
             shell.vibrateSuccess(tier === 'GOD' || comboCount >= 3);
@@ -946,7 +948,8 @@
 
         nextSpeedMultiplier = 1.00;
         shell.updateStreak(0);
-        updateComboBanner(0);
+        // 失敗時も「次の勝負へ」を押すまでは到達した連続数を表示したままにする
+        updateComboBanner(lostStreak, true);
 
         playFailSound();
         triggerFlash('#f43f5e', 280);
@@ -1288,7 +1291,6 @@
         ctx.fillStyle = isLight ? '#f5efe6' : '#16110c';
         ctx.fillRect(0, 0, w, h);
 
-        // 参考のビールゲームのように侍の上の無駄スペースを詰めた縦位置
         const lineX = w * 0.25;
         const groundY = h - 18;
         const zoneTopY = 58;
@@ -1328,7 +1330,6 @@
         ctx.lineTo(w - 16, groundY);
         ctx.stroke();
 
-        // 距離表記は 2.0m のみ
         ctx.font = '800 11px "JetBrains Mono", monospace';
         ctx.fillStyle = isLight ? '#059669' : '#34d399';
         ctx.textAlign = 'center';
@@ -1343,15 +1344,21 @@
         const isInZone = currentDistM <= OK_THRESHOLD_M && currentDistM >= 0;
 
         if (splitHalves.length > 0) {
-          for (const half of splitHalves) {
+          for (let i = splitHalves.length - 1; i >= 0; i--) {
+            const half = splitHalves[i];
             half.x += half.vx * dt;
             half.y += half.vy * dt;
             half.vy += 580 * dt;
             half.angle += half.vRot * dt;
-            half.alpha = Math.max(0, half.alpha - dt * 1.1);
+            half.alpha -= dt * 1.6;
+
+            if (half.alpha <= 0 || half.y > groundY + 24) {
+              splitHalves.splice(i, 1);
+              continue;
+            }
 
             ctx.save();
-            ctx.globalAlpha = half.alpha;
+            ctx.globalAlpha = Math.max(0, half.alpha);
             drawShuriken(half.x, half.y, shurikenRadius, half.angle, true, isLight, half.side);
             ctx.restore();
           }
@@ -1440,9 +1447,9 @@
           p.y += p.vy * dt;
           p.vy += p.gravity * dt;
           p.rot += 7.5 * dt;
-          p.alpha -= dt * 1.1;
+          p.alpha -= dt * 1.4;
 
-          if (p.alpha <= 0) {
+          if (p.alpha <= 0 || p.y > groundY + 12) {
             particles.splice(i, 1);
             continue;
           }
@@ -1470,7 +1477,7 @@
           ctx.lineWidth = 1.5;
           for (const drop of rainDrops) {
             drop.y += drop.speed * dt;
-            if (drop.y > h) drop.y = -drop.len;
+            if (drop.y > groundY) drop.y = zoneTopY;
             ctx.beginPath();
             ctx.moveTo(drop.x, drop.y);
             ctx.lineTo(drop.x - 3, drop.y + drop.len);
