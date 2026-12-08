@@ -180,6 +180,8 @@
       grid-template-columns: repeat(5, 1fr);
       grid-template-rows: repeat(5, 1fr);
       gap: 3px;
+      position: relative;
+      z-index: 1;
     }
 
     .board-grid.solved-seamless {
@@ -252,16 +254,26 @@
       opacity: 0;
     }
 
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
     .overlay-banner {
       position: absolute;
       inset: 8px;
       border-radius: 14px;
-      background: rgba(17, 13, 9, 0.78);
+      background: rgba(17, 13, 9, 0.72);
+      backdrop-filter: blur(2px);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 9px;
       padding: 16px;
       text-align: center;
       z-index: 6;
@@ -269,25 +281,34 @@
 
     .overlay-banner.show {
       display: flex;
+      animation: bannerPopIn 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.25);
+    }
+
+    @keyframes bannerPopIn {
+      0% { opacity: 0; transform: scale(0.76); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
     .banner-title {
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 900;
-      padding: 5px 14px;
-      border-radius: 10px;
+      padding: 6px 16px;
+      border-radius: 12px;
+      letter-spacing: 0.04em;
     }
 
     .banner-title.god {
       color: #fff;
       background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6, #10b981);
       background-size: 300% 300%;
-      animation: rainbowShift 1.2s linear infinite;
+      animation: rainbowShift 1.1s linear infinite;
+      box-shadow: 0 0 26px rgba(251, 191, 36, 0.75);
     }
 
     .banner-title.clear {
       color: #064e3b;
-      background: var(--accent-emerald);
+      background: linear-gradient(135deg, #34d399, #fbbf24);
+      box-shadow: 0 0 22px rgba(52, 211, 153, 0.65);
     }
 
     .banner-title.fail {
@@ -296,7 +317,7 @@
     }
 
     .banner-sub {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       color: #f8fafc;
     }
@@ -306,6 +327,104 @@
       font-weight: 800;
       color: var(--accent-gold);
       max-width: 92%;
+    }
+
+    .view-art-btn {
+      margin-top: 2px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid #fbbf24;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .view-art-btn:active {
+      transform: scale(0.96);
+    }
+
+    .view-art-btn:hover {
+      background: rgba(251, 191, 36, 0.3);
+    }
+
+    /* 完成した絵を見るモーダル */
+    .art-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 80;
+    }
+
+    .art-modal.open {
+      display: flex;
+    }
+
+    .art-modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .art-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--accent-gold);
+    }
+
+    .art-modal-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .art-modal-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-line);
+      background: var(--bg-panel);
+    }
+
+    .art-modal-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .art-modal-caption {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: center;
     }
 
     @keyframes rainbowShift {
@@ -422,6 +541,20 @@
   <div id="flashLayer" class="flash-layer"></div>
   <input type="file" id="imageUploadInput" accept="image/*" style="display:none;" />
 
+  <!-- 完成した絵を見るモーダル -->
+  <div class="art-modal" id="artModal" role="dialog" aria-modal="true" aria-labelledby="artModalTitle">
+    <div class="art-modal-card">
+      <div class="art-modal-head">
+        <span id="artModalTitle">🖼️ 完成した絵（1枚絵）</span>
+        <button type="button" class="art-modal-close" id="closeArtModalBtn">閉じる</button>
+      </div>
+      <div class="art-modal-img-wrap">
+        <img id="artModalImg" alt="完成した1枚絵" />
+      </div>
+      <div class="art-modal-caption" id="artModalCaption"></div>
+    </div>
+  </div>
+
   <main class="game-container" id="gameContainer">
     <div class="top-cards">
       <div class="info-card">
@@ -439,29 +572,31 @@
     </div>
 
     <div class="toolbar-row">
-      <button class="mini-btn" id="uploadBtn">🖼️ 1枚絵をUP</button>
-      <button class="mini-btn" id="resetImgBtn" style="display:none;">🐾 動物絵に戻す</button>
+      <button class="mini-btn" id="uploadBtn">🖼️ 画像をUP</button>
+      <button class="mini-btn" id="resetImgBtn" style="display:none;">🐾 動物に戻す</button>
       <button class="mini-btn mono" id="movesVal">手数: 0</button>
     </div>
 
     <div class="stage-wrapper" id="stageWrapper">
       <div class="board-grid" id="boardGrid"></div>
+      <canvas id="fxCanvas"></canvas>
       <div class="overlay-banner" id="overlayBanner">
         <div class="banner-title clear" id="bannerTitle">CLEAR!!</div>
         <div class="banner-sub mono" id="bannerSub">クリアタイム 14.2s</div>
-        <div class="banner-roast" id="bannerRoast">神の指先！！1枚の絵が完成した！！</div>
+        <div class="banner-roast" id="bannerRoast">神の指先！！1枚の絵が完璧に合体！！</div>
+        <button type="button" class="view-art-btn" id="viewArtBtn">🖼️ 完成した絵を見る</button>
       </div>
     </div>
 
     <div class="action-row">
-      <button class="action-btn" id="shuffleBtn">🔀 シャッフル / 次の1枚絵</button>
+      <button class="action-btn" id="shuffleBtn">🔀 シャッフル / 次の絵</button>
       <button class="giveup-btn" id="giveupBtn">投了</button>
     </div>
 
     <div class="bottom-status">
       <div class="status-top">
         <span class="status-badge mono" id="stateBadge">PLAYING</span>
-        <span id="modeLabel">絵柄: どうぶつ 1枚絵</span>
+        <span id="modeLabel">絵柄: どうぶつ写真（Unsplash / Google検索）</span>
       </div>
       <div class="status-msg" id="statusMsg">
         5×5ピースを並べて <span>1枚の絵</span> を完成させろ！
@@ -478,15 +613,31 @@
       const BEST_TIME_KEY = 'animal-slide-5x5_best_sec_v1';
       const CUSTOM_IMG_KEY = 'animal-slide-5x5_custom_img_v1';
 
+      // Google 検索等でヒットする公開動物写真（Unsplash ソースURL／フォールバック生成）
+      const ANIMAL_PHOTO_PRESETS = [
+        {
+          label: 'キツネ（Unsplash）',
+          url: 'https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=600&h=600&q=80'
+        },
+        {
+          label: 'レッサーパンダ（Unsplash）',
+          url: 'https://images.unsplash.com/photo-1589656966895-2f33e7653819?auto=format&fit=crop&w=600&h=600&q=80'
+        },
+        {
+          label: 'フクロウ（Unsplash）',
+          url: 'https://images.unsplash.com/photo-1543549790-8b5f4a283c37?auto=format&fit=crop&w=600&h=600&q=80'
+        }
+      ];
+
       const GOD_COMMENTS = [
-        '神の指先！！1枚の動物イラストが完璧に合体！！',
-        '天才かよ！！バラバラのピースを瞬時に1枚絵へ！！',
-        '最高すぎ！！見事すぎる5×5パズルさばき！！'
+        '神の指先！！1枚の動物写真が瞬時に合体！！',
+        '天才かよ！！このスピードで5×5完成はバケモン！！',
+        '最高すぎ！！鳥肌モノの超絶パズルさばき！！'
       ];
 
       const CLEAR_COMMENTS = [
         'クリア！！1枚の絵がビシッと完成した！！',
-        'ナイスパズル！！次の1枚絵もテンポよくいこう！',
+        'ナイスパズル！！次の絵もテンポよくいこう！',
         '見事な整頓！！連続記録と秒数を伸ばせ！'
       ];
 
@@ -497,6 +648,9 @@
       ];
 
       const boardGrid = document.getElementById('boardGrid');
+      const stageWrapper = document.getElementById('stageWrapper');
+      const fxCanvas = document.getElementById('fxCanvas');
+      const fxCtx = fxCanvas.getContext('2d');
       const gameContainer = document.getElementById('gameContainer');
       const flashLayer = document.getElementById('flashLayer');
       const imageUploadInput = document.getElementById('imageUploadInput');
@@ -505,6 +659,12 @@
       const resetImgBtn = document.getElementById('resetImgBtn');
       const shuffleBtn = document.getElementById('shuffleBtn');
       const giveupBtn = document.getElementById('giveupBtn');
+      const viewArtBtn = document.getElementById('viewArtBtn');
+
+      const artModal = document.getElementById('artModal');
+      const artModalImg = document.getElementById('artModalImg');
+      const artModalCaption = document.getElementById('artModalCaption');
+      const closeArtModalBtn = document.getElementById('closeArtModalBtn');
 
       const timerVal = document.getElementById('timerVal');
       const streakSecVal = document.getElementById('streakSecVal');
@@ -523,130 +683,6 @@
         shell.preventMagnifierOnHold(boardGrid);
         shell.preventMagnifierOnHold(shuffleBtn);
         shell.preventMagnifierOnHold(uploadBtn);
-      }
-
-      // =========================================================================
-      // デフォルト「1枚の動物イラスト」をオフscreen Canvasで生成（500x500）
-      // =========================================================================
-      const ANIMAL_THEMES = [
-        { name: 'キツネ', skyTop: '#3b2412', skyBot: '#d97706', fur: '#f97316', furDark: '#c2410c', earIn: '#fef08a', cheek: '#fb7185' },
-        { name: 'パンダ', skyTop: '#132a24', skyBot: '#059669', fur: '#f8fafc', furDark: '#1e293b', earIn: '#475569', cheek: '#fda4af' },
-        { name: 'フクロウ', skyTop: '#1e1b4b', skyBot: '#6366f1', fur: '#a78bfa', furDark: '#5b21b6', earIn: '#fde047', cheek: '#f472b6' }
-      ];
-      let currentThemeIdx = 0;
-
-      function generateDefaultAnimalArtwork(themeIdx = 0) {
-        const theme = ANIMAL_THEMES[themeIdx % ANIMAL_THEMES.length];
-        const c = document.createElement('canvas');
-        c.width = 500;
-        c.height = 500;
-        const g = c.getContext('2d');
-
-        // 背景グラデーション
-        const grad = g.createLinearGradient(0, 0, 0, 500);
-        grad.addColorStop(0, theme.skyTop);
-        grad.addColorStop(1, theme.skyBot);
-        g.fillStyle = grad;
-        g.fillRect(0, 0, 500, 500);
-
-        // 草原の丘（1枚絵の連続感がわかる背景要素）
-        g.fillStyle = 'rgba(16, 185, 129, 0.35)';
-        g.beginPath();
-        g.ellipse(250, 485, 320, 90, 0, Math.PI, Math.PI * 2);
-        g.fill();
-
-        // 耳
-        g.fillStyle = theme.furDark;
-        g.beginPath();
-        g.moveTo(125, 195);
-        g.lineTo(155, 75);
-        g.lineTo(225, 155);
-        g.closePath();
-        g.fill();
-
-        g.beginPath();
-        g.moveTo(375, 195);
-        g.lineTo(345, 75);
-        g.lineTo(275, 155);
-        g.closePath();
-        g.fill();
-
-        // 耳の内側
-        g.fillStyle = theme.earIn;
-        g.beginPath();
-        g.moveTo(142, 182);
-        g.lineTo(161, 102);
-        g.lineTo(208, 156);
-        g.closePath();
-        g.fill();
-
-        g.beginPath();
-        g.moveTo(358, 182);
-        g.lineTo(339, 102);
-        g.lineTo(292, 156);
-        g.closePath();
-        g.fill();
-
-        // 胴体・肩
-        g.fillStyle = theme.fur;
-        g.beginPath();
-        g.ellipse(250, 420, 130, 95, 0, Math.PI, Math.PI * 2);
-        g.fill();
-
-        // 顔ベース
-        g.fillStyle = theme.fur;
-        g.beginPath();
-        g.ellipse(250, 255, 145, 122, 0, 0, Math.PI * 2);
-        g.fill();
-
-        // ほっぺ模様
-        g.fillStyle = theme.cheek;
-        g.beginPath();
-        g.ellipse(165, 285, 28, 16, 0, 0, Math.PI * 2);
-        g.ellipse(335, 285, 28, 16, 0, 0, Math.PI * 2);
-        g.fill();
-
-        // 目（白目＆瞳＆ハイライト）
-        const eyePositions = [195, 305];
-        for (const ex of eyePositions) {
-          g.fillStyle = '#ffffff';
-          g.beginPath();
-          g.arc(ex, 238, 28, 0, Math.PI * 2);
-          g.fill();
-
-          g.fillStyle = '#0f172a';
-          g.beginPath();
-          g.arc(ex, 240, 16, 0, Math.PI * 2);
-          g.fill();
-
-          g.fillStyle = '#ffffff';
-          g.beginPath();
-          g.arc(ex - 5, 234, 6, 0, Math.PI * 2);
-          g.fill();
-        }
-
-        // 鼻と口
-        g.fillStyle = '#1e293b';
-        g.beginPath();
-        g.ellipse(250, 276, 15, 10, 0, 0, Math.PI * 2);
-        g.fill();
-
-        g.strokeStyle = '#1e293b';
-        g.lineWidth = 6;
-        g.lineCap = 'round';
-        g.beginPath();
-        g.arc(232, 294, 18, 0.15 * Math.PI, 0.85 * Math.PI);
-        g.stroke();
-        g.beginPath();
-        g.arc(268, 294, 18, 0.15 * Math.PI, 0.85 * Math.PI);
-        g.stroke();
-
-        // 装飾フレームライン
-        g.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-        g.lineWidth = 8;
-        g.strokeRect(12, 12, 476, 476);
-
-        return c.toDataURL('image/png');
       }
 
       // =========================================================================
@@ -697,11 +733,11 @@
       function playClearSound(isGod, combo) {
         const semitone = Math.min(combo, 12);
         const base = 523.25 * Math.pow(1.059463, semitone);
-        playTone(base, 'triangle', 0.16, 0.2, 0);
-        playTone(base * 1.25, 'triangle', 0.18, 0.2, 0.07);
-        playTone(base * 1.5, 'triangle', 0.24, 0.22, 0.14);
+        playTone(base, 'triangle', 0.16, 0.22, 0);
+        playTone(base * 1.25, 'triangle', 0.18, 0.22, 0.07);
+        playTone(base * 1.5, 'triangle', 0.24, 0.24, 0.14);
         if (isGod) {
-          playTone(base * 2.0, 'sine', 0.42, 0.25, 0.21);
+          playTone(base * 2.0, 'sine', 0.45, 0.28, 0.21);
         }
       }
 
@@ -711,7 +747,7 @@
       }
 
       // =========================================================================
-      // パズル状態・タイマー・1枚絵分割表示
+      // パズル状態・タイマー・ダイナミック演出（衝撃波・紙吹雪・金貨）
       // =========================================================================
       const SIZE = 5;
       const TOTAL = SIZE * SIZE; // 0..23 ピース、24 が空きマス
@@ -727,7 +763,130 @@
       let streakTotalSec = 0;
       let bestClearSec = loadBestSec();
       let customImageUrl = loadCustomImage();
-      let activeArtworkUrl = customImageUrl || generateDefaultAnimalArtwork(currentThemeIdx);
+      let presetIdx = 0;
+      let activeArtworkUrl = customImageUrl || ANIMAL_PHOTO_PRESETS[0].url;
+      let activeArtworkCaption = customImageUrl ? 'アップロードした1枚絵' : ANIMAL_PHOTO_PRESETS[0].label;
+
+      let particles = [];
+      let shockwaves = [];
+
+      function resizeFxCanvas() {
+        const rect = stageWrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fxCanvas.width = rect.width * dpr;
+        fxCanvas.height = rect.height * dpr;
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeFxCanvas);
+      resizeFxCanvas();
+
+      function spawnDynamicCelebration(isGod) {
+        const w = stageWrapper.clientWidth || 340;
+        const h = stageWrapper.clientHeight || 340;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+
+        shockwaves.push({
+          x: cx,
+          y: cy,
+          radius: 14,
+          maxRadius: Math.max(w, h) * 0.72,
+          alpha: 1,
+          color: isGod ? '#fbbf24' : '#34d399'
+        });
+
+        if (isGod) {
+          shockwaves.push({
+            x: cx,
+            y: cy,
+            radius: 6,
+            maxRadius: Math.max(w, h) * 0.55,
+            alpha: 0.9,
+            color: '#f472b6'
+          });
+        }
+
+        const colors = isGod
+          ? ['#fbbf24', '#34d399', '#f472b6', '#38bdf8', '#ffffff']
+          : ['#34d399', '#fbbf24', '#38bdf8', '#a7f3d0'];
+        const count = isGod ? 95 : 55;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (isGod ? 140 : 95) + Math.random() * (isGod ? 320 : 210);
+          particles.push({
+            x: cx + (Math.random() * 40 - 20),
+            y: cy + (Math.random() * 40 - 20),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (isGod ? 110 : 65),
+            size: (isGod ? 5 : 4) + Math.random() * (isGod ? 6 : 3.5),
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            gravity: 520,
+            isCoin: isGod && Math.random() < 0.35,
+            rot: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function renderFx(now) {
+        const dt = Math.min((now - lastTick) / 1000, 0.05);
+        lastTick = now;
+
+        if (timerRunning && !isCleared) {
+          elapsedSec += dt;
+          timerVal.textContent = `${elapsedSec.toFixed(1)}s`;
+        }
+
+        const w = stageWrapper.clientWidth || 340;
+        const h = stageWrapper.clientHeight || 340;
+        fxCtx.clearRect(0, 0, w, h);
+
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.radius += (sw.maxRadius - sw.radius) * 9.5 * dt;
+          sw.alpha -= dt * 1.85;
+          if (sw.alpha <= 0) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+          fxCtx.strokeStyle = sw.color;
+          fxCtx.globalAlpha = Math.max(0, sw.alpha);
+          fxCtx.lineWidth = 4;
+          fxCtx.beginPath();
+          fxCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          fxCtx.stroke();
+          fxCtx.globalAlpha = 1;
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += p.gravity * dt;
+          p.rot += 8 * dt;
+          p.alpha -= dt * 1.25;
+          if (p.alpha <= 0 || p.y > h + 16) {
+            particles.splice(i, 1);
+            continue;
+          }
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, p.alpha);
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          fxCtx.fillStyle = p.color;
+          if (p.isCoin) {
+            fxCtx.beginPath();
+            fxCtx.ellipse(0, 0, p.size, p.size * 0.65, 0, 0, Math.PI * 2);
+            fxCtx.fill();
+          } else {
+            fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          }
+          fxCtx.restore();
+        }
+
+        requestAnimationFrame(renderFx);
+      }
 
       function loadBestSec() {
         try {
@@ -766,15 +925,17 @@
       function refreshArtworkSource() {
         if (customImageUrl) {
           activeArtworkUrl = customImageUrl;
+          activeArtworkCaption = 'アップロードした1枚絵';
           uploadBtn.classList.add('active-custom');
           resetImgBtn.style.display = 'inline-flex';
           modeLabel.textContent = '絵柄: UPした1枚絵';
         } else {
-          activeArtworkUrl = generateDefaultAnimalArtwork(currentThemeIdx);
+          const preset = ANIMAL_PHOTO_PRESETS[presetIdx % ANIMAL_PHOTO_PRESETS.length];
+          activeArtworkUrl = preset.url;
+          activeArtworkCaption = preset.label;
           uploadBtn.classList.remove('active-custom');
           resetImgBtn.style.display = 'none';
-          const themeName = ANIMAL_THEMES[currentThemeIdx % ANIMAL_THEMES.length].name;
-          modeLabel.textContent = `絵柄: ${themeName}の1枚絵`;
+          modeLabel.textContent = `絵柄: ${preset.label}`;
         }
       }
 
@@ -788,7 +949,7 @@
       function triggerFlash(color, duration = 260) {
         flashLayer.style.backgroundColor = color;
         flashLayer.style.transition = 'none';
-        flashLayer.style.opacity = '0.62';
+        flashLayer.style.opacity = '0.68';
         requestAnimationFrame(() => {
           flashLayer.style.transition = `opacity ${duration}ms ease-out`;
           flashLayer.style.opacity = '0';
@@ -810,7 +971,7 @@
         const arr = Array.from({ length: TOTAL }, (_, i) => i);
         let emptyIdx = TOTAL - 1;
         let prevEmpty = -1;
-        const shuffleSteps = 130;
+        const shuffleSteps = 120;
 
         for (let step = 0; step < shuffleSteps; step++) {
           const candidates = getNeighbors(emptyIdx).filter((idx) => idx !== prevEmpty);
@@ -837,12 +998,12 @@
         return arr[TOTAL - 1] === TOTAL - 1;
       }
 
-      function startNewPuzzle(playSoundEffect = true, cycleAnimalTheme = false) {
+      function startNewPuzzle(playSoundEffect = true, cyclePreset = false) {
         if (playSoundEffect) {
           playSlideSound();
         }
-        if (cycleAnimalTheme && !customImageUrl) {
-          currentThemeIdx = (currentThemeIdx + 1) % ANIMAL_THEMES.length;
+        if (cyclePreset && !customImageUrl) {
+          presetIdx = (presetIdx + 1) % ANIMAL_PHOTO_PRESETS.length;
         }
         refreshArtworkSource();
 
@@ -885,9 +1046,14 @@
         }
 
         playClearSound(isGod, comboCount);
-        triggerFlash(isGod ? '#fbbf24' : '#34d399', isGod ? 360 : 240);
+        triggerFlash(isGod ? '#fbbf24' : '#34d399', isGod ? 380 : 260);
+        spawnDynamicCelebration(isGod);
 
-        bannerTitle.textContent = isGod ? 'GOD SPEED!!' : '1枚絵 完成!!';
+        gameContainer.classList.remove('shake');
+        void gameContainer.offsetWidth;
+        gameContainer.classList.add('shake');
+
+        bannerTitle.textContent = isGod ? 'GOD COMPLETE!!' : '1枚絵 完成!!';
         bannerTitle.className = `banner-title ${isGod ? 'god' : 'clear'}`;
         bannerSub.textContent = `クリアタイム ${elapsedSec.toFixed(1)}s（${moves}手）`;
         const pool = isGod ? GOD_COMMENTS : CLEAR_COMMENTS;
@@ -954,7 +1120,6 @@
           btn.className = 'tile-btn';
 
           const isLastPiece = val === TOTAL - 1;
-          // 完成時は右下のピース（24番）も1枚絵の一部として表示する
           if (isLastPiece && !isCleared) {
             btn.classList.add('empty-slot');
           } else {
@@ -985,7 +1150,38 @@
         }
       }
 
+      function openArtModal() {
+        artModalImg.src = activeArtworkUrl;
+        artModalCaption.textContent = `${activeArtworkCaption}（5×5 完成ビュー）`;
+        artModal.classList.add('open');
+      }
+
+      function closeArtModal() {
+        artModal.classList.remove('open');
+      }
+
+      viewArtBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openArtModal();
+      });
+
+      closeArtModalBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        closeArtModal();
+      });
+
+      artModal.addEventListener('pointerdown', (e) => {
+        if (e.target === artModal) {
+          closeArtModal();
+        }
+      });
+
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && artModal.classList.contains('open')) {
+          closeArtModal();
+          return;
+        }
         if (!timerRunning || isCleared) return;
         const emptyIdx = tiles.indexOf(TOTAL - 1);
         const er = Math.floor(emptyIdx / SIZE);
@@ -1054,18 +1250,8 @@
         handleGiveUp();
       });
 
-      function tickTimer(now) {
-        const dt = Math.min((now - lastTick) / 1000, 0.1);
-        lastTick = now;
-        if (timerRunning && !isCleared) {
-          elapsedSec += dt;
-          timerVal.textContent = `${elapsedSec.toFixed(1)}s`;
-        }
-        requestAnimationFrame(tickTimer);
-      }
-
       startNewPuzzle(false, false);
-      requestAnimationFrame(tickTimer);
+      requestAnimationFrame(renderFx);
     })();
   </script>
 </body>
