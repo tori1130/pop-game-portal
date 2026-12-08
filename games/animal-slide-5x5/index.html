@@ -625,7 +625,7 @@
   <div class="art-modal" id="artModal" role="dialog" aria-modal="true" aria-labelledby="artModalTitle">
     <div class="art-modal-card">
       <div class="art-modal-head">
-        <span id="artModalTitle">🖼️ 完成した絵（1枚絵）</span>
+        <span id="artModalTitle">🖼️ 完成した絵</span>
         <button type="button" class="art-modal-close" id="closeArtModalBtn">閉じる</button>
       </div>
       <div class="art-modal-img-wrap">
@@ -657,18 +657,18 @@
 
       <div class="start-overlay show" id="startOverlay" role="button" tabindex="0" aria-label="タップして開始">
         <div class="start-pill">タップして開始</div>
-        <div class="start-sub" id="startSubLabel">1枚の絵を揃えて完成させよう</div>
+        <div class="start-sub" id="startSubLabel">絵を揃えて完成させよう</div>
       </div>
 
       <div class="overlay-banner" id="overlayBanner">
-        <div class="banner-title clear" id="bannerTitle">1枚絵 完成!!</div>
+        <div class="banner-title clear" id="bannerTitle">完成!!</div>
         <div class="banner-sub mono" id="bannerSub">クリアタイム 14.2s / 38手</div>
         <div class="banner-roast" id="bannerRoast">神の指先！！1枚の絵が完璧に合体！！</div>
         <button type="button" class="view-art-btn" id="viewArtBtn">🖼️ 完成した絵を見る</button>
       </div>
     </div>
 
-    <button type="button" class="shuffle-btn" id="shuffleBtn">🔀 シャッフル / 次の絵</button>
+    <button type="button" class="shuffle-btn" id="shuffleBtn">次の絵</button>
 
     <div class="size-row" role="group" aria-label="盤面サイズ選択">
       <button type="button" class="size-btn" data-size="3">3×3</button>
@@ -707,11 +707,11 @@
           url: 'https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=600&h=600&q=80'
         },
         {
-          label: 'レッサーパンダ',
+          label: 'シロクマ',
           url: 'https://images.unsplash.com/photo-1589656966895-2f33e7653819?auto=format&fit=crop&w=600&h=600&q=80'
         },
         {
-          label: 'シマウマ',
+          label: 'ネコ',
           url: 'https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&w=600&h=600&q=80'
         }
       ];
@@ -839,7 +839,7 @@
       let customImageUrl = loadCustomImage();
       let presetIdx = 0;
       let activeArtworkUrl = customImageUrl || ANIMAL_PHOTO_PRESETS[0].url;
-      let activeArtworkCaption = customImageUrl ? 'アップロードした1枚絵' : ANIMAL_PHOTO_PRESETS[0].label;
+      let activeArtworkCaption = customImageUrl ? 'アップロードした絵' : ANIMAL_PHOTO_PRESETS[0].label;
 
       let particles = [];
       let shockwaves = [];
@@ -1188,7 +1188,7 @@
         void gameContainer.offsetWidth;
         gameContainer.classList.add('shake');
 
-        bannerTitle.textContent = isGod ? 'GOD COMPLETE!!' : '1枚絵 完成!!';
+        bannerTitle.textContent = isGod ? 'GOD COMPLETE!!' : '完成!!';
         bannerTitle.className = `banner-title ${isGod ? 'god' : 'clear'}`;
         bannerSub.textContent = `${gridSize}×${gridSize} / ${elapsedSec.toFixed(1)}s / ${moves}手`;
         const pool = isGod ? GOD_COMMENTS : CLEAR_COMMENTS;
