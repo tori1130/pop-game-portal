@@ -2,143 +2,237 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>倍プッシュ・ダイス | POP GAME PORTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/game-shell.css" />
+  <script src="../../assets/game-shell.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #0b0e14;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100dvh;
+    .dice-stage {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 0 16px 88px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px;
+      gap: 14px;
     }
-    .top-bar {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-    }
-    .top-bar a { color: #cbd5e1; text-decoration: none; }
+
     .board {
       width: 100%;
-      max-width: 420px;
-      background: #141926;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
-      padding: 24px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 24px 20px;
       text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
     }
+
+    .goal-line {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .goal-line strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.35rem;
+      color: #f59e0b;
+      margin-left: 4px;
+    }
+
     .dice-face {
-      font-size: 4rem;
-      margin: 14px 0;
+      font-size: 4.5rem;
+      line-height: 1.15;
+      margin: 16px 0;
+      transition: transform 0.12s ease;
     }
+
+    .dice-face.pop {
+      transform: scale(1.16);
+    }
+
     .nums {
-      display: flex;
-      justify-content: space-around;
-      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
       font-variant-numeric: tabular-nums;
     }
-    .nums strong { font-size: 1.5rem; display: block; color: #38bdf8; }
+
+    .num-box {
+      background: var(--surface-pill);
+      border: 1px solid var(--pill-border);
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+
+    .num-box span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .num-box strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #f59e0b;
+    }
+
+    .msg {
+      background: var(--surface-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      text-align: center;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .actions {
       width: 100%;
-      max-width: 420px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    button {
-      height: 54px;
+
+    .actions button {
+      height: 56px;
       border: none;
-      border-radius: 12px;
+      border-radius: 16px;
+      font-family: 'M PLUS 1p', sans-serif;
       font-size: 1rem;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
     }
-    .roll-btn { background: #38bdf8; color: #09111a; }
-    .bank-btn { background: #22c55e; color: #07150c; }
-    .msg { font-size: 0.88rem; color: #cbd5e1; text-align: center; min-height: 28px; }
+
+    .actions button:active {
+      transform: translateY(2px);
+    }
+
+    .roll-btn {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #180f05;
+      box-shadow: 0 4px 0 #92400e;
+    }
+
+    .bank-btn {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #052e16;
+      box-shadow: 0 4px 0 #065f46;
+    }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <a href="../../index.html">← 一覧</a>
-    <span>総チップ: <strong id="bank">100</strong></span>
-  </div>
+  <main class="dice-stage">
+    <section class="board">
+      <div class="goal-line">目標合計:<strong id="goal">15</strong></div>
+      <div id="diceFace" class="dice-face">🎲</div>
+      <div class="nums">
+        <div class="num-box"><span>現在合計</span><strong id="pot">0</strong></div>
+        <div class="num-box"><span>挑戦倍率</span><strong id="odds">x1</strong></div>
+        <div class="num-box"><span>総チップ</span><strong id="bank">100</strong></div>
+      </div>
+    </section>
 
-  <div class="board">
-    <div>目標合計: <strong id="goal">15</strong></div>
-    <div id="diceFace" class="dice-face">🎲</div>
-    <div class="nums">
-      <div><span>現在合計</span><strong id="pot">0</strong></div>
-      <div><span>挑戦倍率</span><strong id="odds">x1</strong></div>
+    <div id="msg" class="msg">「1」が出たら没収！目標ピタリなら10倍だ。</div>
+
+    <div class="actions">
+      <button id="rollBtn" class="roll-btn" type="button">振る</button>
+      <button id="bankBtn" class="bank-btn" type="button">確定する</button>
     </div>
-  </div>
-
-  <div id="msg" class="msg">「1」が出たら没収！目標ピタリなら10倍だ。</div>
-
-  <div class="actions">
-    <button id="rollBtn" class="roll-btn" type="button">振る</button>
-    <button id="bankBtn" class="bank-btn" type="button">確定する</button>
-  </div>
+  </main>
 
   <script>
-    const DICE_ICONS = ['⚀','⚁','⚂','⚃','⚄','⚅'];
-    let totalChips = 100;
-    let goal = 15;
-    let pot = 0;
-    let rolls = 0;
+    (() => {
+      'use strict';
 
-    const bankEl = document.getElementById('bank');
-    const goalEl = document.getElementById('goal');
-    const potEl = document.getElementById('pot');
-    const oddsEl = document.getElementById('odds');
-    const diceFaceEl = document.getElementById('diceFace');
-    const msgEl = document.getElementById('msg');
+      const shell = window.PopGameShell.init({ streakKey: 'chicken_dice_best_streak_v1' });
+      const rollBtn = document.getElementById('rollBtn');
+      const bankBtn = document.getElementById('bankBtn');
+      shell.preventMagnifierOnHold(rollBtn);
+      shell.preventMagnifierOnHold(bankBtn);
 
-    function resetRound() {
-      goal = 12 + Math.floor(Math.random() * 9);
-      pot = 0;
-      rolls = 0;
-      goalEl.textContent = String(goal);
-      potEl.textContent = '0';
-      oddsEl.textContent = 'x1';
-    }
+      const DICE_ICONS = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+      let totalChips = 100;
+      let goal = 15;
+      let pot = 0;
+      let rolls = 0;
+      let comboCount = 0;
 
-    document.getElementById('rollBtn').addEventListener('click', () => {
-      const pip = 1 + Math.floor(Math.random() * 6);
-      diceFaceEl.textContent = DICE_ICONS[pip - 1];
-      if (pip === 1) {
-        totalChips = Math.max(0, totalChips - 20);
-        msgEl.textContent = '💀 1が出た！20チップ没収。欲張りすぎたな。';
-        bankEl.textContent = String(totalChips);
-        resetRound();
-        return;
+      const bankEl = document.getElementById('bank');
+      const goalEl = document.getElementById('goal');
+      const potEl = document.getElementById('pot');
+      const oddsEl = document.getElementById('odds');
+      const diceFaceEl = document.getElementById('diceFace');
+      const msgEl = document.getElementById('msg');
+
+      function pulseDice() {
+        diceFaceEl.classList.remove('pop');
+        void diceFaceEl.offsetWidth;
+        diceFaceEl.classList.add('pop');
       }
-      rolls += 1;
-      pot += pip;
-      const mult = pot === goal ? 10 : Math.pow(2, Math.min(4, rolls));
-      potEl.textContent = String(pot);
-      oddsEl.textContent = `x${mult}`;
-      msgEl.textContent = pot === goal
-        ? '🔥 ピタリ賞！今確定すれば10倍配当だ！'
-        : `${pip}が出た！現在の倍率 x${mult}。`;
-    });
 
-    document.getElementById('bankBtn').addEventListener('click', () => {
-      if (pot === 0) return;
-      const mult = pot === goal ? 10 : Math.pow(2, Math.min(4, rolls));
-      const gain = pot * mult;
-      totalChips += gain;
-      bankEl.textContent = String(totalChips);
-      msgEl.textContent = `💰 +${gain} チップ獲得！ナイス判断。`;
-      resetRound();
-    });
+      function resetRound() {
+        goal = 12 + Math.floor(Math.random() * 9);
+        pot = 0;
+        rolls = 0;
+        goalEl.textContent = String(goal);
+        potEl.textContent = '0';
+        oddsEl.textContent = 'x1';
+      }
+
+      rollBtn.addEventListener('click', () => {
+        const pip = 1 + Math.floor(Math.random() * 6);
+        diceFaceEl.textContent = DICE_ICONS[pip - 1];
+        pulseDice();
+
+        if (pip === 1) {
+          totalChips = Math.max(0, totalChips - 20);
+          comboCount = 0;
+          shell.updateStreak(0);
+          msgEl.textContent = '💀 1が出た！20チップ没収。欲張りすぎたな。';
+          bankEl.textContent = String(totalChips);
+          resetRound();
+          return;
+        }
+
+        rolls += 1;
+        pot += pip;
+        const mult = pot === goal ? 10 : Math.pow(2, Math.min(4, rolls));
+        potEl.textContent = String(pot);
+        oddsEl.textContent = `x${mult}`;
+        msgEl.textContent = pot === goal
+          ? '🔥 ピタリ賞！今確定すれば10倍配当だ！'
+          : `${pip}が出た！現在の倍率 x${mult}。`;
+      });
+
+      bankBtn.addEventListener('click', () => {
+        if (pot === 0) return;
+        const isExact = pot === goal;
+        const mult = isExact ? 10 : Math.pow(2, Math.min(4, rolls));
+        const gain = pot * mult;
+        totalChips += gain;
+        comboCount += 1;
+        shell.updateStreak(comboCount);
+        shell.vibrateSuccess(isExact || comboCount >= 3);
+        bankEl.textContent = String(totalChips);
+        msgEl.textContent = `💰 +${gain} チップ獲得！ナイス判断。`;
+        resetRound();
+      });
+    })();
   </script>
 </body>
 </html>
