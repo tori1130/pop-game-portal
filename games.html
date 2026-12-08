@@ -64,7 +64,7 @@
     });
     syncThemeButton();
 
-    const games = window.PortalRank.getSortedGames();
+    const games = window.PortalCatalog.getSortedGames();
     const gameGrid = document.getElementById('gameGrid');
     const searchInput = document.getElementById('searchInput');
 
@@ -74,6 +74,7 @@
         ? games.filter((g) =>
             g.title.toLowerCase().includes(q) ||
             g.tag.toLowerCase().includes(q) ||
+            (g.category || '').toLowerCase().includes(q) ||
             g.description.toLowerCase().includes(q)
           )
         : games;
@@ -84,7 +85,7 @@
       }
 
       gameGrid.innerHTML = filtered.map((g) => {
-        const badge = window.PortalRank.getRankBadge(g);
+        const badge = window.PortalCatalog.getRankBadge(g);
         return `
           <article class="game-card">
             <a href="${g.url}" class="thumb-box" style="background:${g.thumbBg};color:${g.thumbFg};">
