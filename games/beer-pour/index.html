@@ -1,27 +1,61 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>黄金比率ビール注ぎ | POP!</title>
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('pop_theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #141923;
-      --surface-2: #1c2333;
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef1f7;
+      --border: #d8dee9;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --mug-stroke: rgba(15, 23, 42, 0.65);
+      --mug-bg: rgba(15, 23, 42, 0.04);
       --gold: #fbbf24;
       --gold-dark: #d97706;
       --danger: #ef4444;
-      --success: #22c55e;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b0e14;
+      --surface: #141923;
+      --surface-2: #1e2636;
+      --border: #283246;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-text: #ffffff;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --mug-stroke: rgba(255, 255, 255, 0.68);
+      --mug-bg: rgba(255, 255, 255, 0.04);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -32,30 +66,65 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 58px 16px 88px;
-      user-select: none;
+      padding-bottom: 92px;
       overflow-x: hidden;
-      position: relative;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* 全ゲーム共通：左上 POP! トップリンク */
-    .portal-home-link {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      z-index: 60;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(20, 25, 35, 0.9);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-weight: 900;
-      font-size: 0.92rem;
-      letter-spacing: 0.03em;
+    a {
+      color: inherit;
       text-decoration: none;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ホーム画面と同じヘッダー＆「POP!」サイズ */
+    .site-header {
+      width: 100%;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      min-height: 68px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-weight: 900;
+      font-size: 1.45rem;
+      letter-spacing: 0.03em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-mini {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     /* 全ゲーム共通：右下 次のゲーム（ランダム）ボタン */
@@ -67,57 +136,35 @@
       padding: 12px 18px;
       border-radius: 999px;
       border: none;
-      background: #3b82f6;
-      color: #ffffff;
-      font-family: inherit;
+      background: var(--primary);
+      color: var(--primary-text);
       font-size: 0.92rem;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
       transition: transform 0.12s ease, filter 0.15s ease;
-    }
-
-    .portal-next-btn:hover {
-      filter: brightness(1.08);
-      transform: translateY(-2px);
     }
 
     .portal-next-btn:active {
       transform: scale(0.96);
     }
 
-    /* 右上ステータス（サウンド・連勝） */
-    .top-status {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 55;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pill-mini {
-      padding: 6px 11px;
-      border-radius: 999px;
-      background: rgba(20, 25, 35, 0.9);
-      border: 1px solid var(--border);
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: var(--text);
-      cursor: pointer;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* 数値表示（桁数変化による改行・位置ズレ完全防止） */
-    .stats-grid {
+    .game-main {
       width: 100%;
       max-width: 420px;
+      padding: 14px 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    /* 数値表示（改行・位置ズレ防止） */
+    .stats-grid {
+      width: 100%;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      z-index: 10;
     }
 
     .stat-card {
@@ -131,6 +178,7 @@
       justify-content: center;
       white-space: nowrap;
       overflow: hidden;
+      box-shadow: var(--shadow);
     }
 
     .stat-label {
@@ -147,29 +195,28 @@
       margin-top: 2px;
     }
 
-    /* ジョッキ＆ドーパミン後光エリア */
+    /* ジョッキ＆注ぎ演出エリア */
     .stage-center {
       position: relative;
       width: 100%;
-      max-width: 420px;
-      height: 280px;
+      height: 292px;
       display: grid;
       place-items: center;
-      margin: 8px 0;
+      margin: 2px 0;
     }
 
     .sunburst {
       position: absolute;
-      width: 340px;
-      height: 340px;
+      width: 350px;
+      height: 350px;
       border-radius: 50%;
       background: repeating-conic-gradient(
         from 0deg,
-        rgba(251, 191, 36, 0.32) 0deg 15deg,
-        rgba(236, 72, 153, 0.16) 15deg 30deg
+        rgba(251, 191, 36, 0.36) 0deg 14deg,
+        rgba(244, 63, 94, 0.18) 14deg 28deg
       );
-      mask-image: radial-gradient(circle, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 70%);
-      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 70%);
+      mask-image: radial-gradient(circle, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 70%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 70%);
       opacity: 0;
       pointer-events: none;
       z-index: 1;
@@ -177,18 +224,42 @@
 
     .sunburst.active {
       opacity: 1;
-      animation: spinBurst 4s linear infinite;
+      animation: spinBurst 3.6s linear infinite;
     }
 
     @keyframes spinBurst {
-      from { transform: rotate(0deg) scale(1.05); }
-      to { transform: rotate(360deg) scale(1.05); }
+      from { transform: rotate(0deg) scale(1.06); }
+      to { transform: rotate(360deg) scale(1.06); }
+    }
+
+    /* 注ぎ口ノズル */
+    .tap-nozzle {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36px;
+      height: 18px;
+      background: linear-gradient(180deg, #94a3b8, #475569);
+      border-radius: 0 0 10px 10px;
+      z-index: 9;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
     }
 
     .mug-wrapper {
       position: relative;
+      margin-top: 22px;
       z-index: 5;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mug-wrapper.pouring-vibe {
+      animation: pourJitter 0.11s infinite alternate ease-in-out;
+    }
+
+    @keyframes pourJitter {
+      0% { transform: translate(-1px, 0.5px) rotate(-0.5deg); }
+      100% { transform: translate(1px, -0.5px) rotate(0.5deg); }
     }
 
     .mug-wrapper.jackpot-zoom {
@@ -198,8 +269,8 @@
 
     @keyframes mugShake {
       0%, 100% { transform: scale(1.1) rotate(0deg); }
-      20% { transform: scale(1.14) rotate(-4deg); }
-      40% { transform: scale(1.14) rotate(4deg); }
+      20% { transform: scale(1.15) rotate(-4deg); }
+      40% { transform: scale(1.15) rotate(4deg); }
       60% { transform: scale(1.12) rotate(-2deg); }
       80% { transform: scale(1.12) rotate(2deg); }
     }
@@ -207,13 +278,13 @@
     .mug {
       position: relative;
       width: 168px;
-      height: 244px;
-      border: 4px solid rgba(255, 255, 255, 0.65);
+      height: 242px;
+      border: 4px solid var(--mug-stroke);
       border-top: none;
       border-radius: 0 0 26px 26px;
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--mug-bg);
       overflow: hidden;
-      box-shadow: inset 0 -10px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 -10px 24px rgba(0, 0, 0, 0.25);
     }
 
     .mug-handle {
@@ -222,7 +293,7 @@
       top: 48px;
       width: 28px;
       height: 124px;
-      border: 6px solid rgba(255, 255, 255, 0.55);
+      border: 6px solid var(--mug-stroke);
       border-left: none;
       border-radius: 0 20px 20px 0;
       pointer-events: none;
@@ -233,7 +304,7 @@
       left: 0;
       right: 0;
       background: rgba(34, 197, 94, 0.16);
-      border-bottom: 1px dashed rgba(34, 197, 94, 0.5);
+      border-bottom: 1px dashed rgba(34, 197, 94, 0.55);
       z-index: 4;
       pointer-events: none;
     }
@@ -255,7 +326,7 @@
       right: 0;
       bottom: 0;
       height: 0%;
-      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 45%, #b45309 100%);
       z-index: 2;
     }
 
@@ -269,37 +340,74 @@
       z-index: 3;
     }
 
-    .pour-stream {
+    /* 注ぎジェット＋波紋 */
+    .pour-jet {
       position: absolute;
-      top: -16px;
+      top: -24px;
       left: 50%;
-      width: 10px;
-      margin-left: -5px;
+      transform: translateX(-50%);
+      width: 14px;
       height: 0%;
-      background: linear-gradient(180deg, #fde68a, #f59e0b);
       opacity: 0;
       z-index: 6;
       pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 251, 235, 0.95) 0px,
+          rgba(251, 191, 36, 0.95) 8px,
+          rgba(217, 119, 6, 0.9) 16px
+        );
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
     }
 
-    .pour-stream.active {
+    .pour-jet.active {
       height: 100%;
+      opacity: 1;
+      animation: jetPulse 0.12s infinite linear;
+    }
+
+    @keyframes jetPulse {
+      0% { width: 12px; }
+      50% { width: 17px; }
+      100% { width: 12px; }
+    }
+
+    .splash-ring {
+      position: absolute;
+      left: 50%;
+      width: 28px;
+      height: 8px;
+      margin-left: -14px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      opacity: 0;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .splash-ring.active {
       opacity: 0.9;
+      animation: rippleExpand 0.45s infinite ease-out;
+    }
+
+    @keyframes rippleExpand {
+      0% { transform: scale(0.4); opacity: 0.95; }
+      100% { transform: scale(2.4); opacity: 0; }
     }
 
     /* 操作＆結果エリア */
     .bottom-panel {
       width: 100%;
-      max-width: 420px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      z-index: 10;
     }
 
     .pour-btn {
       width: 100%;
-      height: 60px;
+      height: 62px;
       border: none;
       border-radius: 16px;
       background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
@@ -309,7 +417,13 @@
       cursor: pointer;
       touch-action: none;
       box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
-      transition: transform 0.08s ease;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .pour-btn.retry-mode {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
     }
 
     .pour-btn:active {
@@ -329,17 +443,18 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      box-shadow: var(--shadow);
     }
 
     .result-card.win {
       border: 2px solid #fbbf24;
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(236, 72, 153, 0.16));
-      box-shadow: 0 0 28px rgba(251, 191, 36, 0.38);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(236, 72, 153, 0.16));
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.4);
       animation: cardPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .result-card.lose {
-      border-color: rgba(239, 68, 68, 0.55);
+      border-color: rgba(239, 68, 68, 0.6);
     }
 
     @keyframes cardPop {
@@ -360,7 +475,6 @@
       color: #ffffff;
       font-size: 0.78rem;
       font-weight: 800;
-      text-decoration: none;
     }
 
     /* 連勝特大カットイン */
@@ -397,11 +511,10 @@
       100% { opacity: 0; transform: scale(1.25) translateY(-20px); }
     }
 
-    /* 画面フラッシュ＆パーティクルCanvas */
     .flash-overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle, rgba(254, 240, 138, 0.75), rgba(251, 191, 36, 0.25));
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.8), rgba(251, 191, 36, 0.25));
       opacity: 0;
       pointer-events: none;
       z-index: 45;
@@ -427,54 +540,54 @@
   </style>
 </head>
 <body>
-  <!-- 全ゲーム共通：左上 POP! トップページリンク -->
-  <a class="portal-home-link" href="../../index.html">POP!</a>
-
-  <!-- 右上：連勝数＆サウンド切替 -->
-  <div class="top-status">
-    <span class="pill-mini">🔥 <span id="streakNum">0</span>連勝</span>
-    <button id="soundToggle" class="pill-mini" type="button">🔊 ON</button>
-  </div>
-
-  <!-- 上部ステータス（改行・位置ズレなし） -->
-  <div class="stats-grid">
-    <div class="stat-card">
-      <span class="stat-label">目標ライン（泡抜き後）</span>
-      <span id="targetVal" class="stat-value">--.-%</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-label">液体 / 泡</span>
-      <span id="currentVal" class="stat-value">0.0% / 0.0%</span>
-    </div>
-  </div>
-
-  <!-- 中央ジョッキ＆後光 -->
-  <div class="stage-center">
-    <div id="sunburst" class="sunburst"></div>
-    <div id="mugWrapper" class="mug-wrapper">
-      <div class="mug">
-        <div id="pourStream" class="pour-stream"></div>
-        <div id="safeZoneBand" class="safe-zone-band"></div>
-        <div id="targetLine" class="target-line"></div>
-        <div id="beerLiquid" class="beer-liquid"></div>
-        <div id="beerFoam" class="beer-foam"></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../index.html">POP!</a>
+      <div class="header-actions">
+        <span class="pill-mini">🔥 <span id="streakNum">0</span>連勝</span>
+        <button id="soundToggle" class="pill-mini" type="button">🔊 ON</button>
       </div>
-      <div class="mug-handle"></div>
     </div>
-  </div>
+  </header>
 
-  <!-- 下部操作＆判定結果 -->
-  <div class="bottom-panel">
-    <button id="pourBtn" class="pour-btn" type="button">長押しで注ぐ（SPACE）</button>
-    <div id="resultCard" class="result-card">
-      泡が引いたあとの液面をライン手前 <strong>-5.0% 〜 0.0%</strong> に止めろ。超えたら即アウト。
+  <main class="game-main">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">目標ライン（泡抜き後）</span>
+        <span id="targetVal" class="stat-value">--.-%</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">液体 / 泡</span>
+        <span id="currentVal" class="stat-value">0.0% / 0.0%</span>
+      </div>
     </div>
-  </div>
 
-  <!-- 全ゲーム共通：右下 次のゲーム（ランダム）ボタン -->
+    <div class="stage-center">
+      <div class="tap-nozzle"></div>
+      <div id="sunburst" class="sunburst"></div>
+      <div id="mugWrapper" class="mug-wrapper">
+        <div class="mug">
+          <div id="pourJet" class="pour-jet"></div>
+          <div id="splashRing" class="splash-ring"></div>
+          <div id="safeZoneBand" class="safe-zone-band"></div>
+          <div id="targetLine" class="target-line"></div>
+          <div id="beerLiquid" class="beer-liquid"></div>
+          <div id="beerFoam" class="beer-foam"></div>
+        </div>
+        <div class="mug-handle"></div>
+      </div>
+    </div>
+
+    <div class="bottom-panel">
+      <button id="pourBtn" class="pour-btn" type="button">長押しで注ぐ</button>
+      <div id="resultCard" class="result-card">
+        泡が引いたあとの液面をライン手前 <strong>-5.0% 〜 0.0%</strong> に止めろ。超えたら即アウト。
+      </div>
+    </div>
+  </main>
+
   <button id="nextRandomGameBtn" class="portal-next-btn" type="button">次のゲーム 🎲</button>
 
-  <!-- 演出用レイヤー -->
   <div id="flashOverlay" class="flash-overlay"></div>
   <div id="streakCutin" class="streak-cutin">
     <div id="streakCutinText" class="streak-badge-big">🔥 2連続‼️ 🔥</div>
@@ -483,7 +596,24 @@
 
   <script src="../../assets/js/catalog.js"></script>
   <script>
-    // 全ゲーム共通：右下「次のゲーム 🎲」のランダム遷移処理
+    // ホーム画面のライト/ダークモードと同期
+    function syncThemeFromPortal() {
+      try {
+        const saved = localStorage.getItem('pop_theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'pop_theme') syncThemeFromPortal();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncThemeFromPortal();
+    });
+    syncThemeFromPortal();
+
+    // 全ゲーム共通：右下「次のゲーム 🎲」
     (function setupNextRandomGame() {
       const CURRENT_GAME_ID = 'beer-pour';
       const nextBtn = document.getElementById('nextRandomGameBtn');
@@ -494,13 +624,12 @@
           return;
         }
         const picked = list[Math.floor(Math.random() * list.length)];
-        // games/beer-pour/index.html から見た相対パスへ変換
         const cleanPath = picked.url.replace(/^\.\//, '');
         window.location.href = `../../${cleanPath}`;
       });
     })();
 
-    // Web Audio API サウンドエンジン（ドーパミン直撃SE）
+    // Web Audio API サウンドエンジン
     let soundEnabled = true;
     let audioCtx = null;
 
@@ -522,7 +651,6 @@
       const now = ctx.currentTime;
       const pitchBoost = Math.min(6, streakCount - 1) * 0.5;
 
-      // 1. 808サブベース重低音ドロップ
       const sub = ctx.createOscillator();
       const subGain = ctx.createGain();
       sub.type = 'sine';
@@ -534,7 +662,6 @@
       sub.start(now);
       sub.stop(now + 0.52);
 
-      // 2. 高速コイン連打（カチャカチャカチャーン！）
       const coinCount = isGodlike ? 9 : 6;
       for (let i = 0; i < coinCount; i++) {
         const t = now + i * 0.048;
@@ -550,7 +677,6 @@
         osc.stop(t + 0.17);
       }
 
-      // 3. メジャー9th〜13th 黄金アルペジオ和音
       const chord = [523.25, 659.25, 783.99, 987.77, 1174.66, 1760.0];
       chord.forEach((freq, idx) => {
         const t = now + 0.06 + idx * 0.055;
@@ -589,10 +715,11 @@
       if (soundEnabled) ensureAudio();
     });
 
-    // パーティクル演出（紙吹雪・金貨・光のリング）
+    // エフェクトCanvas：注ぎしぶき＆成功時のクラッカー＋コイン
     const fxCanvas = document.getElementById('fxCanvas');
     const fxCtx = fxCanvas.getContext('2d');
     let particles = [];
+    let streamers = [];
     let rings = [];
 
     function resizeFx() {
@@ -602,28 +729,76 @@
     window.addEventListener('resize', resizeFx);
     resizeFx();
 
-    function spawnDopamineBurst(amount) {
+    function spawnPourSplash() {
       const cx = window.innerWidth / 2;
-      const cy = window.innerHeight * 0.44;
-      const palette = ['#fbbf24', '#f59e0b', '#ec4899', '#38bdf8', '#22c55e', '#ffffff'];
-
-      rings.push({ x: cx, y: cy, r: 16, maxR: 260, alpha: 0.95 });
-      rings.push({ x: cx, y: cy, r: 6, maxR: 190, alpha: 0.85 });
-
-      for (let i = 0; i < amount; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 3.5 + Math.random() * 11;
+      const cy = window.innerHeight * 0.42;
+      for (let i = 0; i < 4; i++) {
+        const side = Math.random() < 0.5 ? -1 : 1;
         particles.push({
-          x: cx + (Math.random() - 0.5) * 60,
-          y: cy + (Math.random() - 0.5) * 60,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 4.5,
-          size: 5 + Math.random() * 7,
+          kind: 'splash',
+          x: cx + (Math.random() - 0.5) * 20,
+          y: cy,
+          vx: side * (1.2 + Math.random() * 3.2),
+          vy: -(1.5 + Math.random() * 3.5),
+          r: 2.5 + Math.random() * 3.5,
+          color: Math.random() < 0.55 ? '#ffffff' : '#fbbf24',
+          life: 0.65
+        });
+      }
+    }
+
+    function spawnCrackerAndCoins(amount) {
+      const w = fxCanvas.width;
+      const h = fxCanvas.height;
+      const cx = w / 2;
+      const cy = h * 0.45;
+      const palette = ['#fbbf24', '#f43f5e', '#38bdf8', '#22c55e', '#a855f7', '#ffffff'];
+
+      rings.push({ x: cx, y: cy, r: 16, maxR: 280, alpha: 0.95 });
+      rings.push({ x: cx, y: cy, r: 8, maxR: 200, alpha: 0.85 });
+
+      // 左右のクラッカーから炸裂するリボン（ストリーマー）
+      const crackerSources = [
+        { x: 24, y: h * 0.72, angleBase: -0.75 },
+        { x: w - 24, y: h * 0.72, angleBase: -Math.PI + 0.75 },
+        { x: cx, y: cy, angleBase: -Math.PI / 2 }
+      ];
+
+      crackerSources.forEach((src, sIdx) => {
+        const count = sIdx === 2 ? Math.floor(amount * 0.4) : Math.floor(amount * 0.3);
+        for (let i = 0; i < count; i++) {
+          const spread = (Math.random() - 0.5) * 1.1;
+          const ang = src.angleBase + spread;
+          const spd = 7 + Math.random() * 11;
+          streamers.push({
+            x: src.x,
+            y: src.y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 2,
+            len: 14 + Math.random() * 14,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            phase: Math.random() * Math.PI * 2,
+            life: 1.25
+          });
+        }
+      });
+
+      // 輝くコイン＆紙吹雪
+      for (let i = 0; i < amount; i++) {
+        const isCoin = i % 2 === 0;
+        const angle = -Math.PI * (0.1 + Math.random() * 0.8);
+        const speed = 4.5 + Math.random() * 11.5;
+        particles.push({
+          kind: isCoin ? 'coin' : 'confetti',
+          x: cx + (Math.random() - 0.5) * 80,
+          y: cy + (Math.random() - 0.5) * 40,
+          vx: Math.cos(angle) * speed * (Math.random() < 0.5 ? 1 : -1),
+          vy: Math.sin(angle) * speed - 3.5,
+          size: isCoin ? 9 + Math.random() * 5 : 6 + Math.random() * 6,
           color: palette[Math.floor(Math.random() * palette.length)],
           rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.28,
-          isCoin: Math.random() < 0.35,
-          life: 1.0
+          vRot: (Math.random() - 0.5) * 0.32,
+          life: 1.2
         });
       }
     }
@@ -644,23 +819,59 @@
         fxCtx.restore();
       });
 
-      particles = particles.filter((p) => p.life > 0.02 && p.y < fxCanvas.height + 40);
+      streamers = streamers.filter((st) => st.life > 0.02 && st.y < fxCanvas.height + 60);
+      streamers.forEach((st) => {
+        st.phase += 0.25;
+        st.x += st.vx + Math.sin(st.phase) * 2.2;
+        st.y += st.vy;
+        st.vy += 0.22;
+        st.vx *= 0.98;
+        st.life -= 0.011;
+
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, Math.min(1, st.life));
+        fxCtx.strokeStyle = st.color;
+        fxCtx.lineWidth = 4;
+        fxCtx.lineCap = 'round';
+        fxCtx.beginPath();
+        fxCtx.moveTo(st.x, st.y);
+        fxCtx.quadraticCurveTo(
+          st.x - st.vx * 1.4 + Math.cos(st.phase) * 8,
+          st.y - st.vy * 1.4,
+          st.x - st.vx * 2.6,
+          st.y - st.vy * 2.6 + st.len
+        );
+        fxCtx.stroke();
+        fxCtx.restore();
+      });
+
+      particles = particles.filter((p) => p.life > 0.02 && p.y < fxCanvas.height + 50);
       particles.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.24;
+        p.vy += p.kind === 'splash' ? 0.18 : 0.26;
         p.vx *= 0.985;
         p.rot += p.vRot;
-        p.life -= 0.013;
+        p.life -= p.kind === 'splash' ? 0.032 : 0.012;
 
         fxCtx.save();
         fxCtx.translate(p.x, p.y);
         fxCtx.rotate(p.rot);
-        fxCtx.globalAlpha = Math.max(0, p.life);
-        if (p.isCoin) {
+        fxCtx.globalAlpha = Math.max(0, Math.min(1, p.life));
+
+        if (p.kind === 'coin') {
+          const spinWidth = Math.max(2, Math.abs(Math.cos(p.rot)) * p.size);
           fxCtx.fillStyle = '#fbbf24';
+          fxCtx.strokeStyle = '#d97706';
+          fxCtx.lineWidth = 1.5;
           fxCtx.beginPath();
-          fxCtx.ellipse(0, 0, p.size * 0.85, p.size * 0.85 * Math.abs(Math.cos(p.rot)), 0, 0, Math.PI * 2);
+          fxCtx.ellipse(0, 0, spinWidth, p.size, 0, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.stroke();
+        } else if (p.kind === 'splash') {
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, p.r, 0, Math.PI * 2);
           fxCtx.fill();
         } else {
           fxCtx.fillStyle = p.color;
@@ -677,7 +888,8 @@
     const safeZoneBandEl = document.getElementById('safeZoneBand');
     const beerLiquidEl = document.getElementById('beerLiquid');
     const beerFoamEl = document.getElementById('beerFoam');
-    const pourStreamEl = document.getElementById('pourStream');
+    const pourJetEl = document.getElementById('pourJet');
+    const splashRingEl = document.getElementById('splashRing');
     const pourBtn = document.getElementById('pourBtn');
     const resultCard = document.getElementById('resultCard');
     const streakNumEl = document.getElementById('streakNum');
@@ -708,22 +920,20 @@
     let isHolding = false;
     let isSettling = false;
     let isRoundOver = false;
+    let isWaitingRetry = false;
     let streak = 0;
-    let nextRoundTimer = null;
+    let splashAccum = 0;
     let lastTime = performance.now();
 
-    function startNewRound() {
-      if (nextRoundTimer) {
-        clearTimeout(nextRoundTimer);
-        nextRoundTimer = null;
-      }
-      // 泡込みでもコップ100%を超えない黄金レンジ（25.0%〜86.0%）
+    function initRoundState() {
       targetPct = Number((25.0 + Math.random() * 61.0).toFixed(1));
       liqPct = 0.0;
       foamPct = 0.0;
       isHolding = false;
       isSettling = false;
       isRoundOver = false;
+      isWaitingRetry = false;
+      splashAccum = 0;
 
       targetValEl.textContent = `${targetPct.toFixed(1)}%`;
       targetLineEl.style.bottom = `${targetPct}%`;
@@ -731,18 +941,25 @@
       safeZoneBandEl.style.height = `${Math.min(5.0, targetPct)}%`;
 
       sunburstEl.classList.remove('active');
-      mugWrapperEl.classList.remove('jackpot-zoom');
-      pourStreamEl.classList.remove('active');
-      pourBtn.textContent = '長押しで注ぐ（SPACE）';
+      mugWrapperEl.classList.remove('jackpot-zoom', 'pouring-vibe');
+      pourJetEl.classList.remove('active');
+      splashRingEl.classList.remove('active');
+
+      pourBtn.classList.remove('retry-mode');
+      pourBtn.textContent = '長押しで注ぐ';
+      resultCard.className = 'result-card';
+      resultCard.innerHTML = '泡が引いたあとの液面をライン手前 <strong>-5.0% 〜 0.0%</strong> に止めろ。超えたら即アウト。';
       renderLiquid();
     }
 
     function renderLiquid() {
       const total = liqPct + foamPct;
+      const clampedTotal = Math.min(100, total);
       currentValEl.textContent = `${liqPct.toFixed(1)}% / ${foamPct.toFixed(1)}%`;
       beerLiquidEl.style.height = `${Math.min(100, liqPct)}%`;
       beerFoamEl.style.bottom = `${Math.min(100, liqPct)}%`;
       beerFoamEl.style.height = `${Math.max(0, Math.min(100 - liqPct, foamPct))}%`;
+      splashRingEl.style.bottom = `${clampedTotal}%`;
 
       if (!isRoundOver && (total > 100.0 || liqPct > targetPct)) {
         concludeRound(false, true);
@@ -759,8 +976,8 @@
       void flashOverlayEl.offsetWidth;
       flashOverlayEl.classList.add('active');
 
-      const burstCount = isGodlike ? 220 : 150 + Math.min(80, streak * 20);
-      spawnDopamineBurst(burstCount);
+      const burstCount = isGodlike ? 140 : 95 + Math.min(50, streak * 15);
+      spawnCrackerAndCoins(burstCount);
       playJackpotSound(streak, isGodlike);
 
       if (streak >= 2) {
@@ -775,7 +992,11 @@
       isHolding = false;
       isSettling = false;
       isRoundOver = true;
-      pourStreamEl.classList.remove('active');
+      isWaitingRetry = true;
+
+      pourJetEl.classList.remove('active');
+      splashRingEl.classList.remove('active');
+      mugWrapperEl.classList.remove('pouring-vibe');
 
       const diff = Number((liqPct - targetPct).toFixed(1));
       const diffStr = diff > 0 ? `+${diff.toFixed(1)}%` : `${diff.toFixed(1)}%`;
@@ -806,28 +1027,33 @@
         playFailSound();
       }
 
-      pourBtn.textContent = 'もう一回（タップで即開始）';
-      nextRoundTimer = setTimeout(startNewRound, 2400);
+      // 勝手にはリセットせず「もう1回」ボタンへ変化
+      pourBtn.classList.add('retry-mode');
+      pourBtn.textContent = 'もう1回';
     }
 
     function beginPour(e) {
       if (e) e.preventDefault();
       ensureAudio();
-      if (isRoundOver) {
-        startNewRound();
-        resultCard.className = 'result-card';
-        resultCard.innerHTML = '泡が引いたあとの液面をライン手前 <strong>-5.0% 〜 0.0%</strong> に止めろ。超えたら即アウト。';
+
+      if (isWaitingRetry) {
+        initRoundState();
       }
-      if (isSettling) return;
+      if (isSettling || isRoundOver) return;
+
       isHolding = true;
-      pourStreamEl.classList.add('active');
+      pourJetEl.classList.add('active');
+      splashRingEl.classList.add('active');
+      mugWrapperEl.classList.add('pouring-vibe');
     }
 
     function releasePour() {
       if (!isHolding) return;
       isHolding = false;
       isSettling = true;
-      pourStreamEl.classList.remove('active');
+      pourJetEl.classList.remove('active');
+      splashRingEl.classList.remove('active');
+      mugWrapperEl.classList.remove('pouring-vibe');
     }
 
     pourBtn.addEventListener('pointerdown', beginPour);
@@ -852,9 +1078,13 @@
       lastTime = now;
 
       if (isHolding && !isRoundOver) {
-        // 黄金の泡比率（高ライン86%でもコップ容量100%を超えないチューニング）
         liqPct += 25.0 * dt;
         foamPct += 8.5 * dt;
+        splashAccum += dt;
+        if (splashAccum >= 0.08) {
+          splashAccum = 0;
+          spawnPourSplash();
+        }
         renderLiquid();
       } else if (isSettling && !isRoundOver) {
         if (foamPct > 0.08) {
@@ -877,7 +1107,7 @@
       requestAnimationFrame(frameLoop);
     }
 
-    startNewRound();
+    initRoundState();
     requestAnimationFrame(frameLoop);
   </script>
 </body>
