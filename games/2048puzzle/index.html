@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2048パズル | POP! GAME PORTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/game-shell.css" />
+  <script src="../../assets/js/catalog.js"></script>
+  <script src="../../assets/game-shell.js"></script>
+  <style>
+    :root {
+      --bg-base: #110d09;
+      --bg-panel: #16110c;
+      --bg-card: #1a140e;
+      --text-main: #f8fafc;
+      --text-sub: #a8a29e;
+      --accent-gold: #fbbf24;
+      --accent-amber: #d97706;
+      --accent-emerald: #34d399;
+      --accent-sky: #38bdf8;
+      --accent-danger: #f43f5e;
+      --border-line: rgba(251, 191, 36, 0.22);
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #faf6f0;
+      --bg-panel: #f5efe6;
+      --bg-card: #ffffff;
+      --text-main: #1c1917;
+      --text-sub: #57534e;
+      --accent-gold: #d97706;
+      --accent-amber: #b45309;
+      --accent-emerald: #059669;
+      --accent-sky: #0284c7;
+      --accent-danger: #e11d48;
+      --border-line: rgba(180, 83, 9, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .ad-slot-spacer {
+      display: none !important;
+      height: 0 !important;
+    }
+
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-base) !important;
+      background-image: none !important;
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 460px;
+      padding: 64px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-cards {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 14px;
+      padding: 8px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .info-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 3px;
+    }
+
+    .info-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .info-value.gold {
+      color: var(--accent-gold);
+      font-size: 21px;
+    }
+
+    .info-value.emerald {
+      color: var(--accent-emerald);
+    }
+
+    .stage-wrapper {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 360px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-line);
+      border-radius: 18px;
+      padding: 9px;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .board-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 7px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cell-tile {
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .cell-tile.empty {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px dashed rgba(251, 191, 36, 0.18);
+    }
+
+    html[data-theme="light"] .cell-tile.empty {
+      background: rgba(28, 25, 23, 0.06);
+      border-color: rgba(180, 83, 9, 0.18);
+    }
+
+    .cell-tile.pop {
+      animation: tilePop 0.16s cubic-bezier(0.18, 0.89, 0.32, 1.3);
+    }
+
+    @keyframes tilePop {
+      0% { transform: scale(0.84); }
+      100% { transform: scale(1); }
+    }
+
+    .cell-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      pointer-events: none;
+    }
+
+    .cell-tier {
+      position: absolute;
+      bottom: 4px;
+      right: 6px;
+      font-size: 9px;
+      font-weight: 800;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    /* 開始前「タップして開始」オーバーレイ */
+    .start-overlay {
+      position: absolute;
+      inset: 9px;
+      border-radius: 14px;
+      background: rgba(17, 13, 9, 0.78);
+      backdrop-filter: blur(3px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      z-index: 7;
+    }
+
+    .start-overlay.show {
+      display: flex;
+    }
+
+    .start-pill {
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #14100c;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.52);
+      animation: pulsePill 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulsePill {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .start-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #e7e5e4;
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .overlay-banner {
+      position: absolute;
+      inset: 9px;
+      border-radius: 14px;
+      background: rgba(17, 13, 9, 0.8);
+      backdrop-filter: blur(2px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
+      z-index: 6;
+    }
+
+    .overlay-banner.show {
+      display: flex;
+      animation: bannerPopIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.25);
+    }
+
+    @keyframes bannerPopIn {
+      0% { opacity: 0; transform: scale(0.78); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .banner-title {
+      font-size: 27px;
+      font-weight: 900;
+      padding: 6px 16px;
+      border-radius: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .banner-title.god {
+      color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6, #10b981);
+      background-size: 300% 300%;
+      animation: rainbowShift 1.1s linear infinite;
+      box-shadow: 0 0 26px rgba(251, 191, 36, 0.75);
+    }
+
+    .banner-title.clear {
+      color: #064e3b;
+      background: linear-gradient(135deg, #34d399, #fbbf24);
+      box-shadow: 0 0 22px rgba(52, 211, 153, 0.65);
+    }
+
+    .banner-title.fail {
+      color: #fff;
+      background: var(--accent-danger);
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.55);
+    }
+
+    .banner-sub {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .banner-roast {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      max-width: 92%;
+    }
+
+    @keyframes rainbowShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .dpad-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .dir-btn {
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border-line);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.07s ease, border-color 0.14s ease;
+    }
+
+    .dir-btn:active {
+      transform: scale(0.95);
+      border-color: var(--accent-gold);
+    }
+
+    .restart-btn {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #14100c;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      transition: transform 0.08s ease;
+    }
+
+    .restart-btn:active {
+      transform: scale(0.98);
+    }
+
+    .bottom-status {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .status-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .status-badge {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    html[data-theme="light"] .status-badge {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .status-msg {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .status-msg span {
+      color: var(--accent-emerald);
+    }
+
+    .status-msg span.danger {
+      color: var(--accent-danger);
+    }
+
+    .shake {
+      animation: shakeAnim 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-4px, 2px, 0); }
+      20%, 80% { transform: translate3d(6px, -3px, 0); }
+      30%, 50%, 70% { transform: translate3d(-7px, 3px, 0); }
+      40%, 60% { transform: translate3d(7px, -2px, 0); }
+    }
+
+    .flash-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <div id="flashLayer" class="flash-layer"></div>
+
+  <main class="game-container" id="gameContainer">
+    <div class="top-cards">
+      <div class="info-card">
+        <div class="info-label">スコア</div>
+        <div class="info-value gold mono" id="scoreVal">0</div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">ベスト</div>
+        <div class="info-value emerald mono" id="bestVal">0</div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">最大タイル</div>
+        <div class="info-value mono" id="maxTileVal">-</div>
+      </div>
+    </div>
+
+    <div class="stage-wrapper" id="stageWrapper">
+      <div class="board-grid" id="boardGrid"></div>
+      <canvas id="fxCanvas"></canvas>
+
+      <div class="start-overlay show" id="startOverlay" role="button" tabindex="0" aria-label="タップして開始">
+        <div class="start-pill">タップして開始</div>
+        <div class="start-sub">スワイプ / 矢印キー / WASD で数字を合体！</div>
+      </div>
+
+      <div class="overlay-banner" id="overlayBanner">
+        <div class="banner-title clear" id="bannerTitle">2048達成!!</div>
+        <div class="banner-sub mono" id="bannerSub">SCORE 20480</div>
+        <div class="banner-roast" id="bannerRoast">神の指先！！数字の連鎖が止まらない！！</div>
+      </div>
+    </div>
+
+    <div class="dpad-bar" aria-label="方向操作ボタン">
+      <button type="button" class="dir-btn" id="btnLeft" aria-label="左へ移動">←</button>
+      <button type="button" class="dir-btn" id="btnUp" aria-label="上へ移動">↑</button>
+      <button type="button" class="dir-btn" id="btnDown" aria-label="下へ移動">↓</button>
+      <button type="button" class="dir-btn" id="btnRight" aria-label="右へ移動">→</button>
+    </div>
+
+    <button type="button" class="restart-btn" id="restartBtn">🔄 新しいゲーム</button>
+
+    <div class="bottom-status">
+      <div class="status-top">
+        <span class="status-badge mono" id="stateBadge">READY</span>
+        <span id="streakLabel">合体連勝: 0</span>
+      </div>
+      <div class="status-msg" id="statusMsg">
+        数字が大きくなるほどタイルが濃く染まる！<span>同じ数字</span> を重ねよう。
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const shell = window.PopGameShell.init({
+        streakKey: '2048puzzle_best_streak_v1'
+      });
+
+      const BEST_SCORE_KEY = '2048puzzle_best_score_v1';
+
+      const GOD_COMMENTS = [
+        '神の指先！！濃密なビッグナンバーが次々合体！！',
+        '天才かよ！！盤面を完璧にコントロールしてる！！',
+        '最高すぎ！！この連鎖は誰も止められない！！'
+      ];
+
+      const FAIL_ROASTS = [
+        '甘すぎる！！マスを埋め尽くして詰み！！',
+        '欲張りすぎ！！角を崩したツケが来たな！',
+        '目測ガバガバ！！もう一回やり直し！！'
+      ];
+
+      const boardGrid = document.getElementById('boardGrid');
+      const stageWrapper = document.getElementById('stageWrapper');
+      const fxCanvas = document.getElementById('fxCanvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      const gameContainer = document.getElementById('gameContainer');
+      const flashLayer = document.getElementById('flashLayer');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const overlayBanner = document.getElementById('overlayBanner');
+      const bannerTitle = document.getElementById('bannerTitle');
+      const bannerSub = document.getElementById('bannerSub');
+      const bannerRoast = document.getElementById('bannerRoast');
+
+      const scoreVal = document.getElementById('scoreVal');
+      const bestVal = document.getElementById('bestVal');
+      const maxTileVal = document.getElementById('maxTileVal');
+      const stateBadge = document.getElementById('stateBadge');
+      const streakLabel = document.getElementById('streakLabel');
+      const statusMsg = document.getElementById('statusMsg');
+
+      const btnLeft = document.getElementById('btnLeft');
+      const btnUp = document.getElementById('btnUp');
+      const btnDown = document.getElementById('btnDown');
+      const btnRight = document.getElementById('btnRight');
+      const restartBtn = document.getElementById('restartBtn');
+
+      if (shell && typeof shell.preventMagnifierOnHold === 'function') {
+        shell.preventMagnifierOnHold(stageWrapper);
+        shell.preventMagnifierOnHold(restartBtn);
+        shell.preventMagnifierOnHold(btnLeft);
+        shell.preventMagnifierOnHold(btnUp);
+        shell.preventMagnifierOnHold(btnDown);
+        shell.preventMagnifierOnHold(btnRight);
+      }
+
+      // =========================================================================
+      // Web Audio API シンセサイザー
+      // =========================================================================
+      let audioCtx = null;
+      let isMuted = shell && typeof shell.isMuted === 'function' ? shell.isMuted() : false;
+
+      window.addEventListener('pop:mutechange', (e) => {
+        isMuted = !!(e.detail && e.detail.muted);
+      });
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playTone(freq, type, duration, gainVal = 0.16, delay = 0, slideTo = null) {
+        if (isMuted) return;
+        ensureAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function playSlideSound() {
+        playTone(260, 'triangle', 0.055, 0.1, 0, 360);
+      }
+
+      function playMergeSound(mergedVal, combo) {
+        const power = Math.max(1, Math.log2(mergedVal));
+        const semitone = Math.min(combo * 1.5 + power, 18);
+        const base = 330 * Math.pow(1.059463, semitone);
+        playTone(base, 'triangle', 0.12, 0.18, 0);
+        playTone(base * 1.5, 'sine', 0.16, 0.16, 0.05);
+        if (mergedVal >= 256 || combo >= 3) {
+          playTone(base * 2.0, 'triangle', 0.24, 0.2, 0.1);
+        }
+      }
+
+      function playFailSound() {
+        playTone(170, 'sawtooth', 0.22, 0.22, 0, 95);
+        playTone(125, 'sawtooth', 0.36, 0.24, 0.14, 55);
+      }
+
+      // =========================================================================
+      // 数字に応じた色濃度スタイル（淡い色 → 数字が大きくなるほど濃くなる）
+      // =========================================================================
+      const TILE_PALETTE = {
+        2:    { bg: '#fef3c7', fg: '#292524', glow: 'none' },
+        4:    { bg: '#fde68a', fg: '#292524', glow: 'none' },
+        8:    { bg: '#fbbf24', fg: '#1c1917', glow: '0 0 8px rgba(251,191,36,0.22)' },
+        16:   { bg: '#f59e0b', fg: '#111827', glow: '0 0 10px rgba(245,158,11,0.3)' },
+        32:   { bg: '#ea580c', fg: '#ffffff', glow: '0 0 12px rgba(234,88,12,0.36)' },
+        64:   { bg: '#dc2626', fg: '#ffffff', glow: '0 0 14px rgba(220,38,38,0.42)' },
+        128:  { bg: '#be123c', fg: '#ffffff', glow: '0 0 16px rgba(190,18,60,0.48)' },
+        256:  { bg: '#9d174d', fg: '#ffffff', glow: '0 0 18px rgba(157,23,77,0.52)' },
+        512:  { bg: '#7e22ce', fg: '#ffffff', glow: '0 0 20px rgba(126,34,206,0.56)' },
+        1024: { bg: '#5b21b6', fg: '#fef08a', glow: '0 0 22px rgba(91,33,182,0.62)' },
+        2048: { bg: '#1e1b4b', fg: '#fbbf24', glow: '0 0 26px rgba(251,191,36,0.78)' }
+      };
+
+      function getTileStyle(val) {
+        if (TILE_PALETTE[val]) return TILE_PALETTE[val];
+        const exponent = Math.max(12, Math.round(Math.log2(val)));
+        const depth = Math.min(exponent - 11, 8);
+        return {
+          bg: depth >= 4 ? '#09090b' : '#18181b',
+          fg: '#34d399',
+          glow: '0 0 28px rgba(52,211,153,0.72)'
+        };
+      }
+
+      function getFontSizeStyle(val) {
+        if (val < 100) return '26px';
+        if (val < 1000) return '22px';
+        if (val < 10000) return '18px';
+        return '15px';
+      }
+
+      // =========================================================================
+      // ゲーム状態・パーティクル・演出
+      // =========================================================================
+      const SIZE = 4;
+      let grid = [];
+      let score = 0;
+      let bestScore = loadBestScore();
+      let isStarted = false;
+      let isGameOver = false;
+      let reached2048ThisRun = false;
+      let comboCount = 0;
+      let mergedIndices = new Set();
+      let spawnedIndex = -1;
+
+      let particles = [];
+      let shockwaves = [];
+      let rainDrops = [];
+      let lastTick = performance.now();
+
+      function loadBestScore() {
+        try {
+          const v = localStorage.getItem(BEST_SCORE_KEY);
+          const n = v ? parseInt(v, 10) : 0;
+          return Number.isFinite(n) && n > 0 ? n : 0;
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function saveBestScore(val) {
+        try {
+          localStorage.setItem(BEST_SCORE_KEY, String(val));
+        } catch (_) {}
+      }
+
+      function resizeFxCanvas() {
+        const rect = stageWrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fxCanvas.width = rect.width * dpr;
+        fxCanvas.height = rect.height * dpr;
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeFxCanvas);
+      resizeFxCanvas();
+
+      function spawnCelebrationBurst(isGod) {
+        const w = stageWrapper.clientWidth || 340;
+        const h = stageWrapper.clientHeight || 340;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+
+        shockwaves.push({
+          x: cx,
+          y: cy,
+          radius: 12,
+          maxRadius: Math.max(w, h) * (isGod ? 0.75 : 0.45),
+          alpha: 1,
+          color: isGod ? '#fbbf24' : '#34d399'
+        });
+
+        const colors = isGod
+          ? ['#fbbf24', '#34d399', '#f472b6', '#38bdf8', '#ffffff']
+          : ['#fbbf24', '#34d399', '#fde68a'];
+        const count = isGod ? 85 : 28;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (isGod ? 140 : 80) + Math.random() * (isGod ? 310 : 150);
+          particles.push({
+            x: cx + (Math.random() * 36 - 18),
+            y: cy + (Math.random() * 36 - 18),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (isGod ? 110 : 50),
+            size: (isGod ? 5 : 3.5) + Math.random() * (isGod ? 6 : 3),
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            gravity: 520,
+            isCoin: isGod && Math.random() < 0.35,
+            rot: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function spawnFailRain() {
+        const w = stageWrapper.clientWidth || 340;
+        const h = stageWrapper.clientHeight || 340;
+        rainDrops = [];
+        for (let i = 0; i < 42; i++) {
+          rainDrops.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            len: 10 + Math.random() * 14,
+            speed: 280 + Math.random() * 240
+          });
+        }
+      }
+
+      function renderFx(now) {
+        const dt = Math.min((now - lastTick) / 1000, 0.05);
+        lastTick = now;
+
+        const w = stageWrapper.clientWidth || 340;
+        const h = stageWrapper.clientHeight || 340;
+        fxCtx.clearRect(0, 0, w, h);
+
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.radius += (sw.maxRadius - sw.radius) * 9.5 * dt;
+          sw.alpha -= dt * 1.85;
+          if (sw.alpha <= 0) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+          fxCtx.strokeStyle = sw.color;
+          fxCtx.globalAlpha = Math.max(0, sw.alpha);
+          fxCtx.lineWidth = 4;
+          fxCtx.beginPath();
+          fxCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          fxCtx.stroke();
+          fxCtx.globalAlpha = 1;
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += p.gravity * dt;
+          p.rot += 8 * dt;
+          p.alpha -= dt * 1.3;
+          if (p.alpha <= 0 || p.y > h + 16) {
+            particles.splice(i, 1);
+            continue;
+          }
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, p.alpha);
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          fxCtx.fillStyle = p.color;
+          if (p.isCoin) {
+            fxCtx.beginPath();
+            fxCtx.ellipse(0, 0, p.size, p.size * 0.65, 0, 0, Math.PI * 2);
+            fxCtx.fill();
+          } else {
+            fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          }
+          fxCtx.restore();
+        }
+
+        if (isGameOver && rainDrops.length > 0) {
+          fxCtx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+          fxCtx.lineWidth = 1.6;
+          for (const d of rainDrops) {
+            d.y += d.speed * dt;
+            d.x -= d.speed * 0.14 * dt;
+            if (d.y > h) {
+              d.y = -d.len;
+              d.x = Math.random() * (w + 40);
+            }
+            fxCtx.beginPath();
+            fxCtx.moveTo(d.x, d.y);
+            fxCtx.lineTo(d.x - d.len * 0.14, d.y + d.len);
+            fxCtx.stroke();
+          }
+        }
+
+        requestAnimationFrame(renderFx);
+      }
+
+      function triggerFlash(color, duration = 240) {
+        flashLayer.style.backgroundColor = color;
+        flashLayer.style.transition = 'none';
+        flashLayer.style.opacity = '0.62';
+        requestAnimationFrame(() => {
+          flashLayer.style.transition = `opacity ${duration}ms ease-out`;
+          flashLayer.style.opacity = '0';
+        });
+      }
+
+      function getMaxTile() {
+        let m = 0;
+        for (const v of grid) {
+          if (v > m) m = v;
+        }
+        return m;
+      }
+
+      function updateStatsUI() {
+        scoreVal.textContent = `${score}`;
+        bestVal.textContent = `${bestScore}`;
+        const mx = getMaxTile();
+        maxTileVal.textContent = mx > 0 ? `${mx}` : '-';
+        streakLabel.textContent = `合体連勝: ${comboCount}`;
+      }
+
+      function spawnRandomTile() {
+        const empty = [];
+        for (let i = 0; i < grid.length; i++) {
+          if (grid[i] === 0) empty.push(i);
+        }
+        if (empty.length === 0) return -1;
+        const idx = empty[Math.floor(Math.random() * empty.length)];
+        grid[idx] = Math.random() < 0.9 ? 2 : 4;
+        return idx;
+      }
+
+      function hasAnyMoves(arr) {
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const v = arr[r * SIZE + c];
+            if (v === 0) return true;
+            if (c < SIZE - 1 && v === arr[r * SIZE + c + 1]) return true;
+            if (r < SIZE - 1 && v === arr[(r + 1) * SIZE + c]) return true;
+          }
+        }
+        return false;
+      }
+
+      function initBoardState(autoStart = false) {
+        grid = Array(SIZE * SIZE).fill(0);
+        score = 0;
+        comboCount = 0;
+        reached2048ThisRun = false;
+        isGameOver = false;
+        rainDrops = [];
+        mergedIndices.clear();
+        spawnedIndex = -1;
+
+        const first = spawnRandomTile();
+        const second = spawnRandomTile();
+        spawnedIndex = second >= 0 ? second : first;
+
+        isStarted = !!autoStart;
+        overlayBanner.classList.remove('show');
+        gameContainer.classList.remove('shake');
+
+        if (isStarted) {
+          startOverlay.classList.remove('show');
+          stateBadge.textContent = 'PLAYING';
+          statusMsg.innerHTML = '数字が大きくなるほどタイルが濃く染まる！<span>同じ数字</span> を重ねよう。';
+        } else {
+          startOverlay.classList.add('show');
+          stateBadge.textContent = 'READY';
+          statusMsg.innerHTML = '「タップして開始」でゲームスタート！';
+        }
+
+        shell.updateStreak(0);
+        updateStatsUI();
+        renderBoard();
+      }
+
+      function startGameNow() {
+        if (isStarted || isGameOver) return;
+        playSlideSound();
+        isStarted = true;
+        startOverlay.classList.remove('show');
+        stateBadge.textContent = 'PLAYING';
+        statusMsg.innerHTML = '数字が大きくなるほどタイルが濃く染まる！<span>同じ数字</span> を重ねよう。';
+        renderBoard();
+      }
+
+      function handleGameOver() {
+        isGameOver = true;
+        comboCount = 0;
+        shell.updateStreak(0);
+        spawnFailRain();
+        playFailSound();
+        triggerFlash('#f43f5e', 280);
+
+        gameContainer.classList.remove('shake');
+        void gameContainer.offsetWidth;
+        gameContainer.classList.add('shake');
+
+        bannerTitle.textContent = 'GAME OVER';
+        bannerTitle.className = 'banner-title fail';
+        bannerSub.textContent = `SCORE ${score} / MAX ${getMaxTile() || '-'}`;
+        bannerRoast.textContent = FAIL_ROASTS[Math.floor(Math.random() * FAIL_ROASTS.length)];
+        overlayBanner.classList.add('show');
+
+        stateBadge.textContent = 'OVER';
+        statusMsg.innerHTML = `<span class="danger">動かせる手がない！</span> リスタートして再挑戦。`;
+      }
+
+      // 1ライン（4要素）を左方向へスライド・合体させる
+      function slideLineLeft(line) {
+        const filtered = line.filter((v) => v !== 0);
+        const out = [];
+        const mergedFlags = [];
+        let gained = 0;
+        let mergedCount = 0;
+        let maxMergedVal = 0;
+
+        let i = 0;
+        while (i < filtered.length) {
+          if (i + 1 < filtered.length && filtered[i] === filtered[i + 1]) {
+            const combined = filtered[i] * 2;
+            out.push(combined);
+            mergedFlags.push(true);
+            gained += combined;
+            mergedCount += 1;
+            if (combined > maxMergedVal) maxMergedVal = combined;
+            i += 2;
+          } else {
+            out.push(filtered[i]);
+            mergedFlags.push(false);
+            i += 1;
+          }
+        }
+
+        while (out.length < SIZE) {
+          out.push(0);
+          mergedFlags.push(false);
+        }
+
+        const moved = out.some((v, idx) => v !== line[idx]);
+        return { out, mergedFlags, gained, mergedCount, maxMergedVal, moved };
+      }
+
+      function applyMove(dir) {
+        if (!isStarted) {
+          startGameNow();
+          return;
+        }
+        if (isGameOver) return;
+
+        const nextGrid = Array(SIZE * SIZE).fill(0);
+        const nextMerged = new Set();
+        let anyMoved = false;
+        let totalGained = 0;
+        let totalMergedCount = 0;
+        let peakMergedVal = 0;
+
+        for (let lineIdx = 0; lineIdx < SIZE; lineIdx++) {
+          const line = [];
+          const coordToBoardIdx = [];
+
+          for (let k = 0; k < SIZE; k++) {
+            let r = 0;
+            let c = 0;
+            if (dir === 'left') { r = lineIdx; c = k; }
+            else if (dir === 'right') { r = lineIdx; c = SIZE - 1 - k; }
+            else if (dir === 'up') { r = k; c = lineIdx; }
+            else if (dir === 'down') { r = SIZE - 1 - k; c = lineIdx; }
+
+            const bIdx = r * SIZE + c;
+            line.push(grid[bIdx]);
+            coordToBoardIdx.push(bIdx);
+          }
+
+          const res = slideLineLeft(line);
+          if (res.moved) anyMoved = true;
+          totalGained += res.gained;
+          totalMergedCount += res.mergedCount;
+          if (res.maxMergedVal > peakMergedVal) peakMergedVal = res.maxMergedVal;
+
+          for (let k = 0; k < SIZE; k++) {
+            const bIdx = coordToBoardIdx[k];
+            nextGrid[bIdx] = res.out[k];
+            if (res.mergedFlags[k]) {
+              nextMerged.add(bIdx);
+            }
+          }
+        }
+
+        if (!anyMoved) {
+          return;
+        }
+
+        grid = nextGrid;
+        mergedIndices = nextMerged;
+        spawnedIndex = spawnRandomTile();
+
+        score += totalGained;
+        if (score > bestScore) {
+          bestScore = score;
+          saveBestScore(bestScore);
+        }
+
+        if (totalMergedCount > 0) {
+          comboCount += 1;
+          shell.updateStreak(comboCount);
+          playMergeSound(peakMergedVal, comboCount);
+
+          const isGod = peakMergedVal >= 2048 || comboCount >= 4;
+          if (typeof shell.vibrateSuccess === 'function') {
+            shell.vibrateSuccess(isGod || comboCount >= 3);
+          }
+
+          if (isGod) {
+            triggerFlash('#fbbf24', 320);
+            spawnCelebrationBurst(true);
+            gameContainer.classList.remove('shake');
+            void gameContainer.offsetWidth;
+            gameContainer.classList.add('shake');
+          } else {
+            triggerFlash('#34d399', 160);
+            spawnCelebrationBurst(false);
+          }
+
+          if (peakMergedVal >= 2048 && !reached2048ThisRun) {
+            reached2048ThisRun = true;
+            bannerTitle.textContent = '2048 達成!!';
+            bannerTitle.className = 'banner-title god';
+            bannerSub.textContent = `SCORE ${score}`;
+            bannerRoast.textContent = GOD_COMMENTS[Math.floor(Math.random() * GOD_COMMENTS.length)];
+            overlayBanner.classList.add('show');
+            stateBadge.textContent = '2048 GOD';
+          }
+
+          if (comboCount >= 2) {
+            statusMsg.innerHTML = `<span>${comboCount}連続合体‼️</span> +${totalGained}pt（最大 ${getMaxTile()}）`;
+          } else {
+            statusMsg.innerHTML = `<span>合体 +${totalGained}pt！</span> 数字が増えるほど色が濃くなる。`;
+          }
+        } else {
+          comboCount = 0;
+          shell.updateStreak(0);
+          playSlideSound();
+          statusMsg.innerHTML = `最大タイル <span>${getMaxTile()}</span> — 同じ数字を並べて合体させろ！`;
+        }
+
+        updateStatsUI();
+        renderBoard();
+
+        if (!hasAnyMoves(grid)) {
+          handleGameOver();
+        }
+      }
+
+      function renderBoard() {
+        boardGrid.innerHTML = '';
+        for (let i = 0; i < grid.length; i++) {
+          const val = grid[i];
+          const div = document.createElement('div');
+          div.className = 'cell-tile';
+
+          if (val === 0) {
+            div.classList.add('empty');
+          } else {
+            const st = getTileStyle(val);
+            div.style.backgroundColor = st.bg;
+            div.style.color = st.fg;
+            div.style.boxShadow = st.glow;
+
+            if (mergedIndices.has(i) || i === spawnedIndex) {
+              div.classList.add('pop');
+            }
+
+            const numSpan = document.createElement('span');
+            numSpan.className = 'cell-num';
+            numSpan.style.fontSize = getFontSizeStyle(val);
+            numSpan.textContent = `${val}`;
+            div.appendChild(numSpan);
+
+            const tier = Math.log2(val);
+            const tierSpan = document.createElement('span');
+            tierSpan.className = 'cell-tier mono';
+            tierSpan.textContent = `2^${tier}`;
+            div.appendChild(tierSpan);
+          }
+
+          boardGrid.appendChild(div);
+        }
+      }
+
+      // スワイプ操作
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      stageWrapper.addEventListener('pointerdown', (e) => {
+        if (!isStarted) {
+          startGameNow();
+          return;
+        }
+        touchStartX = e.clientX;
+        touchStartY = e.clientY;
+      });
+
+      stageWrapper.addEventListener('pointerup', (e) => {
+        if (!isStarted || isGameOver) return;
+        const dx = e.clientX - touchStartX;
+        const dy = e.clientY - touchStartY;
+        const threshold = 24;
+        if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+          applyMove(dx > 0 ? 'right' : 'left');
+        } else {
+          applyMove(dy > 0 ? 'down' : 'up');
+        }
+      });
+
+      // キーボード（矢印キー / WASD / Enter・Spaceで開始）
+      window.addEventListener('keydown', (e) => {
+        if (!isStarted) {
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D', 'Enter', ' '].includes(e.key)) {
+            e.preventDefault();
+            startGameNow();
+          }
+          return;
+        }
+
+        let dir = null;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') dir = 'left';
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') dir = 'right';
+        else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') dir = 'up';
+        else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') dir = 'down';
+
+        if (dir) {
+          e.preventDefault();
+          applyMove(dir);
+        }
+      });
+
+      startOverlay.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        startGameNow();
+      });
+
+      startOverlay.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          startGameNow();
+        }
+      });
+
+      btnLeft.addEventListener('pointerdown', (e) => { e.preventDefault(); applyMove('left'); });
+      btnUp.addEventListener('pointerdown', (e) => { e.preventDefault(); applyMove('up'); });
+      btnDown.addEventListener('pointerdown', (e) => { e.preventDefault(); applyMove('down'); });
+      btnRight.addEventListener('pointerdown', (e) => { e.preventDefault(); applyMove('right'); });
+
+      restartBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        playSlideSound();
+        initBoardState(true);
+      });
+
+      initBoardState(false);
+      requestAnimationFrame(renderFx);
+    })();
+  </script>
+</body>
+</html>
