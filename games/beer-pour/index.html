@@ -40,39 +40,49 @@
     :root[data-theme="dark"] {
       --bg-base: #110d09;
       --bg-glow: radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.14), transparent 58%);
-      --header-bg: #16110c;
-      --header-border: rgba(251, 191, 36, 0.16);
+      --header-bg: #14100c;
+      --header-border: rgba(251, 191, 36, 0.15);
+      --brand-color: #fef3c7;
       --surface-card: #1b1510;
-      --surface-stage: #16100b;
-      --surface-pill: #1b1510;
-      --border-subtle: rgba(251, 191, 36, 0.18);
-      --border-card: rgba(68, 64, 60, 0.9);
+      --surface-stage: #1f1812;
+      --surface-pill: #231c15;
+      --pill-border: rgba(255, 255, 255, 0.12);
+      --border-subtle: rgba(251, 191, 36, 0.22);
+      --border-card: rgba(255, 255, 255, 0.12);
       --text-primary: #fef3c7;
-      --text-secondary: #d6d3d1;
-      --text-muted: #a8a29e;
-      --badge-bg: rgba(0, 0, 0, 0.75);
+      --text-secondary: #f5f5f4;
+      --text-muted: #d6d3d1;
+      --label-target: #fbbf24;
+      --val-target: #fde047;
+      --val-current: #fffbeb;
+      --badge-bg: rgba(17, 13, 9, 0.85);
       --badge-text: #fde68a;
-      --badge-border: rgba(251, 191, 36, 0.25);
+      --badge-border: rgba(251, 191, 36, 0.35);
     }
 
     :root[data-theme="light"],
     html.light {
-      --bg-base: #f8f5ef;
-      --bg-glow: radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.14), transparent 60%);
+      --bg-base: #f4f6f9;
+      --bg-glow: radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.12), transparent 60%);
       --header-bg: #ffffff;
-      --header-border: rgba(28, 25, 23, 0.1);
+      --header-border: rgba(15, 23, 42, 0.08);
+      --brand-color: #0f172a;
       --surface-card: #ffffff;
-      /* ライトモードでも枠内が見やすいように少し暗めの落ち着いた背景 */
-      --surface-stage: #261e17;
-      --surface-pill: #f1ede4;
-      --border-subtle: rgba(217, 119, 6, 0.28);
-      --border-card: rgba(214, 211, 209, 0.95);
-      --text-primary: #1c1917;
-      --text-secondary: #44403c;
-      --text-muted: #78716c;
-      --badge-bg: rgba(17, 13, 9, 0.78);
-      --badge-text: #fde68a;
-      --badge-border: rgba(251, 191, 36, 0.35);
+      /* ライトモードでも枠内が見やすい少し暗めの背景 */
+      --surface-stage: #241c16;
+      --surface-pill: #eef2f6;
+      --pill-border: #dbe2ea;
+      --border-subtle: #cbd5e1;
+      --border-card: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+      --label-target: #b45309;
+      --val-target: #d97706;
+      --val-current: #0f172a;
+      --badge-bg: rgba(17, 13, 9, 0.82);
+      --badge-text: #fef08a;
+      --badge-border: rgba(251, 191, 36, 0.4);
     }
 
     * {
@@ -96,15 +106,15 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* スッキリしたトップ参考ヘッダー */
-    .site-header {
+    /* 画像参考：スッキリしたヘッダー */
+    .pop-header {
       width: 100%;
       background: var(--header-bg);
       border-bottom: 1px solid var(--header-border);
-      padding: 10px 16px;
+      padding: 12px 16px;
     }
 
-    .site-header-inner {
+    .pop-header-inner {
       width: 100%;
       max-width: 440px;
       margin: 0 auto;
@@ -114,12 +124,42 @@
       gap: 8px;
     }
 
+    .pop-brand {
+      font-weight: 900;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+      color: var(--brand-color);
+      line-height: 1;
+      text-decoration: none;
+    }
+
+    .header-pill {
+      background: var(--surface-pill);
+      border: 1px solid var(--pill-border);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .header-pill:active {
+      transform: scale(0.96);
+    }
+
     .mono-fixed {
       font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
 
+    /* Fixed-Height Top Status Header (76px) to Guarantee Zero Layout Shift */
     .stat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -139,26 +179,35 @@
       justify-content: center;
       padding: 0 10px;
       overflow: hidden;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .target-label {
+      color: var(--label-target);
+    }
+
+    .target-value {
+      color: var(--val-target);
+    }
+
+    .current-value {
+      color: var(--val-current);
     }
 
     .stage-box {
-      background: linear-gradient(180deg, #2d231a 0%, var(--surface-stage) 100%);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .pill-btn {
-      background: var(--surface-pill);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      background: linear-gradient(180deg, #2b2118 0%, var(--surface-stage) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.32);
     }
 
     .verdict-panel {
       background: var(--surface-card);
       border: 1px solid var(--border-card);
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      color: var(--text-secondary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .verdict-comment {
+      color: var(--text-secondary);
     }
 
     .stage-badge-normal {
@@ -305,7 +354,7 @@
         jackpotBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards,
         rainbowBorderGlow 1.4s linear infinite;
       border-width: 2px;
-      background: linear-gradient(145deg, rgba(6, 78, 59, 0.92), rgba(20, 83, 45, 0.95));
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.94), rgba(20, 83, 45, 0.96));
     }
 
     .jackpot-stamp {
@@ -336,28 +385,23 @@
   <div id="flashOverlay"></div>
   <canvas id="celebrationCanvas"></canvas>
 
-  <!-- トップ参考のシンプルなヘッダー -->
-  <header class="site-header z-20">
-    <div class="site-header-inner">
-      <div class="flex items-center gap-2.5">
-        <a href="../../index.html" class="font-black text-base tracking-tight text-amber-500 dark:text-amber-400 hover:opacity-80">
-          POP!
-        </a>
-        <span class="text-stone-400 dark:text-stone-600">/</span>
-        <span class="text-sm font-black tracking-wide">🍺 BEER POUR</span>
-      </div>
+  <!-- 画像参考ヘッダー（POP! / 王冠最大連続記録 / ダーク・ライト切替 / 音声切替） -->
+  <header class="pop-header z-20">
+    <div class="pop-header-inner">
+      <a href="../../index.html" class="pop-brand">POP!</a>
 
-      <div class="flex items-center gap-1.5">
-        <div id="headerComboPill" class="hidden bg-amber-500/20 border border-amber-400/50 px-2 py-0.5 rounded-lg text-xs">
-          <span id="headerComboText" class="mono-fixed font-black text-amber-500 dark:text-amber-300">🔥 2連続</span>
-        </div>
-
-        <div class="pill-btn px-2.5 py-1 rounded-lg text-xs flex items-center gap-1">
+      <div class="flex items-center gap-2">
+        <div class="header-pill" title="最大連続成功回数">
           <span>👑</span>
-          <span id="bestErrorDisplay" class="mono-fixed font-extrabold text-emerald-600 dark:text-emerald-400">---</span>
+          <span id="bestStreakDisplay" class="mono-fixed font-extrabold text-amber-500 dark:text-amber-300">0連</span>
         </div>
 
-        <button id="btnAudioToggle" class="pill-btn px-2 py-1 rounded-lg text-xs cursor-pointer" title="音声切替" type="button">
+        <button id="btnThemeToggle" class="header-pill" type="button" title="ライト/ダーク切替">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">ダーク</span>
+        </button>
+
+        <button id="btnAudioToggle" class="header-pill" type="button" title="音声切替">
           <span id="audioIcon">🔊</span>
         </button>
       </div>
@@ -369,22 +413,22 @@
 
     <div class="stat-grid">
       <div class="stat-card">
-        <span class="text-[11px] font-bold text-amber-600/85 dark:text-amber-300/75 leading-none mb-1.5">目標ライン（-5.0%以内）</span>
-        <span id="targetPercentDisplay" class="mono-fixed text-2xl font-extrabold text-amber-500 dark:text-amber-400 leading-none">
+        <span class="target-label text-[11px] font-extrabold leading-none mb-1.5">目標ライン（-5.0%以内）</span>
+        <span id="targetPercentDisplay" class="target-value mono-fixed text-2xl font-extrabold leading-none">
           75.0%
         </span>
       </div>
 
       <div class="stat-card">
-        <span class="text-[11px] font-bold text-stone-500 dark:text-stone-400 leading-none mb-1.5">液体 / 泡</span>
-        <div id="currentPercentDisplay" class="mono-fixed text-lg sm:text-xl font-extrabold leading-none">
+        <span class="text-[11px] font-extrabold text-slate-600 dark:text-stone-300 leading-none mb-1.5">現在のライン（液体 / 泡）</span>
+        <div id="currentPercentDisplay" class="current-value mono-fixed text-lg sm:text-xl font-extrabold leading-none">
           0.0% / 0.0%
         </div>
       </div>
     </div>
 
     <!-- ゲーム画面（枠内）：ライトモードでも見やすい少し暗めの背景 -->
-    <div id="canvasWrapper" class="stage-box relative w-full h-[340px] sm:h-[370px] rounded-3xl shadow-xl overflow-hidden">
+    <div id="canvasWrapper" class="stage-box relative w-full h-[335px] sm:h-[365px] rounded-3xl shadow-xl overflow-hidden">
       <canvas id="gameCanvas"></canvas>
 
       <div id="stageBadge" class="stage-badge-normal pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-3.5 py-1 rounded-full whitespace-nowrap">
@@ -417,20 +461,20 @@
     <section id="verdictCard" class="verdict-panel rounded-2xl p-4">
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2">
-          <span id="verdictRank" class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300">
+          <span id="verdictRank" class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-slate-200 dark:bg-stone-800 text-slate-800 dark:text-stone-200">
             READY
           </span>
-          <span id="verdictSummaryNum" class="mono-fixed text-sm font-extrabold text-stone-500 dark:text-stone-300">
+          <span id="verdictSummaryNum" class="mono-fixed text-sm font-extrabold text-slate-600 dark:text-stone-300">
             泡消え後に判定
           </span>
         </div>
-        <button id="btnQuickReset" class="text-xs text-amber-600 dark:text-amber-400/80 hover:text-amber-500 dark:hover:text-amber-300 font-bold cursor-pointer" type="button">
+        <button id="btnQuickReset" class="text-xs text-amber-700 dark:text-amber-400 hover:underline font-extrabold cursor-pointer" type="button">
           ライン変更
         </button>
       </div>
 
-      <p id="verdictComment" class="text-xs sm:text-sm leading-relaxed font-bold text-stone-700 dark:text-stone-300">
-        泡が消えた後の液面を目標ラインの <span class="text-emerald-600 dark:text-emerald-400">-5.0% 〜 0.0%</span> に止めろ。
+      <p id="verdictComment" class="verdict-comment text-xs sm:text-sm leading-relaxed font-bold">
+        泡が消えた後の液面を目標ラインの <span class="text-emerald-700 dark:text-emerald-400 font-black">-5.0% 〜 0.0%</span> に止めろ。
       </p>
     </section>
 
@@ -441,6 +485,26 @@
 
   <script src="../../assets/js/catalog.js"></script>
   <script>
+    function applyThemeMode(mode) {
+      const target = mode === 'light' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = target;
+      if (target === 'light') {
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      }
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      if (icon) icon.textContent = target === 'light' ? '☀️' : '🌙';
+      if (label) label.textContent = target === 'light' ? 'ライト' : 'ダーク';
+      try {
+        localStorage.setItem('pop_theme', target);
+        localStorage.setItem('theme', target);
+      } catch (e) {}
+    }
+
     (function setupNextRandomGame() {
       const CURRENT_GAME_ID = 'beer-pour';
       const nextBtn = document.getElementById('nextRandomGameBtn');
@@ -464,6 +528,12 @@
      */
     (() => {
       'use strict';
+
+      applyThemeMode(document.documentElement.dataset.theme || 'dark');
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        applyThemeMode(next);
+      });
 
       const GOD_PRAISE = [
         "【神降臨・伝説達成】誤差1.0%未満！？泡の消える量まで完全に支配する神の指先！人類の宝だ！！",
@@ -702,7 +772,8 @@
 
       const audio = new BeerAudio();
 
-      const STORAGE_KEY = 'beer_pour_best_v3';
+      // 王冠は連続成功回数を保存・表示
+      const STREAK_STORAGE_KEY = 'beer_pour_best_streak_v1';
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const celebCanvas = document.getElementById('celebrationCanvas');
@@ -740,7 +811,7 @@
         puddleW: 0,
         wavePhase: 0,
         waveAmp: 0,
-        bestError: null,
+        bestStreak: 0,
         comboCount: 0,
         victoryActive: false,
         victoryGodTier: false,
@@ -754,12 +825,12 @@
       };
 
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved !== null && !isNaN(parseFloat(saved))) {
-          state.bestError = parseFloat(saved);
-          document.getElementById('bestErrorDisplay').textContent = `-${state.bestError.toFixed(1)}%`;
+        const savedStreak = localStorage.getItem(STREAK_STORAGE_KEY);
+        if (savedStreak !== null && !isNaN(parseInt(savedStreak, 10))) {
+          state.bestStreak = Math.max(0, parseInt(savedStreak, 10));
         }
       } catch (e) {}
+      document.getElementById('bestStreakDisplay').textContent = `${state.bestStreak}連`;
 
       function getMugMetrics() {
         const tableY = ch - 26;
@@ -824,14 +895,15 @@
         document.getElementById('btnNextCup').classList.add('hidden');
 
         document.getElementById('verdictCard').className = 'verdict-panel rounded-2xl p-4';
-        document.getElementById('verdictRank').className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300';
+        document.getElementById('verdictRank').className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-slate-200 dark:bg-stone-800 text-slate-800 dark:text-stone-200';
         document.getElementById('verdictRank').textContent = 'READY';
         document.getElementById('verdictSummaryNum').textContent = '泡消え後に判定';
-        document.getElementById('verdictSummaryNum').className = 'mono-fixed text-sm font-extrabold text-stone-500 dark:text-stone-300';
+        document.getElementById('verdictSummaryNum').className = 'mono-fixed text-sm font-extrabold text-slate-600 dark:text-stone-300';
 
         const safeMin = Math.max(0, state.targetPct - 5.0).toFixed(1);
+        document.getElementById('verdictComment').className = 'verdict-comment text-xs sm:text-sm leading-relaxed font-bold';
         document.getElementById('verdictComment').innerHTML = `
-          泡消え後の液面を目標ラインの <span class="text-emerald-600 dark:text-emerald-400">${safeMin}% 〜 ${state.targetPct.toFixed(1)}%</span> に止めろ。
+          泡が消えた後の液面を目標ラインの <span class="text-emerald-700 dark:text-emerald-400 font-black">${safeMin}% 〜 ${state.targetPct.toFixed(1)}%</span> に止めろ。
         `;
       }
 
@@ -1200,6 +1272,12 @@
 
         if (isUnderPass) {
           state.comboCount += 1;
+          if (state.comboCount > state.bestStreak) {
+            state.bestStreak = state.comboCount;
+            document.getElementById('bestStreakDisplay').textContent = `${state.bestStreak}連`;
+            try { localStorage.setItem(STREAK_STORAGE_KEY, String(state.bestStreak)); } catch (e) {}
+          }
+
           audio.playJackpotFanfare(isGodTier, state.comboCount);
           triggerDopamineVictory(isGodTier, state.comboCount);
 
@@ -1222,13 +1300,6 @@
 
           const streakPrefix = state.comboCount >= 2 ? `【🔥怒涛の${state.comboCount}連続成功‼️】` : '';
           commentEl.textContent = streakPrefix + (isGodTier ? pickRandom(GOD_PRAISE) : pickRandom(PRAISE_COMMENTS));
-
-          const absErr = Math.abs(diff);
-          if (state.bestError === null || absErr < state.bestError) {
-            state.bestError = absErr;
-            document.getElementById('bestErrorDisplay').textContent = `-${absErr.toFixed(1)}%`;
-            try { localStorage.setItem(STORAGE_KEY, absErr.toFixed(1)); } catch (e) {}
-          }
         } else {
           const brokenStreak = state.comboCount;
           state.comboCount = 0;
@@ -1237,10 +1308,10 @@
           audio.playFail();
           setStageBadge(isOverLine ? '💥 ライン超過・即アウト！' : '💀 不足・失格！', 'out');
 
-          card.className = 'fail-card bg-rose-950/75 border-2 border-rose-500 rounded-2xl p-4';
+          card.className = 'fail-card bg-rose-950/90 border-2 border-rose-500 rounded-2xl p-4';
           rankEl.className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-rose-500 text-white';
           rankEl.textContent = brokenStreak >= 2 ? `💀 ${brokenStreak}連続でストップ…` : '💀 OUT // F判定';
-          sumEl.className = 'mono-fixed text-sm font-extrabold text-rose-300';
+          sumEl.className = 'mono-fixed text-sm font-extrabold text-rose-200';
           sumEl.textContent = resultLabel;
           commentEl.className = 'text-xs sm:text-sm leading-relaxed font-bold text-rose-100';
 
