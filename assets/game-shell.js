@@ -16,8 +16,35 @@
   const THEME_KEYS = ['pop_theme', 'portal_theme', 'theme', 'color-theme'];
   const MUTE_KEY = 'pop_audio_muted';
 
+  // catalog.js が未読み込みなら game-shell.js の相対位置から自動ロードする
+  function ensureCatalogLoaded() {
+    if (window.PortalCatalog || window.PORTAL_GAMES) return Promise.resolve();
+    return new Promise((resolve) => {
+      const currentScript = document.currentScript || document.querySelector('script[src*="game-shell.js"]');
+      let catalogSrc = '../../assets/js/catalog.js';
+      if (currentScript && currentScript.src) {
+        try {
+          catalogSrc = new URL('./js/catalog.js', currentScript.src).href;
+        } catch (e) {}
+      }
+      const existing = document.querySelector('script[src*="catalog.js"]');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => resolve(), { once: true });
+        setTimeout(resolve, 400);
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = catalogSrc;
+      s.onload = () => resolve();
+      s.onerror = () => resolve();
+      document.head.appendChild(s);
+    });
+  }
+
+  const catalogReadyPromise = ensureCatalogLoaded();
+
   function resolveGameUrlFromShell(rawUrl, id) {
-    // catalog.js の ./games/xxx/index.html を、games/yyy/index.html からの相対パス ../xxx/index.html に変換
     const targetId = id || '';
     if (rawUrl && rawUrl.startsWith('./games/')) {
       return rawUrl.replace('./games/', '../');
@@ -34,6 +61,13 @@
   function getGamesList() {
     if (window.PortalCatalog && typeof window.PortalCatalog.getAllGames === 'function') {
       return window.PortalCatalog.getAllGames().map((g) => ({
+        id: g.id,
+        url: resolveGameUrlFromShell(g.url, g.id),
+        streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`
+      }));
+    }
+    if (Array.isArray(window.PORTAL_GAMES) && window.PORTAL_GAMES.length > 0) {
+      return window.PORTAL_GAMES.map((g) => ({
         id: g.id,
         url: resolveGameUrlFromShell(g.url, g.id),
         streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`
@@ -90,7 +124,8 @@
     window.dispatchEvent(new CustomEvent('pop:mutechange', { detail: { muted } }));
   }
 
-  function goToNextRandomGame() {
+  async function goToNextRandomGame() {
+    await catalogReadyPromise;
     const games = getGamesList();
     const href = window.location.href;
     const candidates = games.filter((g) => g.id && !href.includes(`/${g.id}/`));
@@ -119,6 +154,21 @@
     } catch (e) {}
   }
 
+  function syncComboPill(count) {
+    const pill = document.getElementById('headerComboPill');
+    const pillText = document.getElementById('headerComboText');
+    if (!pill || !pillText) return;
+    if (typeof count === 'number' && count >= 2) {
+      pillText.textContent = `${count}連勝中‼`;
+      pill.classList.remove('hidden');
+      pill.style.display = '';
+    } else {
+      pillText.textContent = '';
+      pill.classList.add('hidden');
+      pill.style.display = 'none';
+    }
+  }
+
   function initShell(options = {}) {
     const games = getGamesList();
     const href = window.location.href;
@@ -138,9 +188,9 @@
         <div class="pop-header-inner">
           <a href="../../index.html" class="pop-brand">POP!</a>
           <div class="pop-header-actions">
-            <div id="headerComboPill" class="hidden combo-pill">
+            <div id="headerComboPill" class="hidden combo-pill" style="display:none;">
               <span>🔥</span>
-              <span id="headerComboText" style="font-family:'JetBrains Mono',monospace;">2連続</span>
+              <span id="headerComboText" style="font-family:'JetBrains Mono',monospace;"></span>
             </div>
             <div class="header-pill" title="連続成功記録">
               <span style="color:#f59e0b;">👑</span>
@@ -158,6 +208,8 @@
       `;
       document.body.prepend(header);
     }
+
+    syncComboPill(0);
 
     if (!document.querySelector('.ad-slot-spacer')) {
       const spacer = document.createElement('div');
@@ -198,18 +250,10 @@
       vibrateSuccess,
       preventMagnifierOnHold,
       updateStreak(comboCount) {
-        const pill = document.getElementById('headerComboPill');
-        const pillText = document.getElementById('headerComboText');
-        if (pill && pillText) {
-          if (comboCount >= 2) {
-            pill.classList.remove('hidden');
-            pillText.textContent = `${comboCount}連続‼️`;
-          } else {
-            pill.classList.add('hidden');
-          }
-        }
-        if (comboCount > bestStreak) {
-          bestStreak = comboCount;
+        const current = Number(comboCount) || 0;
+        syncComboPill(current);
+        if (current > bestStreak) {
+          bestStreak = current;
           const bestEl = document.getElementById('bestStreakDisplay');
           if (bestEl) bestEl.textContent = `${bestStreak}連`;
           try { localStorage.setItem(streakKey, String(bestStreak)); } catch (e) {}
