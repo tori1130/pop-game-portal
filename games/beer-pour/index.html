@@ -61,6 +61,9 @@ CRAFT BEER TAPROOM & DOPAMINE JACKPOT DESIGN SYSTEM
   --val-current: #fef3c7;
   --streak-val: #34d399;
   --reset-link: #fbbf24;
+  --combo-pill-bg: linear-gradient(90deg, rgba(245, 158, 11, 0.28), rgba(244, 63, 94, 0.28));
+  --combo-pill-border: rgba(251, 191, 36, 0.55);
+  --combo-pill-text: #fde047;
   --beer-gold: #f59e0b;
   --foam-white: #fffbeb;
 }
@@ -87,6 +90,9 @@ html.light {
   --val-current: #0f172a;
   --streak-val: #047857;
   --reset-link: #92400e;
+  --combo-pill-bg: #fffbeb;
+  --combo-pill-border: #d97706;
+  --combo-pill-text: #92400e;
   --beer-gold: #f59e0b;
   --foam-white: #fffbeb;
 }
@@ -157,6 +163,20 @@ html, body {
   transform: scale(0.96);
 }
 
+.combo-pill {
+  background: var(--combo-pill-bg);
+  border: 1.5px solid var(--combo-pill-border);
+  color: var(--combo-pill-text);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1;
+}
+
 /* Ad Slot Spacer between Header and Game (Standard Banner Size ~56px) */
 .ad-slot-spacer {
   width: 100%;
@@ -200,32 +220,43 @@ html, body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
+@keyframes nextGamePulse {
+  0%, 100% {
+    box-shadow: 0 10px 26px rgba(245, 158, 11, 0.45), 0 0 0 0 rgba(251, 191, 36, 0.45);
+  }
+  50% {
+    box-shadow: 0 12px 32px rgba(245, 158, 11, 0.65), 0 0 0 7px rgba(251, 191, 36, 0);
+  }
+}
+
 .next-game-fab {
   position: fixed;
   right: 16px;
   bottom: 16px;
   z-index: 40;
-  background: var(--surface-card);
-  border: 1px solid var(--border-card);
-  color: var(--text-primary);
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #ea580c 100%);
+  border: 2px solid #fffbeb;
+  color: #180f05;
   border-radius: 999px;
-  padding: 10px 16px;
-  font-size: 0.85rem;
+  padding: 13px 22px;
+  font-size: 0.98rem;
   font-weight: 900;
+  letter-spacing: 0.03em;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   cursor: pointer;
+  animation: nextGamePulse 2.2s infinite;
   transition: transform 0.12s ease, filter 0.15s ease;
 }
 
 .next-game-fab:hover {
-  filter: brightness(1.05);
+  transform: translateY(-2px) scale(1.04);
+  filter: brightness(1.06);
 }
 
 .next-game-fab:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 
 #gameCanvas {
@@ -392,9 +423,9 @@ html, body {
     <a href="../../index.html" class="pop-brand">POP!</a>
 
     <div class="flex items-center gap-2">
-      <div id="headerComboPill" class="hidden bg-gradient-to-r from-amber-500/25 to-rose-500/25 border border-amber-400/50 px-2.5 py-1 rounded-full text-xs flex items-center gap-1">
+      <div id="headerComboPill" class="hidden combo-pill">
         <span>🔥</span>
-        <span id="headerComboText" class="mono-fixed font-black text-amber-700 dark:text-amber-300">2連続</span>
+        <span id="headerComboText" class="mono-fixed font-black">2連続</span>
       </div>
 
       <div class="header-pill" title="連続成功記録">
@@ -418,7 +449,7 @@ html, body {
 <div class="ad-slot-spacer" aria-hidden="true"></div>
 
 <!-- Main Single-Column Focused Stage -->
-<main class="w-full max-w-[440px] mx-auto flex flex-col gap-2.5 px-4 pb-16 z-10">
+<main class="w-full max-w-[440px] mx-auto flex flex-col gap-2.5 px-4 pb-20 z-10">
 
 <!-- Fixed-Height 76px 2-Card Telemetry (Zero Layout Shift) -->
 <div class="stat-grid">
@@ -504,7 +535,7 @@ READY
 
 </main>
 
-<button id="btnNextGame" class="next-game-fab" type="button" title="別のゲームへ移動">
+<button id="btnNextGame" class="next-game-fab" type="button" title="ランダムな次のゲームへ">
 <span>次のゲーム🔀</span>
 </button>
 
@@ -525,21 +556,36 @@ applyThemeMode(next);
 });
 
 const GAME_URLS = [
-  '../beer-pour/',
-  '../stop-watch/',
-  '../reflex/',
-  '../color-tap/'
+  '../beer-pour/index.html',
+  '../stop-watch/index.html',
+  '../reflex/index.html',
+  '../color-tap/index.html',
+  '../../index.html'
 ];
 
-document.getElementById('btnNextGame').addEventListener('click', () => {
-  const currentPath = window.location.pathname;
-  const candidates = GAME_URLS.filter((url) => {
-    const clean = url.replace(/^\.\.\//, '').replace(/\/$/, '');
-    return clean && !currentPath.includes(clean);
+function goToNextRandomGame() {
+  const href = window.location.href;
+  const candidates = GAME_URLS.filter((relUrl) => {
+    try {
+      const resolved = new URL(relUrl, href).href;
+      return resolved !== href;
+    } catch (e) {
+      return true;
+    }
   });
   const pool = candidates.length > 0 ? candidates : GAME_URLS;
-  const target = pool[Math.floor(Math.random() * pool.length)];
-  window.location.href = target;
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  try {
+    window.location.assign(new URL(picked, href).href);
+  } catch (e) {
+    window.location.href = picked;
+  }
+}
+
+document.getElementById('btnNextGame').addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  goToNextRandomGame();
 });
 
 function applyThemeMode(mode) {
