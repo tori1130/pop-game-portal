@@ -5,7 +5,7 @@ window.PORTAL_GAMES = [
     hot: true,
     category: 'タイミング系',
     title: '黄金比率ビール注ぎ',
-    tag: 'タイミング / 泡物理',
+    tag: 'タイミング ぴったり',
     description: '泡が引いたあとの液面を目標ライン手前 -5.0%〜0.0% に止めよう。',
     url: './games/beer-pour/index.html',
     streakKey: 'beer_pour_best_streak_v1',
@@ -19,7 +19,7 @@ window.PORTAL_GAMES = [
     hot: true,
     category: '反射神経系',
     title: '極限ジャスト居合斬り',
-    tag: 'ヒットストップ',
+    tag: 'タイミング 爽快',
     description: '赤いゾーンに入った瞬間に一刀両断。連続成功で倍率が伸びる。',
     url: './games/just-slash/index.html',
     streakKey: 'just_slash_best_streak_v1',
@@ -47,14 +47,28 @@ window.PORTAL_GAMES = [
     hot: true,
     category: 'パズル',
     title: '5×5 どうぶつスライド',
-    tag: '完成で1枚の絵になるスライドパズル',
+    tag: 'パズル',
     description: 'ピースを揃えると1枚の動物イラスト（またはUPした1枚の絵）が完成する5×5スライドパズル！',
     url: './games/animal-slide-5x5/index.html',
     streakKey: 'animal-slide-5x5_best_streak_v1',
     thumbBg: '#1a140e',
     thumbFg: '#fbbf24',
     glyph: '🐾'
-  }
+  },
+  {
+    id: '2048puzzle',
+    rank: 5,
+    hot: true,
+    category: 'パズル',
+    title: '2048パズル',
+    tag: 'パズル',
+    description: '上下左右スライド・矢印・WASDで同じ数字を合体！数字が増えるほどタイルが濃く染まる4×4パズル。',
+    url: './games/2048puzzle/index.html',
+    streakKey: '2048puzzle_best_streak_v1',
+    thumbBg: '#1a140e',
+    thumbFg: '#fbbf24',
+    glyph: '🔢'
+  },
 ];
 
 window.PortalCatalog = {
