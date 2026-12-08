@@ -40,6 +40,20 @@ window.PORTAL_GAMES = [
     thumbBg: 'linear-gradient(135deg, #e0f2fe 0%, #38bdf8 100%)',
     thumbFg: '#082f49',
     glyph: '🎲'
+  },
+  {
+    id: 'overdrive-stop',
+    rank: 4,
+    hot: true,
+    category: 'タイミング',
+    title: '限界ブレーキ',
+    tag: '寸止めチキンレース',
+    description: '爆走トロッコを崖っぷち2.0m以内で急停止！ギリギリほど次が速くなる！',
+    url: './games/overdrive-stop/index.html',
+    streakKey: 'overdrive-stop_best_streak_v1',
+    thumbBg: '#1a140e',
+    thumbFg: '#fbbf24',
+    glyph: '🛑'
   }
 ];
 
