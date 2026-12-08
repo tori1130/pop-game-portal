@@ -8,189 +8,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
-<script>
-  (function syncThemeEarly() {
-    try {
-      const keys = ['pop_theme', 'portal_theme', 'theme', 'color-theme', 'darkMode', 'isDark'];
-      let mode = null;
-      for (const k of keys) {
-        const v = localStorage.getItem(k);
-        if (v === null) continue;
-        if (v === 'light' || v === 'false' || v === '0') { mode = 'light'; break; }
-        if (v === 'dark' || v === 'true' || v === '1') { mode = 'dark'; break; }
-      }
-      if (!mode && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-        mode = 'light';
-      }
-      document.documentElement.dataset.theme = mode || 'dark';
-      if (mode === 'light') {
-        document.documentElement.classList.add('light');
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.add('dark');
-        document.documentElement.classList.remove('light');
-      }
-    } catch (e) {
-      document.documentElement.dataset.theme = 'dark';
-    }
-  })();
-</script>
+<link rel="stylesheet" href="../../assets/game-shell.css">
+<script src="../../assets/game-shell.js"></script>
 <style>
 /* ==========================================================================
-CRAFT BEER TAPROOM & DOPAMINE JACKPOT DESIGN SYSTEM
+BEER POUR GAME-SPECIFIC STYLES
 ========================================================================== */
 :root,
 :root[data-theme="dark"] {
-  --bg-base: #110d09;
-  --bg-glow: radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.14), transparent 58%);
-  --header-bg: #14100c;
-  --header-border: rgba(251, 191, 36, 0.15);
-  --brand-color: #ffffff;
-  --surface-card: #1b1510;
   --surface-stage: #1f1812;
-  --surface-pill: #231c15;
-  --pill-border: rgba(255, 255, 255, 0.12);
-  --border-subtle: rgba(251, 191, 36, 0.18);
-  --border-card: rgba(255, 255, 255, 0.14);
-  --text-primary: #fef3c7;
-  --text-secondary: #e7e5e4;
-  --text-muted: #d6d3d1;
   --label-target: #fcd34d;
   --val-target: #fbbf24;
   --label-sub: #e7e5e4;
   --val-current: #fef3c7;
-  --streak-val: #34d399;
   --reset-link: #fbbf24;
-  --combo-pill-bg: linear-gradient(90deg, rgba(245, 158, 11, 0.28), rgba(244, 63, 94, 0.28));
-  --combo-pill-border: rgba(251, 191, 36, 0.55);
-  --combo-pill-text: #fde047;
   --beer-gold: #f59e0b;
   --foam-white: #fffbeb;
 }
 
 :root[data-theme="light"],
 html.light {
-  --bg-base: #f4f6f9;
-  --bg-glow: radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.12), transparent 60%);
-  --header-bg: #ffffff;
-  --header-border: rgba(15, 23, 42, 0.12);
-  --brand-color: #0f172a;
-  --surface-card: #ffffff;
   --surface-stage: #16100b;
-  --surface-pill: #f1f5f9;
-  --pill-border: #94a3b8;
-  --border-subtle: #94a3b8;
-  --border-card: #94a3b8;
-  --text-primary: #0f172a;
-  --text-secondary: #0f172a;
-  --text-muted: #1e293b;
   --label-target: #92400e;
   --val-target: #b45309;
   --label-sub: #0f172a;
   --val-current: #0f172a;
-  --streak-val: #047857;
   --reset-link: #92400e;
-  --combo-pill-bg: #fffbeb;
-  --combo-pill-border: #d97706;
-  --combo-pill-text: #92400e;
   --beer-gold: #f59e0b;
   --foam-white: #fffbeb;
-}
-
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-html, body {
-  margin: 0;
-  padding: 0;
-  padding-top: 62px;
-  width: 100%;
-  min-height: 100vh;
-  background-color: var(--bg-base);
-  background-image: var(--bg-glow);
-  color: var(--text-primary);
-  font-family: 'M PLUS 1p', sans-serif;
-  overflow-x: hidden;
-  -webkit-touch-callout: none;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.pop-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  background: var(--header-bg);
-  border-bottom: 1px solid var(--header-border);
-  padding: 14px 20px;
-}
-
-.pop-header-inner {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.pop-brand {
-  font-weight: 900;
-  font-size: 1.45rem;
-  letter-spacing: -0.02em;
-  color: var(--brand-color);
-  line-height: 1;
-  text-decoration: none;
-}
-
-.header-pill {
-  background: var(--surface-pill);
-  border: 1px solid var(--pill-border);
-  color: var(--text-primary);
-  border-radius: 999px;
-  padding: 7px 12px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.1s ease;
-}
-
-.header-pill:active {
-  transform: scale(0.96);
-}
-
-.combo-pill {
-  background: var(--combo-pill-bg);
-  border: 1.5px solid var(--combo-pill-border);
-  color: var(--combo-pill-text);
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 0.75rem;
-  font-weight: 900;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  line-height: 1;
-}
-
-/* Ad Slot Spacer between Header and Game (Standard Banner Size ~56px) */
-.ad-slot-spacer {
-  width: 100%;
-  height: 56px;
-  flex-shrink: 0;
 }
 
 .mono-fixed {
@@ -229,53 +74,11 @@ html, body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-@keyframes nextGamePulse {
-  0%, 100% {
-    box-shadow: 0 10px 26px rgba(245, 158, 11, 0.45), 0 0 0 0 rgba(251, 191, 36, 0.45);
-  }
-  50% {
-    box-shadow: 0 12px 32px rgba(245, 158, 11, 0.65), 0 0 0 7px rgba(251, 191, 36, 0);
-  }
-}
-
-.next-game-fab {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 40;
-  background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #ea580c 100%);
-  border: 2px solid #fffbeb;
-  color: #180f05;
-  border-radius: 999px;
-  padding: 13px 22px;
-  font-size: 0.98rem;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  animation: nextGamePulse 2.2s infinite;
-  transition: transform 0.12s ease, filter 0.15s ease;
-}
-
-.next-game-fab:hover {
-  transform: translateY(-2px) scale(1.04);
-  filter: brightness(1.06);
-}
-
-.next-game-fab:active {
-  transform: scale(0.95);
-}
-
 #gameCanvas {
   display: block;
   width: 100%;
   height: 100%;
   touch-action: none;
-  -webkit-touch-callout: none;
-  user-select: none;
-  -webkit-user-select: none;
   cursor: pointer;
 }
 
@@ -310,9 +113,6 @@ html, body {
     inset 0 1px 1px rgba(255, 255, 255, 0.65);
   transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease;
   touch-action: none;
-  -webkit-touch-callout: none;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 .pour-btn:hover:not(:disabled) {
@@ -432,38 +232,7 @@ html, body {
 <div id="flashOverlay"></div>
 <canvas id="celebrationCanvas"></canvas>
 
-<!-- Top Header -->
-<header class="pop-header z-20">
-  <div class="pop-header-inner">
-    <a href="../../index.html" class="pop-brand">POP!</a>
-
-    <div class="flex items-center gap-2">
-      <div id="headerComboPill" class="hidden combo-pill">
-        <span>🔥</span>
-        <span id="headerComboText" class="mono-fixed font-black">2連続</span>
-      </div>
-
-      <div class="header-pill" title="連続成功記録">
-        <span class="text-amber-500 dark:text-amber-400">👑</span>
-        <span id="bestStreakDisplay" class="mono-fixed font-extrabold" style="color: var(--streak-val);">0連</span>
-      </div>
-
-      <button id="btnThemeToggle" class="header-pill" type="button" title="ライト/ダーク切替">
-        <span id="themeIcon">🌙</span>
-        <span id="themeLabel">ダーク</span>
-      </button>
-
-      <button id="btnAudioToggle" class="header-pill" type="button" title="音声切替">
-        <span id="audioIcon">🔊</span>
-      </button>
-    </div>
-  </div>
-</header>
-
-<!-- Ad Slot Spacer between Header and Game -->
-<div class="ad-slot-spacer" aria-hidden="true"></div>
-
-<!-- Main Single-Column Focused Stage -->
+<!-- Main Single-Column Focused Stage (ヘッダー・広告余白・次のゲームボタンは game-shell.js が自動生成) -->
 <main class="w-full max-w-[440px] mx-auto flex flex-col gap-2.5 px-4 pb-20 z-10">
 
 <!-- Fixed-Height 76px 2-Card Telemetry (Zero Layout Shift) -->
@@ -496,7 +265,6 @@ html, body {
 
 <!-- Dramatic Stamp & Consecutive Combo Overlay on Victory -->
 <div id="jackpotStampOverlay" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-3">
-<!-- Consecutive Streak Callout (2連続‼️, 3連続‼️, etc.) -->
 <div id="comboCalloutBadge" class="hidden combo-banner-anim px-6 py-2 rounded-2xl border-4 border-white bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 text-white font-black text-3xl sm:text-4xl tracking-wider whitespace-nowrap drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)]">
 🔥 2連続‼️ 🔥
 </div>
@@ -550,80 +318,13 @@ READY
 
 </main>
 
-<button id="btnNextGame" class="next-game-fab" type="button" title="ランダムな次のゲームへ">
-<span>次のゲーム🔀</span>
-</button>
-
 <script>
-/**
- * ==========================================================================
- * BEER POUR // 黄金比率ビール注ぎ
- * Single-File Physics, Dopamine Jackpot Effects & Web Audio Synthesizer
- * ==========================================================================
- */
 (() => {
 'use strict';
 
-applyThemeMode(document.documentElement.dataset.theme || 'dark');
-document.getElementById('btnThemeToggle').addEventListener('click', () => {
-const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-applyThemeMode(next);
-});
+// 共通シェル初期化（固定ヘッダー・テーマ引継ぎ・音声引継ぎ・次のゲームボタン）
+const shell = window.PopGameShell.init({ streakKey: 'beer_pour_best_streak_v1' });
 
-const GAME_URLS = [
-  '../beer-pour/index.html',
-  '../chicken-dice/index.html',
-  '../just-slash/index.html'
-];
-
-function goToNextRandomGame() {
-  const href = window.location.href;
-  const candidates = GAME_URLS.filter((relUrl) => {
-    try {
-      const resolved = new URL(relUrl, href).href;
-      return resolved !== href && !href.includes('/beer-pour/');
-    } catch (e) {
-      return !relUrl.includes('beer-pour');
-    }
-  });
-  const pool = candidates.length > 0 ? candidates : GAME_URLS.filter((u) => !u.includes('beer-pour'));
-  const picked = pool[Math.floor(Math.random() * pool.length)];
-  try {
-    window.location.assign(new URL(picked, href).href);
-  } catch (e) {
-    window.location.href = picked;
-  }
-}
-
-document.getElementById('btnNextGame').addEventListener('click', (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  goToNextRandomGame();
-});
-
-function applyThemeMode(mode) {
-const target = mode === 'light' ? 'light' : 'dark';
-document.documentElement.dataset.theme = target;
-if (target === 'light') {
-document.documentElement.classList.add('light');
-document.documentElement.classList.remove('dark');
-} else {
-document.documentElement.classList.add('dark');
-document.documentElement.classList.remove('light');
-}
-const icon = document.getElementById('themeIcon');
-const label = document.getElementById('themeLabel');
-if (icon) icon.textContent = target === 'light' ? '☀️' : '🌙';
-if (label) label.textContent = target === 'light' ? 'ライト' : 'ダーク';
-try {
-localStorage.setItem('pop_theme', target);
-localStorage.setItem('theme', target);
-} catch (e) {}
-}
-
-// ------------------------------------------------------------------------
-// 1. VERDICT COMMENTS (OVER-THE-TOP WORSHIP & CONCISE HARSH ROASTS)
-// ------------------------------------------------------------------------
 const GOD_PRAISE = [
 "【神降臨・伝説達成】誤差1.0%未満！？泡の消える量まで完全に支配する神の指先！人類の宝だ！！",
 "【宇宙一の天才】完璧すぎる黄金比率！！鳥肌が止まらない！！今すぐ全店舗のサーバー任せるわ！！",
@@ -656,17 +357,22 @@ const ROAST_SHORT = [
 
 const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-// ------------------------------------------------------------------------
-// 2. WEB AUDIO API SYNTHESIZER (POUR FIZZ, FAIL BUZZER & JACKPOT FANFARE)
-// ------------------------------------------------------------------------
 class BeerAudio {
 constructor() {
 this.ctx = null;
-this.muted = false;
+this.muted = shell.isMuted();
 this.pourGain = null;
 this.pourFilter = null;
 this.fizzGain = null;
 this.active = false;
+
+window.addEventListener('pop:mutechange', (e) => {
+this.muted = e.detail.muted;
+if (this.muted) {
+this.setPouring(false);
+this.setFizz(0);
+}
+});
 }
 
 init() {
@@ -720,9 +426,7 @@ fizzSrc.connect(fizzFilter);
 fizzFilter.connect(this.fizzGain);
 this.fizzGain.connect(this.ctx.destination);
 fizzSrc.start();
-} catch (e) {
-console.warn('Audio init skipped:', e);
-}
+} catch (e) {}
 }
 
 setPouring(isPouring, ratio = 0) {
@@ -864,22 +568,6 @@ osc.stop(t + 0.46);
 
 const audio = new BeerAudio();
 
-function triggerSuccessVibration(godTier = false, comboCount = 1) {
-  try {
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      if (godTier || comboCount >= 3) {
-        navigator.vibrate([70, 45, 90, 45, 160]);
-      } else {
-        navigator.vibrate([65, 45, 120]);
-      }
-    }
-  } catch (e) {}
-}
-
-// ------------------------------------------------------------------------
-// 3. BEER & FOAM SIMULATION + DOPAMINE VICTORY & GLOOMY FAIL EFFECTS STATE
-// ------------------------------------------------------------------------
-const STREAK_STORAGE_KEY = 'beer_pour_best_streak_v1';
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const celebCanvas = document.getElementById('celebrationCanvas');
@@ -905,7 +593,7 @@ window.addEventListener('resize', resizeCanvases);
 resizeCanvases();
 
 const state = {
-phase: 'READY', // 'READY' | 'POURING' | 'SETTLING' | 'FINISHED'
+phase: 'READY',
 targetPct: 75.0,
 liquidPct: 0.0,
 foamPct: 0.0,
@@ -917,9 +605,7 @@ spillDrops: [],
 puddleW: 0,
 wavePhase: 0,
 waveAmp: 0,
-bestStreak: 0,
 comboCount: 0,
-// Victory Dopamine Effect States
 victoryActive: false,
 victoryGodTier: false,
 victoryTimer: 0,
@@ -929,19 +615,10 @@ cameraShake: 0,
 shockwaves: [],
 confetti: [],
 goldCoins: [],
-// Gloomy Fail Effect States
 failActive: false,
 failTimer: 0,
 failDrops: []
 };
-
-try {
-const savedStreak = localStorage.getItem(STREAK_STORAGE_KEY);
-if (savedStreak !== null && !isNaN(parseInt(savedStreak, 10))) {
-state.bestStreak = Math.max(0, parseInt(savedStreak, 10));
-}
-} catch (e) {}
-document.getElementById('bestStreakDisplay').textContent = `${state.bestStreak}連`;
 
 function getMugMetrics() {
 const tableY = ch - 26;
@@ -980,7 +657,6 @@ state.spillDrops = [];
 state.puddleW = 0;
 state.waveAmp = 0;
 
-// Reset Victory & Fail Effects
 state.victoryActive = false;
 state.victoryGodTier = false;
 state.victoryTimer = 0;
@@ -1020,7 +696,6 @@ sumEl.textContent = '泡消え後に判定';
 sumEl.className = 'mono-fixed text-sm font-extrabold';
 sumEl.style.color = 'var(--text-muted)';
 
-const safeMin = Math.max(0, state.targetPct - 5.0).toFixed(1);
 document.getElementById('verdictComment').style.color = 'var(--text-primary)';
 document.getElementById('verdictComment').innerHTML = `
 泡消え後の液面を <span class="text-emerald-700 dark:text-emerald-400">-5.0% 〜 0.0%</span> に止めろ。
@@ -1159,9 +834,6 @@ vSpin: 10 + Math.random() * 10
 }
 }
 
-// ------------------------------------------------------------------------
-// 5. CONTROLS (POINTER & SPACE KEY)
-// ------------------------------------------------------------------------
 function startPouring() {
 if (state.phase !== 'READY') return;
 audio.init();
@@ -1184,10 +856,9 @@ document.getElementById('pourBtnText').textContent = '泡落ち着き待ち…';
 }
 
 const btnPour = document.getElementById('btnPour');
-btnPour.addEventListener('contextmenu', (e) => e.preventDefault());
-btnPour.addEventListener('touchstart', (e) => {
-e.preventDefault();
-}, { passive: false });
+shell.preventMagnifierOnHold(btnPour);
+shell.preventMagnifierOnHold(canvas);
+
 btnPour.addEventListener('pointerdown', (e) => {
 e.preventDefault();
 startPouring();
@@ -1199,10 +870,6 @@ window.addEventListener('pointercancel', () => {
 if (state.phase === 'POURING') stopPouring();
 });
 
-canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-canvas.addEventListener('touchstart', (e) => {
-e.preventDefault();
-}, { passive: false });
 canvas.addEventListener('pointerdown', (e) => {
 e.preventDefault();
 if (state.phase === 'READY') startPouring();
@@ -1224,18 +891,7 @@ stopPouring();
 
 document.getElementById('btnNextCup').addEventListener('click', generateNewRound);
 document.getElementById('btnQuickReset').addEventListener('click', generateNewRound);
-document.getElementById('btnAudioToggle').addEventListener('click', () => {
-audio.muted = !audio.muted;
-if (audio.muted) {
-audio.setPouring(false);
-audio.setFizz(0);
-}
-document.getElementById('audioIcon').textContent = audio.muted ? '🔇' : '🔊';
-});
 
-// ------------------------------------------------------------------------
-// 6. SIMULATION UPDATE (FOAM SETTLES OVER ~1.4s + CELEBRATION PARTICLES)
-// ------------------------------------------------------------------------
 function updateSimulation(dt) {
 const m = getMugMetrics();
 state.wavePhase += dt * 10;
@@ -1409,9 +1065,6 @@ if (g.y > vh + 30) state.goldCoins.splice(i, 1);
 }
 }
 
-// ------------------------------------------------------------------------
-// 7. EVALUATION & VERDICT DISPLAY
-// ------------------------------------------------------------------------
 function evaluateResult() {
 state.phase = 'FINISHED';
 audio.setPouring(false);
@@ -1431,8 +1084,6 @@ const card = document.getElementById('verdictCard');
 const rankEl = document.getElementById('verdictRank');
 const sumEl = document.getElementById('verdictSummaryNum');
 const commentEl = document.getElementById('verdictComment');
-const headerComboPill = document.getElementById('headerComboPill');
-const headerComboText = document.getElementById('headerComboText');
 
 card.classList.remove('jackpot-card', 'fail-card');
 void card.offsetWidth;
@@ -1442,23 +1093,15 @@ const resultLabel = state.overflowed ? 'OVERFLOW' : `${finalPct.toFixed(1)}%（�
 
 if (isUnderPass) {
 state.comboCount += 1;
-if (state.comboCount > state.bestStreak) {
-state.bestStreak = state.comboCount;
-document.getElementById('bestStreakDisplay').textContent = `${state.bestStreak}連`;
-try { localStorage.setItem(STREAK_STORAGE_KEY, String(state.bestStreak)); } catch (e) {}
-}
-
-triggerSuccessVibration(isGodTier, state.comboCount);
+shell.updateStreak(state.comboCount);
+shell.vibrateSuccess(isGodTier || state.comboCount >= 3);
 audio.playJackpotFanfare(isGodTier, state.comboCount);
 triggerDopamineVictory(isGodTier, state.comboCount);
 
 if (state.comboCount >= 2) {
 setStageBadge(`🔥 ${state.comboCount}連続成功‼️ ${isGodTier ? 'GODLIKE!!' : 'PERFECT!!'}`, 'win');
-headerComboPill.classList.remove('hidden');
-headerComboText.textContent = `${state.comboCount}連続‼️`;
 } else {
 setStageBadge(isGodTier ? '👑 GODLIKE JACKPOT!!' : '✨ PERFECT POUR!!', 'win');
-headerComboPill.classList.add('hidden');
 }
 
 card.className = 'jackpot-card rounded-2xl p-4';
@@ -1476,7 +1119,7 @@ commentEl.textContent = streakPrefix + (isGodTier ? pickRandom(GOD_PRAISE) : pic
 } else {
 const brokenStreak = state.comboCount;
 state.comboCount = 0;
-headerComboPill.classList.add('hidden');
+shell.updateStreak(0);
 
 audio.playFail();
 triggerGloomyFailEffect();
@@ -1501,9 +1144,6 @@ commentEl.textContent = pickRandom(ROAST_SHORT);
 }
 }
 
-// ------------------------------------------------------------------------
-// 8. RENDERING PIPELINE (MUG + SUNBURST + GLOOMY FAIL + CONFETTI/COINS)
-// ------------------------------------------------------------------------
 function renderCanvas() {
 ctx.clearRect(0, 0, cw, ch);
 const m = getMugMetrics();
@@ -1831,9 +1471,6 @@ ctx.textBaseline = 'middle';
 ctx.fillText(`${state.targetPct.toFixed(1)}%`, tagX + 31, targetY + 0.5);
 }
 
-// ------------------------------------------------------------------------
-// 9. MAIN LOOP
-// ------------------------------------------------------------------------
 let lastTime = performance.now();
 function loop(now) {
 const dt = Math.min(0.05, (now - lastTime) / 1000);
