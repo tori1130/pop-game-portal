@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>極限ジャスト居合斬り | POP GAME PORTAL</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0d13;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      user-select: none;
+    }
+    .top-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+    .top-bar a { color: #cbd5e1; text-decoration: none; }
+    .lane {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 300px;
+      background: #141926;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .hit-zone {
+      position: absolute;
+      left: 24px;
+      top: 0; bottom: 0;
+      width: 58px;
+      background: rgba(244, 63, 94, 0.22);
+      border-left: 2px solid #f43f5e;
+      border-right: 2px solid #f43f5e;
+    }
+    .target-orb {
+      position: absolute;
+      top: 50%;
+      width: 34px;
+      height: 34px;
+      margin-top: -17px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 16px rgba(251,191,36,0.7);
+    }
+    .slash-btn {
+      width: 100%;
+      max-width: 440px;
+      height: 60px;
+      border: none;
+      border-radius: 14px;
+      background: #f43f5e;
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .status { font-size: 0.9rem; color: #cbd5e1; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="../../index.html">← 一覧</a>
+    <span>倍率: <strong id="mult">x1</strong> | スコア: <strong id="score">0</strong></span>
+  </div>
+
+  <div class="lane">
+    <div class="hit-zone"></div>
+    <div id="orb" class="target-orb"></div>
+  </div>
+
+  <div id="status" class="status">赤いゾーンに入った瞬間に斬れ！</div>
+  <button id="slashBtn" class="slash-btn" type="button">一刀両断 (SPACE / TAP)</button>
+
+  <script>
+    const orb = document.getElementById('orb');
+    const statusEl = document.getElementById('status');
+    const multEl = document.getElementById('mult');
+    const scoreEl = document.getElementById('score');
+    const slashBtn = document.getElementById('slashBtn');
+
+    let x = 420;
+    let speed = 340;
+    let mult = 1;
+    let score = 0;
+    let last = performance.now();
+
+    function spawnOrb() {
+      x = 430;
+      speed = 320 + Math.min(460, mult * 28);
+    }
+
+    function slash() {
+      if (x >= 20 && x <= 86) {
+        score += 100 * mult;
+        mult = Math.min(32, mult * 2);
+        statusEl.textContent = `⚡ ジャスト斬撃！倍率 x${mult} へ上昇！`;
+        spawnOrb();
+      } else {
+        mult = 1;
+        statusEl.textContent = `💥 空振り！倍率が x1 にリセットされたぞ。`;
+      }
+      multEl.textContent = `x${mult}`;
+      scoreEl.textContent = String(score);
+    }
+
+    slashBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); slash(); });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.repeat) {
+        e.preventDefault();
+        slash();
+      }
+    });
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      x -= speed * dt;
+      if (x < -40) {
+        mult = 1;
+        multEl.textContent = 'x1';
+        statusEl.textContent = '通り過ぎたぞ！赤いゾーンを見極めろ。';
+        spawnOrb();
+      }
+      orb.style.transform = `translateX(${x}px)`;
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
