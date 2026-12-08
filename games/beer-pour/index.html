@@ -157,6 +157,13 @@ html, body {
   transform: scale(0.96);
 }
 
+/* Ad Slot Spacer between Header and Game (Standard Banner Size ~56px) */
+.ad-slot-spacer {
+  width: 100%;
+  height: 56px;
+  flex-shrink: 0;
+}
+
 .mono-fixed {
   font-family: 'JetBrains Mono', monospace;
   font-variant-numeric: tabular-nums;
@@ -191,6 +198,34 @@ html, body {
   border: 1px solid var(--border-card);
   color: var(--text-secondary);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.next-game-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  background: var(--surface-card);
+  border: 1px solid var(--border-card);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.next-game-fab:hover {
+  filter: brightness(1.05);
+}
+
+.next-game-fab:active {
+  transform: scale(0.96);
 }
 
 #gameCanvas {
@@ -379,8 +414,11 @@ html, body {
   </div>
 </header>
 
+<!-- Ad Slot Spacer between Header and Game -->
+<div class="ad-slot-spacer" aria-hidden="true"></div>
+
 <!-- Main Single-Column Focused Stage -->
-<main class="w-full max-w-[440px] mx-auto flex flex-col gap-2.5 px-4 pt-2 pb-3 z-10">
+<main class="w-full max-w-[440px] mx-auto flex flex-col gap-2.5 px-4 pb-16 z-10">
 
 <!-- Fixed-Height 76px 2-Card Telemetry (Zero Layout Shift) -->
 <div class="stat-grid">
@@ -466,6 +504,10 @@ READY
 
 </main>
 
+<button id="btnNextGame" class="next-game-fab" type="button" title="別のゲームへ移動">
+<span>次のゲーム🔀</span>
+</button>
+
 <script>
 /**
  * ==========================================================================
@@ -480,6 +522,24 @@ applyThemeMode(document.documentElement.dataset.theme || 'dark');
 document.getElementById('btnThemeToggle').addEventListener('click', () => {
 const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
 applyThemeMode(next);
+});
+
+const GAME_URLS = [
+  '../beer-pour/',
+  '../stop-watch/',
+  '../reflex/',
+  '../color-tap/'
+];
+
+document.getElementById('btnNextGame').addEventListener('click', () => {
+  const currentPath = window.location.pathname;
+  const candidates = GAME_URLS.filter((url) => {
+    const clean = url.replace(/^\.\.\//, '').replace(/\/$/, '');
+    return clean && !currentPath.includes(clean);
+  });
+  const pool = candidates.length > 0 ? candidates : GAME_URLS;
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  window.location.href = target;
 });
 
 function applyThemeMode(mode) {
