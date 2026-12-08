@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>BEER POUR // 黄金比率ビール注ぎ</title>
+  <title>BEER POUR // 黄金比率ビール注ぎ | POP!</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -275,7 +275,6 @@
 
     <!-- Fixed-Height 76px 2-Card Telemetry (Zero Layout Shift) -->
     <div class="stat-grid">
-      <!-- Card 1: Target Line -->
       <div class="stat-card">
         <span class="text-[11px] font-bold text-amber-300/75 leading-none mb-1.5">目標ライン（-5.0%以内）</span>
         <span id="targetPercentDisplay" class="mono-fixed text-2xl font-extrabold text-amber-400 leading-none">
@@ -283,7 +282,6 @@
         </span>
       </div>
 
-      <!-- Card 2: Current Liquid / Foam -->
       <div class="stat-card">
         <span class="text-[11px] font-bold text-stone-400 leading-none mb-1.5">液体 / 泡</span>
         <div id="currentPercentDisplay" class="mono-fixed text-lg sm:text-xl font-extrabold text-amber-100 leading-none">
@@ -296,12 +294,10 @@
     <div id="canvasWrapper" class="relative w-full h-[340px] sm:h-[370px] rounded-3xl bg-[#16100b] border border-amber-500/20 shadow-2xl overflow-hidden">
       <canvas id="gameCanvas"></canvas>
 
-      <!-- Clean Floating Status Label -->
       <div id="stageBadge" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-black/75 border border-amber-400/25 text-amber-200 text-xs font-bold px-3.5 py-1 rounded-full whitespace-nowrap">
         長押しで注ぐ（超過は即アウト）
       </div>
 
-      <!-- Dramatic Stamp & Consecutive Combo Overlay on Victory -->
       <div id="jackpotStampOverlay" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-3">
         <div id="comboCalloutBadge" class="hidden combo-banner-anim px-6 py-2 rounded-2xl border-4 border-white bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 text-white font-black text-3xl sm:text-4xl tracking-wider drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)]">
           🔥 2連続‼️ 🔥
