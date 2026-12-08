@@ -557,10 +557,8 @@ applyThemeMode(next);
 
 const GAME_URLS = [
   '../beer-pour/index.html',
-  '../stop-watch/index.html',
-  '../reflex/index.html',
-  '../color-tap/index.html',
-  '../../index.html'
+  '../chicken-dice/index.html',
+  '../just-slash/index.html'
 ];
 
 function goToNextRandomGame() {
@@ -568,12 +566,12 @@ function goToNextRandomGame() {
   const candidates = GAME_URLS.filter((relUrl) => {
     try {
       const resolved = new URL(relUrl, href).href;
-      return resolved !== href;
+      return resolved !== href && !href.includes('/beer-pour/');
     } catch (e) {
-      return true;
+      return !relUrl.includes('beer-pour');
     }
   });
-  const pool = candidates.length > 0 ? candidates : GAME_URLS;
+  const pool = candidates.length > 0 ? candidates : GAME_URLS.filter((u) => !u.includes('beer-pour'));
   const picked = pool[Math.floor(Math.random() * pool.length)];
   try {
     window.location.assign(new URL(picked, href).href);
@@ -1693,7 +1691,7 @@ celebCtx.scale(scaleX, 1);
 
 celebCtx.fillStyle = '#fbbf24';
 celebCtx.beginPath();
-celebCtx.arc(0, 0, g.r, 0, Math.PI * 2);
+ctx.arc(0, 0, g.r, 0, Math.PI * 2);
 celebCtx.fill();
 
 celebCtx.strokeStyle = '#fef08a';
