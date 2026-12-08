@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
   <script>
-    // トップ画面で選択されたダーク/ライトモードを初回描画前に同期
     (function syncThemeEarly() {
       try {
         const keys = ['pop_theme', 'portal_theme', 'theme', 'color-theme', 'darkMode', 'isDark'];
@@ -37,14 +36,11 @@
     })();
   </script>
   <style>
-    /* ==========================================================================
-       CRAFT BEER TAPROOM & DOPAMINE JACKPOT DESIGN SYSTEM (DARK / LIGHT)
-       ========================================================================== */
     :root,
     :root[data-theme="dark"] {
       --bg-base: #110d09;
       --bg-glow: radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.14), transparent 58%);
-      --header-bg: rgba(17, 13, 9, 0.88);
+      --header-bg: #16110c;
       --header-border: rgba(251, 191, 36, 0.16);
       --surface-card: #1b1510;
       --surface-stage: #16100b;
@@ -61,21 +57,22 @@
 
     :root[data-theme="light"],
     html.light {
-      --bg-base: #faf6ee;
-      --bg-glow: radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.18), transparent 60%);
-      --header-bg: rgba(255, 252, 245, 0.9);
-      --header-border: rgba(120, 53, 15, 0.14);
+      --bg-base: #f8f5ef;
+      --bg-glow: radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.14), transparent 60%);
+      --header-bg: #ffffff;
+      --header-border: rgba(28, 25, 23, 0.1);
       --surface-card: #ffffff;
-      --surface-stage: #fffcf5;
-      --surface-pill: #f5efe2;
+      /* ライトモードでも枠内が見やすいように少し暗めの落ち着いた背景 */
+      --surface-stage: #261e17;
+      --surface-pill: #f1ede4;
       --border-subtle: rgba(217, 119, 6, 0.28);
       --border-card: rgba(214, 211, 209, 0.95);
       --text-primary: #1c1917;
       --text-secondary: #44403c;
       --text-muted: #78716c;
-      --badge-bg: rgba(255, 255, 255, 0.9);
-      --badge-text: #92400e;
-      --badge-border: rgba(217, 119, 6, 0.35);
+      --badge-bg: rgba(17, 13, 9, 0.78);
+      --badge-text: #fde68a;
+      --badge-border: rgba(251, 191, 36, 0.35);
     }
 
     * {
@@ -99,27 +96,22 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* トップ共通ヘッダーと同等の太さ（高さ56px） */
-    .top-header {
+    /* スッキリしたトップ参考ヘッダー */
+    .site-header {
       width: 100%;
-      height: 56px;
       background: var(--header-bg);
       border-bottom: 1px solid var(--header-border);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 16px;
+      padding: 10px 16px;
     }
 
-    .top-header-inner {
+    .site-header-inner {
       width: 100%;
       max-width: 440px;
-      height: 100%;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .mono-fixed {
@@ -128,7 +120,6 @@
       white-space: nowrap;
     }
 
-    /* Fixed-Height Top Status Header (76px) to Guarantee Zero Layout Shift */
     .stat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -152,8 +143,8 @@
     }
 
     .stage-box {
-      background: var(--surface-stage);
-      border: 1px solid var(--border-subtle);
+      background: linear-gradient(180deg, #2d231a 0%, var(--surface-stage) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.28);
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
@@ -184,7 +175,6 @@
       cursor: pointer;
     }
 
-    /* Fullscreen Confetti & Gold Coin Overlay Canvas */
     #celebrationCanvas {
       position: fixed;
       inset: 0;
@@ -194,7 +184,6 @@
       z-index: 60;
     }
 
-    /* Fullscreen Dopamine Flash Overlay */
     #flashOverlay {
       position: fixed;
       inset: 0;
@@ -205,7 +194,6 @@
       transition: opacity 0.45s ease-out;
     }
 
-    /* Tactile Pour Button */
     .pour-btn {
       background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
       color: #180f05;
@@ -237,7 +225,6 @@
       cursor: not-allowed;
     }
 
-    /* 全ゲーム共通：右下 次のゲーム（ランダム）ボタン */
     .portal-next-btn {
       position: fixed;
       right: 16px;
@@ -265,7 +252,6 @@
       transform: scale(0.96);
     }
 
-    /* Over-the-top Jackpot Rainbow Glow & Bounce Animation */
     @keyframes jackpotBounce {
       0% { transform: scale(0.75) translateY(18px); opacity: 0; }
       45% { transform: scale(1.06) translateY(-4px); opacity: 1; }
@@ -345,39 +331,33 @@
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between min-h-screen pb-20">
+<body class="flex flex-col min-h-screen pb-20">
 
-  <!-- Fullscreen Flash & Celebration Layers -->
   <div id="flashOverlay"></div>
   <canvas id="celebrationCanvas"></canvas>
 
-  <!-- トップ共通ヘッダーと同等の太さ（56px） -->
-  <header class="top-header z-20">
-    <div class="top-header-inner">
-      <div class="flex items-center gap-2">
-        <a href="../../index.html" class="px-2.5 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-black text-amber-500 dark:text-amber-300 transition">
+  <!-- トップ参考のシンプルなヘッダー -->
+  <header class="site-header z-20">
+    <div class="site-header-inner">
+      <div class="flex items-center gap-2.5">
+        <a href="../../index.html" class="font-black text-base tracking-tight text-amber-500 dark:text-amber-400 hover:opacity-80">
           POP!
         </a>
-        <span class="text-base">🍺</span>
-        <span class="text-sm font-black tracking-wider text-amber-500 dark:text-amber-400">BEER POUR</span>
+        <span class="text-stone-400 dark:text-stone-600">/</span>
+        <span class="text-sm font-black tracking-wide">🍺 BEER POUR</span>
       </div>
 
       <div class="flex items-center gap-1.5">
-        <div id="headerComboPill" class="hidden bg-gradient-to-r from-amber-500/25 to-rose-500/25 border border-amber-400/50 px-2 py-1 rounded-xl text-xs flex items-center gap-1">
-          <span>🔥</span>
-          <span id="headerComboText" class="mono-fixed font-black text-amber-500 dark:text-amber-300">2連続</span>
+        <div id="headerComboPill" class="hidden bg-amber-500/20 border border-amber-400/50 px-2 py-0.5 rounded-lg text-xs">
+          <span id="headerComboText" class="mono-fixed font-black text-amber-500 dark:text-amber-300">🔥 2連続</span>
         </div>
 
-        <div class="pill-btn px-2.5 py-1 rounded-xl text-xs flex items-center gap-1">
-          <span class="text-amber-500 dark:text-amber-400">👑</span>
+        <div class="pill-btn px-2.5 py-1 rounded-lg text-xs flex items-center gap-1">
+          <span>👑</span>
           <span id="bestErrorDisplay" class="mono-fixed font-extrabold text-emerald-600 dark:text-emerald-400">---</span>
         </div>
 
-        <button id="btnThemeToggle" class="pill-btn w-8 h-8 rounded-xl text-xs flex items-center justify-center cursor-pointer" title="ダーク/ライト切替" type="button">
-          <span id="themeIcon">🌙</span>
-        </button>
-
-        <button id="btnAudioToggle" class="pill-btn w-8 h-8 rounded-xl text-xs flex items-center justify-center cursor-pointer" title="音声切替" type="button">
+        <button id="btnAudioToggle" class="pill-btn px-2 py-1 rounded-lg text-xs cursor-pointer" title="音声切替" type="button">
           <span id="audioIcon">🔊</span>
         </button>
       </div>
@@ -385,9 +365,8 @@
   </header>
 
   <!-- Main Single-Column Focused Stage -->
-  <main class="w-full max-w-[440px] flex-1 flex flex-col justify-center gap-3 px-4 pt-3 z-10">
+  <main class="w-full max-w-[440px] mx-auto flex-1 flex flex-col justify-center gap-3 px-4 pt-3 z-10">
 
-    <!-- Fixed-Height 76px 2-Card Telemetry (Zero Layout Shift) -->
     <div class="stat-grid">
       <div class="stat-card">
         <span class="text-[11px] font-bold text-amber-600/85 dark:text-amber-300/75 leading-none mb-1.5">目標ライン（-5.0%以内）</span>
@@ -404,8 +383,8 @@
       </div>
     </div>
 
-    <!-- Beer Mug Canvas Container -->
-    <div id="canvasWrapper" class="stage-box relative w-full h-[335px] sm:h-[365px] rounded-3xl shadow-xl overflow-hidden">
+    <!-- ゲーム画面（枠内）：ライトモードでも見やすい少し暗めの背景 -->
+    <div id="canvasWrapper" class="stage-box relative w-full h-[340px] sm:h-[370px] rounded-3xl shadow-xl overflow-hidden">
       <canvas id="gameCanvas"></canvas>
 
       <div id="stageBadge" class="stage-badge-normal pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-3.5 py-1 rounded-full whitespace-nowrap">
@@ -423,7 +402,6 @@
       </div>
     </div>
 
-    <!-- Primary Action Button -->
     <div class="w-full">
       <button id="btnPour" class="pour-btn w-full h-[56px] rounded-2xl font-black text-base tracking-wider flex items-center justify-center gap-2 cursor-pointer" type="button">
         <span>🍺</span>
@@ -436,7 +414,6 @@
       </button>
     </div>
 
-    <!-- Verdict Panel -->
     <section id="verdictCard" class="verdict-panel rounded-2xl p-4">
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2">
@@ -464,30 +441,6 @@
 
   <script src="../../assets/js/catalog.js"></script>
   <script>
-    // テーマ同期＆切替ヘルパー
-    function isLightTheme() {
-      return document.documentElement.dataset.theme === 'light';
-    }
-
-    function applyThemeMode(mode) {
-      const target = mode === 'light' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = target;
-      if (target === 'light') {
-        document.documentElement.classList.add('light');
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.add('dark');
-        document.documentElement.classList.remove('light');
-      }
-      const icon = document.getElementById('themeIcon');
-      if (icon) icon.textContent = target === 'light' ? '☀️' : '🌙';
-      try {
-        localStorage.setItem('pop_theme', target);
-        localStorage.setItem('theme', target);
-      } catch (e) {}
-    }
-
-    // 全ゲーム共通：右下「次のゲーム 🎲」ランダム遷移
     (function setupNextRandomGame() {
       const CURRENT_GAME_ID = 'beer-pour';
       const nextBtn = document.getElementById('nextRandomGameBtn');
@@ -511,11 +464,6 @@
      */
     (() => {
       'use strict';
-
-      applyThemeMode(document.documentElement.dataset.theme || 'dark');
-      document.getElementById('btnThemeToggle').addEventListener('click', () => {
-        applyThemeMode(isLightTheme() ? 'dark' : 'light');
-      });
 
       const GOD_PRAISE = [
         "【神降臨・伝説達成】誤差1.0%未満！？泡の消える量まで完全に支配する神の指先！人類の宝だ！！",
@@ -827,7 +775,7 @@
         const el = document.getElementById('stageBadge');
         el.textContent = text;
         if (mode === 'settling') {
-          el.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-amber-500/20 border border-amber-400 text-amber-600 dark:text-amber-300 text-xs font-black px-3.5 py-1 rounded-full whitespace-nowrap animate-pulse';
+          el.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black px-3.5 py-1 rounded-full whitespace-nowrap animate-pulse';
         } else if (mode === 'out') {
           el.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-rose-600 text-white text-xs font-black px-3.5 py-1 rounded-full whitespace-nowrap';
         } else if (mode === 'win') {
@@ -1258,7 +1206,7 @@
           if (state.comboCount >= 2) {
             setStageBadge(`🔥 ${state.comboCount}連続成功‼️ ${isGodTier ? 'GODLIKE!!' : 'PERFECT!!'}`, 'win');
             headerComboPill.classList.remove('hidden');
-            headerComboText.textContent = `${state.comboCount}連続‼️`;
+            headerComboText.textContent = `🔥 ${state.comboCount}連続`;
           } else {
             setStageBadge(isGodTier ? '👑 GODLIKE JACKPOT!!' : '✨ PERFECT POUR!!', 'win');
             headerComboPill.classList.add('hidden');
@@ -1310,7 +1258,6 @@
         ctx.clearRect(0, 0, cw, ch);
         const m = getMugMetrics();
         const mugCenterY = m.mugTopY + m.mugH * 0.5;
-        const light = isLightTheme();
 
         ctx.save();
 
@@ -1325,17 +1272,12 @@
         }
 
         const tableGrad = ctx.createLinearGradient(0, m.tableY, 0, ch);
-        if (light) {
-          tableGrad.addColorStop(0, '#e7d5b5');
-          tableGrad.addColorStop(1, '#d6bf97');
-        } else {
-          tableGrad.addColorStop(0, '#291d14');
-          tableGrad.addColorStop(1, '#110d09');
-        }
+        tableGrad.addColorStop(0, '#362619');
+        tableGrad.addColorStop(1, '#18110b');
         ctx.fillStyle = tableGrad;
         ctx.fillRect(0, m.tableY, cw, ch - m.tableY);
 
-        ctx.strokeStyle = light ? 'rgba(120, 53, 15, 0.25)' : 'rgba(251, 191, 36, 0.22)';
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(0, m.tableY);
@@ -1343,7 +1285,7 @@
         ctx.stroke();
 
         if (state.puddleW > 1) {
-          ctx.fillStyle = light ? 'rgba(255, 255, 255, 0.7)' : 'rgba(254, 243, 199, 0.42)';
+          ctx.fillStyle = 'rgba(254, 243, 199, 0.45)';
           ctx.beginPath();
           ctx.ellipse(m.centerX, m.tableY + 3, state.puddleW * 0.5, 5, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -1369,7 +1311,7 @@
           ctx.fill();
         }
 
-        ctx.strokeStyle = light ? 'rgba(120, 53, 15, 0.45)' : 'rgba(254, 243, 199, 0.42)';
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.48)';
         ctx.lineWidth = 10;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -1450,8 +1392,8 @@
           ctx.fill();
         }
 
-        drawMugGlass(m, light);
-        drawTargetOverlay(m, light);
+        drawMugGlass(m);
+        drawTargetOverlay(m);
 
         for (const sw of state.shockwaves) {
           ctx.save();
@@ -1546,15 +1488,13 @@
         ctx.fill();
       }
 
-      function drawMugGlass(m, light) {
-        ctx.fillStyle = light ? 'rgba(120, 53, 15, 0.12)' : 'rgba(254, 243, 199, 0.15)';
+      function drawMugGlass(m) {
+        ctx.fillStyle = 'rgba(254, 243, 199, 0.15)';
         ctx.beginPath();
         ctx.roundRect(m.centerX - m.halfW, m.tableY - 12, m.halfW * 2, 12, [0, 0, 14, 14]);
         ctx.fill();
 
-        ctx.strokeStyle = state.victoryActive
-          ? '#eab308'
-          : (light ? 'rgba(120, 53, 15, 0.55)' : 'rgba(254, 243, 199, 0.65)');
+        ctx.strokeStyle = state.victoryActive ? '#fde047' : 'rgba(254, 243, 199, 0.68)';
         ctx.lineWidth = state.victoryActive ? 3.5 : 3;
         ctx.beginPath();
         ctx.moveTo(m.centerX - m.halfW, m.mugTopY);
@@ -1565,24 +1505,24 @@
         ctx.lineTo(m.centerX + m.halfW, m.mugTopY);
         ctx.stroke();
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
         ctx.fillRect(m.centerX - m.halfW + 9, m.mugTopY + 10, 6, m.mugH - 28);
       }
 
-      function drawTargetOverlay(m, light) {
+      function drawTargetOverlay(m) {
         ctx.font = '700 10px "JetBrains Mono", monospace';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
         [25, 50, 75, 100].forEach(pct => {
           const y = m.tableY - 4 - (pct / 100) * (m.mugH - 4);
           const lx = m.centerX - m.halfW;
-          ctx.strokeStyle = light ? 'rgba(68, 64, 60, 0.35)' : 'rgba(254, 243, 199, 0.32)';
+          ctx.strokeStyle = 'rgba(254, 243, 199, 0.34)';
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(lx - 6, y);
           ctx.lineTo(lx + 4, y);
           ctx.stroke();
-          ctx.fillStyle = light ? 'rgba(68, 64, 60, 0.75)' : 'rgba(254, 243, 199, 0.6)';
+          ctx.fillStyle = 'rgba(254, 243, 199, 0.65)';
           ctx.fillText(`${pct}%`, lx - 9, y);
         });
 
