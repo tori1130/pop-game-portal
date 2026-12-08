@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>倍プッシュ・ダイス | POP GAME PORTAL</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0e14;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+    }
+    .top-bar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+    .top-bar a { color: #cbd5e1; text-decoration: none; }
+    .board {
+      width: 100%;
+      max-width: 420px;
+      background: #141926;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+    .dice-face {
+      font-size: 4rem;
+      margin: 14px 0;
+    }
+    .nums {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .nums strong { font-size: 1.5rem; display: block; color: #38bdf8; }
+    .actions {
+      width: 100%;
+      max-width: 420px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      height: 54px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .roll-btn { background: #38bdf8; color: #09111a; }
+    .bank-btn { background: #22c55e; color: #07150c; }
+    .msg { font-size: 0.88rem; color: #cbd5e1; text-align: center; min-height: 28px; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="../../index.html">← 一覧</a>
+    <span>総チップ: <strong id="bank">100</strong></span>
+  </div>
+
+  <div class="board">
+    <div>目標合計: <strong id="goal">15</strong></div>
+    <div id="diceFace" class="dice-face">🎲</div>
+    <div class="nums">
+      <div><span>現在合計</span><strong id="pot">0</strong></div>
+      <div><span>挑戦倍率</span><strong id="odds">x1</strong></div>
+    </div>
+  </div>
+
+  <div id="msg" class="msg">「1」が出たら没収！目標ピタリなら10倍だ。</div>
+
+  <div class="actions">
+    <button id="rollBtn" class="roll-btn" type="button">振る</button>
+    <button id="bankBtn" class="bank-btn" type="button">確定する</button>
+  </div>
+
+  <script>
+    const DICE_ICONS = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+    let totalChips = 100;
+    let goal = 15;
+    let pot = 0;
+    let rolls = 0;
+
+    const bankEl = document.getElementById('bank');
+    const goalEl = document.getElementById('goal');
+    const potEl = document.getElementById('pot');
+    const oddsEl = document.getElementById('odds');
+    const diceFaceEl = document.getElementById('diceFace');
+    const msgEl = document.getElementById('msg');
+
+    function resetRound() {
+      goal = 12 + Math.floor(Math.random() * 9);
+      pot = 0;
+      rolls = 0;
+      goalEl.textContent = String(goal);
+      potEl.textContent = '0';
+      oddsEl.textContent = 'x1';
+    }
+
+    document.getElementById('rollBtn').addEventListener('click', () => {
+      const pip = 1 + Math.floor(Math.random() * 6);
+      diceFaceEl.textContent = DICE_ICONS[pip - 1];
+      if (pip === 1) {
+        totalChips = Math.max(0, totalChips - 20);
+        msgEl.textContent = '💀 1が出た！20チップ没収。欲張りすぎたな。';
+        bankEl.textContent = String(totalChips);
+        resetRound();
+        return;
+      }
+      rolls += 1;
+      pot += pip;
+      const mult = pot === goal ? 10 : Math.pow(2, Math.min(4, rolls));
+      potEl.textContent = String(pot);
+      oddsEl.textContent = `x${mult}`;
+      msgEl.textContent = pot === goal
+        ? '🔥 ピタリ賞！今確定すれば10倍配当だ！'
+        : `${pip}が出た！現在の倍率 x${mult}。`;
+    });
+
+    document.getElementById('bankBtn').addEventListener('click', () => {
+      if (pot === 0) return;
+      const mult = pot === goal ? 10 : Math.pow(2, Math.min(4, rolls));
+      const gain = pot * mult;
+      totalChips += gain;
+      bankEl.textContent = String(totalChips);
+      msgEl.textContent = `💰 +${gain} チップ獲得！ナイス判断。`;
+      resetRound();
+    });
+  </script>
+</body>
+</html>
