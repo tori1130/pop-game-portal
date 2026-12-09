@@ -494,8 +494,8 @@
       resizeCanvas();
 
       const GRAVITY = 1040;
-      const MAX_ROPE_DIST = 265;
-      const BOOST_DURATION = 3.4; // 秒
+      const MAX_ROPE_DIST = 285;
+      const BOOST_DURATION = 3.5;
 
       let stageNum = 1;
       let score = 0;
@@ -503,32 +503,32 @@
       let gameState = 'playing'; // 'playing' | 'cleared' | 'failed'
 
       let platform = {
-        x: 34,
+        x: 36,
         y: 256,
-        w: 96,
+        w: 112,
         h: 14,
         visible: true,
         fade: 1
       };
 
       let hero = {
-        x: 78,
-        y: 242, // platform.y - 14（台の上）
-        vx: 265,
+        x: 82,
+        y: 242,
+        vx: 290,
         vy: 0,
         angle: 0,
         hookedAnchor: null,
         ropeLength: 120,
         angularVel: 0,
         boostTimer: 0,
-        animPhase: 0,
+        posePhase: 0,
         trail: []
       };
 
       let anchors = [];
       let obstacles = [];
       let boostItems = [];
-      let goalX = 2800;
+      let goalX = 3200;
       let cameraX = 0;
       let isHolding = false;
 
@@ -632,45 +632,44 @@
         gameContainer.classList.remove('shake');
 
         platform = {
-          x: 34,
+          x: 36,
           y: 256,
-          w: 98,
+          w: 112,
           h: 14,
           visible: true,
           fade: 1
         };
 
-        // ステージを長く（アンカー12〜18個、間隔も広め）
-        const anchorCount = Math.min(18, 12 + Math.floor(stageNum * 0.8));
+        // ステージを長く（アンカー14〜20個）
+        const anchorCount = Math.min(20, 14 + Math.floor(stageNum * 0.8));
         const spacing = 185;
         anchors = [];
         obstacles = [];
         boostItems = [];
 
-        // 初手から確実に届く距離（x=215, y=132）に最初の回転軸を配置し、初手失格を防止
-        let curX = 215;
+        // 初手から確実に届く距離（x=210, y=136）に最初の軸を配置し、初手失格を防止
+        let curX = 210;
         for (let i = 0; i < anchorCount; i++) {
           const isFirst = i === 0;
-          const ay = isFirst ? 132 : 66 + Math.random() * 116;
-          const moving = !isFirst && stageNum >= 2 && i % 2 === 1;
+          const ay = isFirst ? 136 : 70 + Math.random() * 110;
+          const moving = !isFirst && stageNum >= 2 && i % 3 === 1;
           anchors.push({
             x: curX,
             y: ay,
             baseY: ay,
             phase: Math.random() * Math.PI * 2,
-            moveAmp: moving ? 12 + Math.min(18, stageNum * 1.5) : 0,
-            moveSpeed: 1.7 + stageNum * 0.12,
+            moveAmp: moving ? 10 + Math.min(16, stageNum * 1.2) : 0,
+            moveSpeed: 1.6 + stageNum * 0.1,
             radius: 11
           });
 
           if (i < anchorCount - 1) {
             const midX = curX + spacing * 0.5;
-            // ランダム生成：加速アイテム（⚡）と障害物（トゲ・ブロック）
             const roll = Math.random();
-            if (roll < 0.34) {
+            if (roll < 0.35) {
               boostItems.push({
                 x: midX,
-                y: 115 + Math.random() * 140,
+                y: 125 + Math.random() * 125,
                 r: 16,
                 collected: false,
                 phase: Math.random() * Math.PI * 2
@@ -678,25 +677,27 @@
             } else if (roll < 0.78) {
               obstacles.push({
                 x: midX,
-                y: 110 + Math.random() * 165,
-                w: 24,
-                h: 34,
+                y: 120 + Math.random() * 150,
+                baseY: 0,
+                w: 22,
+                h: 32,
                 smashed: false,
                 phase: Math.random() * Math.PI * 2,
-                bobAmp: i % 3 === 0 ? 18 : 0
+                bobAmp: i % 4 === 0 ? 14 : 0
               });
+              obstacles[obstacles.length - 1].baseY = obstacles[obstacles.length - 1].y;
             }
           }
 
-          curX += spacing + (Math.random() * 24 - 8);
+          curX += spacing + (Math.random() * 20 - 6);
         }
 
         goalX = curX + 140;
         cameraX = 0;
 
-        const baseSpeed = 275 + Math.min(95, stageNum * 14);
+        const baseSpeed = 290 + Math.min(95, stageNum * 12);
         hero = {
-          x: 78,
+          x: 82,
           y: platform.y - 14,
           vx: baseSpeed,
           vy: 0,
@@ -705,7 +706,7 @@
           ropeLength: 120,
           angularVel: 0,
           boostTimer: 0,
-          animPhase: 0,
+          posePhase: 0,
           trail: []
         };
 
@@ -716,13 +717,14 @@
         distText.textContent = `GOAL ${Math.max(0, Math.round((goalX - hero.x) / 10))}m`;
       }
 
-      // 棒人間から最も近い有効な回転軸を検索（スタート直後は前方の軸を優先しつつ最寄りを選択）
+      // 最も近い有効な回転軸を検索（軸がキャラより後方になりすぎた場合は除外して逆行を防ぐ）
       function findNearestAnchor() {
         let best = null;
         let bestDist = Infinity;
         for (const a of anchors) {
           const dx = a.x - hero.x;
           const dy = a.y - hero.y;
+          if (dx < -45) continue;
           const dist = Math.hypot(dx, dy);
           if (dist <= MAX_ROPE_DIST && dist < bestDist) {
             bestDist = dist;
@@ -740,26 +742,25 @@
           return;
         }
 
-        // スタート台に乗っている状態なら台を消す
+        // タップ（長押し）でひもを伸ばすとスタート台が消える
         if (platform.visible) {
           platform.visible = false;
         }
 
         const dx = hero.x - target.x;
         const dy = hero.y - target.y;
-        const len = Math.max(54, Math.min(MAX_ROPE_DIST, Math.hypot(dx, dy)));
+        const len = Math.max(58, Math.min(MAX_ROPE_DIST, Math.hypot(dx, dy)));
         const theta = Math.atan2(dx, dy);
 
-        // 右回り・左回りどちらに振れても減速せず勢いを維持・加速させる振子角速度
-        const boostFactor = hero.boostTimer > 0 ? 1.38 : 1.0;
-        const baseOmega = Math.max(3.6, (295 + stageNum * 12) / len) * boostFactor;
-        // 初期リリース時に右回り（+）へスムーズに振れるよう符号を右回り推進方向へ安定化
-        const dirSign = theta < -1.1 ? -1 : 1;
+        // 右回り（theta増加方向）で減速しないよう、右回り推進方向へ一定の角速度を付与
+        const boostFactor = hero.boostTimer > 0 ? 1.35 : 1.0;
+        const speedTarget = (315 + stageNum * 12) * boostFactor;
+        const omega = Math.max(3.6, speedTarget / len);
 
         hero.hookedAnchor = target;
         hero.ropeLength = len;
         hero.angle = theta;
-        hero.angularVel = dirSign * baseOmega;
+        hero.angularVel = omega;
 
         playHookAttach();
         statusText.innerHTML = hero.boostTimer > 0
@@ -774,15 +775,16 @@
         const len = hero.ropeLength;
         const omega = hero.angularVel;
 
-        const boostMult = hero.boostTimer > 0 ? 1.36 : 1.0;
+        const boostMult = hero.boostTimer > 0 ? 1.35 : 1.0;
         const vTangential = omega * len * boostMult;
-        // 接線方向への放出＋右前・上方向への力強い飛び出し
-        let vxOut = vTangential * Math.cos(theta) + 85 * boostMult;
-        let vyOut = -vTangential * Math.sin(theta) - 70;
 
-        // 前に進む勢いをしっかり確保
-        vxOut = Math.max(240 * boostMult, Math.min(680, vxOut));
-        vyOut = Math.max(-520, Math.min(340, vyOut));
+        // 振子座標 (ax + L*sinθ, ay + L*cosθ) の微分：(dx/dt, dy/dt) = (vT*cosθ, -vT*sinθ)
+        let vxOut = vTangential * Math.cos(theta) + 75 * boostMult;
+        let vyOut = -vTangential * Math.sin(theta) - 55;
+
+        // 飛び出し速度の安定化（急激な上向きすぎ・横減速を防止）
+        vxOut = Math.max(255 * boostMult, Math.min(640, vxOut));
+        vyOut = Math.max(-440, Math.min(310, vyOut));
 
         hero.vx = vxOut;
         hero.vy = vyOut;
@@ -872,9 +874,10 @@
           }
         }
 
+        // 障害物のY座標は baseY 基準の sin 波で計算（累積ドリフトを防止）
         for (const ob of obstacles) {
           if (!ob.smashed && ob.bobAmp > 0) {
-            ob.y += Math.sin(tNow * 2.5 + ob.phase) * ob.bobAmp * dt * 2.5;
+            ob.y = ob.baseY + Math.sin(tNow * 2.2 + ob.phase) * ob.bobAmp;
           }
         }
 
@@ -883,14 +886,14 @@
             hero.boostTimer = Math.max(0, hero.boostTimer - dt);
           }
 
-          hero.animPhase += dt * (hero.boostTimer > 0 ? 22 : 13);
+          hero.posePhase += dt * (hero.boostTimer > 0 ? 12 : 7);
 
-          // スタート台に乗っている間は台の上で待機・少し前進（台が消えるまでは落ちない）
+          // スタート台に乗っている間は台の上で待機・前進（台が消えるまでは落ちない）
           if (platform.visible && !hero.hookedAnchor) {
             hero.x += hero.vx * 0.35 * dt;
             hero.y = platform.y - 14;
             hero.vy = 0;
-            if (hero.x > platform.x + platform.w - 10) {
+            if (hero.x > platform.x + platform.w - 8) {
               platform.visible = false;
             }
             if (isHolding) {
@@ -904,10 +907,9 @@
             const a = hero.hookedAnchor;
             const boostMult = hero.boostTimer > 0 ? 1.35 : 1.0;
 
-            // 右回り（angle増加方向）で減速しないよう重力減速を抑え、一定の推進角速度をキープ
-            const gravityAssist = -Math.sin(hero.angle) * 2.2;
-            const targetOmega = (hero.angularVel >= 0 ? 1 : -1) * Math.max(3.8, (305 + stageNum * 12) / hero.ropeLength) * boostMult;
-            hero.angularVel += (gravityAssist + (targetOmega - hero.angularVel) * 4.5) * dt;
+            // 右回り（angle増加方向）で減速しないよう一定の角速度をキープ
+            const targetOmega = Math.max(3.6, ((315 + stageNum * 12) * boostMult) / hero.ropeLength);
+            hero.angularVel += (targetOmega - hero.angularVel) * Math.min(1, dt * 8);
             hero.angle += hero.angularVel * dt;
 
             hero.x = a.x + Math.sin(hero.angle) * hero.ropeLength;
@@ -918,7 +920,7 @@
             hero.vy = -vTangential * Math.sin(hero.angle);
 
             // 振り上がりすぎたら自動リリース
-            if (Math.abs(hero.angle) > 1.75) {
+            if (hero.angle > 1.55) {
               releaseRope();
             }
           } else if (!platform.visible) {
@@ -926,7 +928,7 @@
             hero.vy += GRAVITY * dt;
             hero.x += hero.vx * boostMult * dt;
             hero.y += hero.vy * dt;
-            hero.angle = Math.atan2(hero.vx, Math.max(90, -hero.vy)) * 0.45;
+            hero.angle = Math.atan2(hero.vx, Math.max(90, -hero.vy)) * 0.4;
           }
 
           // 軌跡記録
@@ -957,8 +959,8 @@
           // 障害物判定（加速中は蹴散らして突破、通常時は接触で失格）
           for (const ob of obstacles) {
             if (ob.smashed) continue;
-            const hitX = Math.abs(hero.x - ob.x) < ob.w * 0.5 + 11;
-            const hitY = Math.abs(hero.y - ob.y) < ob.h * 0.5 + 14;
+            const hitX = Math.abs(hero.x - ob.x) < ob.w * 0.5 + 10;
+            const hitY = Math.abs(hero.y - ob.y) < ob.h * 0.5 + 13;
             if (hitX && hitY) {
               if (hero.boostTimer > 0) {
                 ob.smashed = true;
@@ -1024,55 +1026,81 @@
         }
       }
 
-      // 棒人間描画（手足の動き・スウィング姿勢・ブーストオーラを分かりやすく表現）
-      function drawStickman(x, y, tilt, isHooked, isBoost, phase) {
+      // スタイリッシュな棒人間描画：
+      // - じたばたせず、進行方向・スウィング姿勢・空中グライド姿勢でクールに決める
+      function drawStickman(x, y, tilt, isHooked, isBoost, vy, phase) {
         ctx.save();
         ctx.translate(x, y);
 
         if (isBoost) {
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
-          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(0, -2, 22 + Math.sin(phase * 1.5) * 3, 0, Math.PI * 2);
+          ctx.moveTo(-26, -12);
+          ctx.lineTo(-10, -12);
+          ctx.moveTo(-30, 0);
+          ctx.lineTo(-12, 0);
+          ctx.moveTo(-24, 11);
+          ctx.lineTo(-9, 11);
           ctx.stroke();
         }
 
-        ctx.rotate(-tilt * 0.5);
+        // 進行角度に合わせてなめらかに傾ける
+        const glideAngle = isHooked
+          ? -tilt * 0.45
+          : Math.max(-0.55, Math.min(0.65, vy * 0.0012));
+        ctx.rotate(glideAngle);
 
         const bodyColor = isLightTheme() ? '#1c1917' : '#f8fafc';
         ctx.strokeStyle = bodyColor;
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 3;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
         // 頭
         ctx.beginPath();
-        ctx.arc(0, -17, 6.5, 0, Math.PI * 2);
+        ctx.arc(0, -17, 6.2, 0, Math.PI * 2);
         ctx.stroke();
 
-        // 胴体
+        // 胴体（やや前傾でスピード感を演出）
         ctx.beginPath();
-        ctx.moveTo(0, -10.5);
-        ctx.lineTo(0, 6);
+        ctx.moveTo(0, -10.8);
+        ctx.lineTo(2, 6);
         ctx.stroke();
 
-        // 腕（フック中・空中・走行で大きく動かす）
-        const armWave = Math.sin(phase) * (isHooked ? 0.35 : 0.9);
-        ctx.beginPath();
-        ctx.moveTo(0, -5);
-        ctx.lineTo(isHooked ? 11 : 9 + armWave * 6, isHooked ? -17 : -3 - armWave * 7);
-        ctx.moveTo(0, -5);
-        ctx.lineTo(-8 - armWave * 5, 2 + armWave * 6);
-        ctx.stroke();
+        if (isHooked) {
+          // ひもを伸ばす片腕をピンと張り、反対の腕と脚は流れるようにホールド
+          ctx.beginPath();
+          ctx.moveTo(0.5, -5);
+          ctx.lineTo(10, -17);
+          ctx.moveTo(0.5, -5);
+          ctx.lineTo(-7, 2);
+          ctx.stroke();
 
-        // 脚（振子・ジャンプ・走行に合わせてダイナミックに可動）
-        const legSwing = Math.sin(phase) * (isHooked ? 0.65 : 1.05);
-        ctx.beginPath();
-        ctx.moveTo(0, 6);
-        ctx.lineTo(-7 - legSwing * 9, 17 - Math.abs(legSwing) * 3);
-        ctx.moveTo(0, 6);
-        ctx.lineTo(8 + legSwing * 9, 16 - Math.abs(legSwing) * 3);
-        ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(2, 6);
+          ctx.lineTo(-5, 17);
+          ctx.moveTo(2, 6);
+          ctx.lineTo(9, 15);
+          ctx.stroke();
+        } else {
+          // 空中ではスタイリッシュなダイブ/グライドフォーム（ゆるやかな呼吸・風圧の揺らぎのみ）
+          const subtle = Math.sin(phase) * 0.08;
+          ctx.beginPath();
+          ctx.moveTo(0.5, -5);
+          ctx.lineTo(10, -2 + subtle * 12);
+          ctx.moveTo(0.5, -5);
+          ctx.lineTo(-9, 1 - subtle * 12);
+          ctx.stroke();
+
+          // 片足を軽く引き、片足を後方へ伸ばすクールな空中シルエット
+          ctx.beginPath();
+          ctx.moveTo(2, 6);
+          ctx.lineTo(-10, 14 + subtle * 10);
+          ctx.moveTo(2, 6);
+          ctx.lineTo(9, 13 - subtle * 8);
+          ctx.stroke();
+        }
 
         ctx.restore();
       }
@@ -1149,7 +1177,7 @@
           ctx.fillText('⚡', item.x, item.y + bob + 1);
         }
 
-        // 障害物（赤系バリア・ブースト中は蹴散らし可能）
+        // 障害物
         for (const ob of obstacles) {
           if (ob.smashed) continue;
           ctx.fillStyle = hero.boostTimer > 0 ? 'rgba(251, 191, 36, 0.35)' : 'rgba(244, 63, 94, 0.85)';
@@ -1217,14 +1245,15 @@
           ctx.fill();
         }
 
-        // 棒人間
+        // スタイリッシュな棒人間
         drawStickman(
           hero.x,
           hero.y,
           hero.angle,
           !!hero.hookedAnchor,
           hero.boostTimer > 0,
-          hero.animPhase
+          hero.vy,
+          hero.posePhase
         );
 
         ctx.restore();
