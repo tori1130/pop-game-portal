@@ -196,7 +196,7 @@
       border: 2px solid rgba(255, 255, 255, 0.25);
     }
 
-    .stamp.win {
+    .stamp.praise {
       color: #064e3b;
       background: linear-gradient(135deg, #34d399, #fbbf24);
       box-shadow: 0 4px 0 #047857, 0 0 24px rgba(52, 211, 153, 0.65);
@@ -357,8 +357,8 @@
   <main class="game-container" id="gameContainer">
     <div class="hud-row">
       <div class="hud-card">
-        <div class="hud-label">STAGE</div>
-        <div class="hud-val gold mono" id="stageVal">1</div>
+        <div class="hud-label">DISTANCE</div>
+        <div class="hud-val gold mono" id="distVal">0m</div>
       </div>
       <div class="hud-card">
         <div class="hud-label">SCORE</div>
@@ -374,8 +374,8 @@
       <canvas id="gameCanvas"></canvas>
 
       <div class="overlay-banner" id="overlayBanner">
-        <div class="stamp fail" id="stampText">FALL DOWN</div>
-        <div class="overlay-score mono" id="overlayScore">SCORE 0</div>
+        <div class="stamp fail" id="stampText">GAME OVER</div>
+        <div class="overlay-score mono" id="overlayScore">300m / SCORE 1500</div>
         <div class="overlay-comment" id="overlayComment">目測ガバガバ！！タイミングが甘すぎる！！</div>
         <button type="button" class="retry-btn" id="retryBtn">もう一度スウィング (Space)</button>
       </div>
@@ -390,7 +390,7 @@
 
     <div class="status-strip">
       <span id="statusText">スタート台で静止中！タップでひもを繋ごう</span>
-      <span class="gold mono" id="distText">GOAL 0m</span>
+      <span class="gold mono" id="speedText">1.0x</span>
     </div>
   </main>
 
@@ -400,29 +400,17 @@
         streakKey: 'swing-hero_best_streak_v1'
       });
 
-      const WIN_COMMENTS = [
-        '神の指先！！慣性を殺さず超加速スウィングを完全制覇！！',
-        '天才かよ！！この爆速軌道はまさにスウィング職人！！',
-        '最高すぎ！！気持ちよすぎるハイテンションクリア！！'
-      ];
-
-      const FAIL_COMMENTS = [
-        '目測ガバガバ！！ひもを離すタイミングが甘すぎる！！',
-        '欲張りすぎ！！爆速のまま壁に弾かれて奈落ダイブ！！',
-        '焦りすぎ！！超加速の勢いと壁の位置を見極めろ！！'
-      ];
-
       const stageBox = document.getElementById('stageBox');
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const gameContainer = document.getElementById('gameContainer');
       const flashOverlay = document.getElementById('flashOverlay');
 
-      const stageVal = document.getElementById('stageVal');
+      const distVal = document.getElementById('distVal');
       const scoreVal = document.getElementById('scoreVal');
       const streakVal = document.getElementById('streakVal');
       const statusText = document.getElementById('statusText');
-      const distText = document.getElementById('distText');
+      const speedText = document.getElementById('speedText');
 
       const overlayBanner = document.getElementById('overlayBanner');
       const stampText = document.getElementById('stampText');
@@ -480,31 +468,29 @@
       }
 
       function playHookAttach() {
-        playTone(440, 'triangle', 0.08, 0.17, 0, 920);
+        playTone(460, 'triangle', 0.08, 0.17, 0, 960);
       }
 
       function playReleaseLaunch(speed) {
-        const f = 380 + Math.min(580, speed * 0.72);
+        const f = 400 + Math.min(620, speed * 0.72);
         playTone(f, 'sine', 0.12, 0.18, 0, f * 1.5);
       }
 
-      function playWallBounce() {
-        playTone(220, 'square', 0.09, 0.16, 0, 120);
+      function playWallBounce(mult) {
+        const pitch = 140 + mult * 70;
+        playTone(pitch, 'square', 0.09, mult > 0 ? 0.16 : 0.1, 0, pitch * 0.6);
       }
 
       function playBoostPickup() {
-        playTone(587.33, 'triangle', 0.1, 0.24, 0, 1046.5);
-        playTone(880, 'sine', 0.16, 0.24, 0.06, 1396.9);
-        playTone(1174.66, 'triangle', 0.22, 0.22, 0.12, 1864.6);
+        playTone(620, 'triangle', 0.1, 0.24, 0, 1100);
+        playTone(930, 'sine', 0.16, 0.24, 0.06, 1480);
       }
 
-      function playClearFanfare(streak) {
-        const semitone = Math.min(streak, 12);
-        const base = 523.25 * Math.pow(1.059463, semitone);
-        playTone(base, 'triangle', 0.15, 0.22, 0);
-        playTone(base * 1.25, 'triangle', 0.17, 0.22, 0.07);
-        playTone(base * 1.5, 'triangle', 0.22, 0.24, 0.14);
-        playTone(base * 2.0, 'sine', 0.38, 0.26, 0.21);
+      function playPraiseFanfare() {
+        playTone(587.33, 'triangle', 0.14, 0.22, 0);
+        playTone(739.99, 'triangle', 0.16, 0.22, 0.07);
+        playTone(880.0, 'triangle', 0.2, 0.24, 0.14);
+        playTone(1174.66, 'sine', 0.36, 0.26, 0.21);
       }
 
       function playFailBuzzer() {
@@ -513,7 +499,12 @@
       }
 
       // =========================================================================
-      // 物理演算：慣性を殺さず進行方向を維持、高加速ブースト、壁×0.9跳ね返り
+      // 物理演算：
+      // - 通常スピード大幅アップ
+      // - 加速アイテム取得中は通常時の1.5倍の速さで挙動（simScale = 1.5）
+      // - 慣性を殺さず進行方向を維持
+      // - 壁にぶつかったときの反発率は ×2、同じ壁に連続でぶつかると -0.5ずつ減衰（2, 1.5, 1, 0.5, 0）
+      // - ステージ制廃止、距離＆スコア制、300m超えあたりから褒めコメント強化
       // =========================================================================
       let width = 440;
       let height = 416;
@@ -531,15 +522,16 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      const GRAVITY = 940;
-      const MAX_ROPE_DIST = 295;
-      const BOOST_DURATION = 3.5;
+      const BASE_GRAVITY = 1080;
+      const MAX_ROPE_DIST = 310;
+      const BOOST_DURATION = 3.2;
 
-      let stageNum = 1;
       let score = 0;
-      let comboCount = 0;
-      let gameState = 'playing';
+      let maxMeters = 0;
+      let streakCount = 0;
+      let gameState = 'playing'; // 'playing' | 'ended'
       let started = false;
+      let lastMilestoneMeters = 0;
 
       let platform = {
         x: 34,
@@ -561,16 +553,19 @@
         angularVel: 0,
         boostTimer: 0,
         posePhase: 0,
-        trail: []
+        trail: [],
+        lastWallId: null,
+        wallHitStreak: 0,
+        wallContactCooldown: 0
       };
 
       let anchors = [];
       let walls = [];
       let boostItems = [];
       let clouds = [];
-      let goalX = 3500;
+      let generatedUntilX = 0;
+      let wallIdCounter = 1;
       let cameraX = 0;
-      let isHolding = false;
 
       let particles = [];
       let shockwaves = [];
@@ -591,51 +586,16 @@
         });
       }
 
-      function spawnClearCelebration(isGod) {
-        const cx = width * 0.52;
-        const cy = height * 0.44;
-        shockwaves.push({
-          x: cx,
-          y: cy,
-          radius: 14,
-          maxRadius: Math.max(width, height) * (isGod ? 0.85 : 0.6),
-          alpha: 1,
-          color: isGod ? '#fbbf24' : '#34d399'
-        });
-
-        const colors = isGod
-          ? ['#fbbf24', '#34d399', '#f472b6', '#38bdf8', '#ffffff']
-          : ['#34d399', '#fbbf24', '#a7f3d0'];
-        const count = isGod ? 95 : 55;
-
-        for (let i = 0; i < count; i++) {
-          const isCoin = i % 3 === 0;
-          particles.push({
-            x: 16 + Math.random() * (width - 32),
-            y: -15 - Math.random() * 110,
-            vx: (Math.random() - 0.5) * 120,
-            vy: 130 + Math.random() * 220,
-            size: isCoin ? 7 : 4.5 + Math.random() * 4,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            alpha: 1,
-            gravity: 360,
-            isCoin,
-            rot: Math.random() * Math.PI * 2,
-            spin: 6 + Math.random() * 8
-          });
-        }
-      }
-
-      function spawnBoostBurst(x, y, color) {
+      function spawnBurst(x, y, color, count = 18, maxRad = 95) {
         shockwaves.push({
           x: x - cameraX,
           y,
           radius: 8,
-          maxRadius: 105,
+          maxRadius: maxRad,
           alpha: 0.95,
           color
         });
-        for (let i = 0; i < 22; i++) {
+        for (let i = 0; i < count; i++) {
           const ang = Math.random() * Math.PI * 2;
           const spd = 120 + Math.random() * 260;
           particles.push({
@@ -646,7 +606,7 @@
             size: 4 + Math.random() * 4,
             color,
             alpha: 1,
-            gravity: 360,
+            gravity: 380,
             isCoin: false,
             rot: Math.random() * Math.PI * 2,
             spin: 10
@@ -666,14 +626,63 @@
         }
       }
 
-      function buildStage(nextStage, resetScore = false) {
-        stageNum = nextStage;
-        if (resetScore) {
-          score = 0;
+      function extendWorldUpTo(targetX) {
+        const spacing = 195;
+        while (generatedUntilX < targetX) {
+          const idx = anchors.length;
+          const isFirst = idx === 0;
+          const ax = isFirst ? 198 : generatedUntilX;
+          const ay = isFirst ? 126 : 62 + Math.random() * 116;
+          const moving = !isFirst && idx % 4 === 2;
+
+          anchors.push({
+            x: ax,
+            y: ay,
+            baseY: ay,
+            phase: Math.random() * Math.PI * 2,
+            moveAmp: moving ? 12 + Math.random() * 10 : 0,
+            moveSpeed: 1.8 + Math.random() * 0.7,
+            radius: 12
+          });
+
+          const nextX = ax + spacing + (Math.random() * 20 - 6);
+          const midX = (ax + nextX) * 0.5;
+          const r = Math.random();
+
+          // 加速アイテムは少なめ（約12%）、壁障害物は多め（約46%）
+          if (r < 0.12) {
+            boostItems.push({
+              x: midX,
+              y: 120 + Math.random() * 125,
+              r: 16,
+              collected: false,
+              phase: Math.random() * Math.PI * 2
+            });
+          } else if (r < 0.58) {
+            const fromBottom = idx % 2 === 0;
+            const wallH = 68 + Math.random() * 44;
+            const wy = fromBottom
+              ? height - 18 - wallH * 0.5
+              : 24 + wallH * 0.5;
+            walls.push({
+              id: wallIdCounter++,
+              x: midX,
+              y: wy,
+              w: 22,
+              h: wallH
+            });
+          }
+
+          generatedUntilX = nextX;
         }
+      }
+
+      function resetRun() {
+        score = 0;
+        maxMeters = 0;
+        lastMilestoneMeters = 0;
         gameState = 'playing';
         started = false;
-        isHolding = false;
         rainDrops = [];
         particles = [];
         shockwaves = [];
@@ -690,66 +699,21 @@
         };
 
         clouds = [];
-        for (let c = 0; c < 10; c++) {
+        for (let c = 0; c < 12; c++) {
           clouds.push({
-            x: c * 360 + Math.random() * 120,
+            x: c * 340 + Math.random() * 120,
             y: 42 + Math.random() * 90,
             w: 56 + Math.random() * 36,
-            speed: 10 + Math.random() * 10
+            speed: 14 + Math.random() * 12
           });
         }
 
-        const anchorCount = Math.min(22, 15 + Math.floor(stageNum * 0.8));
-        const spacing = 190;
         anchors = [];
         walls = [];
         boostItems = [];
-
-        let curX = 196;
-        for (let i = 0; i < anchorCount; i++) {
-          const isFirst = i === 0;
-          const ay = isFirst ? 128 : 64 + Math.random() * 112;
-          const moving = !isFirst && stageNum >= 2 && i % 4 === 2;
-          anchors.push({
-            x: curX,
-            y: ay,
-            baseY: ay,
-            phase: Math.random() * Math.PI * 2,
-            moveAmp: moving ? 10 + Math.min(14, stageNum) : 0,
-            moveSpeed: 1.5 + stageNum * 0.1,
-            radius: 12
-          });
-
-          if (i < anchorCount - 1) {
-            const midX = curX + spacing * 0.5;
-            const r = Math.random();
-            if (r < 0.12) {
-              boostItems.push({
-                x: midX,
-                y: 125 + Math.random() * 120,
-                r: 16,
-                collected: false,
-                phase: Math.random() * Math.PI * 2
-              });
-            } else if (r < 0.57) {
-              const fromBottom = i % 2 === 0;
-              const wallH = 68 + Math.random() * 44;
-              const wy = fromBottom
-                ? height - 18 - wallH * 0.5
-                : 24 + wallH * 0.5;
-              walls.push({
-                x: midX,
-                y: wy,
-                w: 22,
-                h: wallH
-              });
-            }
-          }
-
-          curX += spacing + (Math.random() * 18 - 6);
-        }
-
-        goalX = curX + 150;
+        wallIdCounter = 1;
+        generatedUntilX = 198;
+        extendWorldUpTo(3200);
         cameraX = 0;
 
         hero = {
@@ -763,14 +727,17 @@
           angularVel: 0,
           boostTimer: 0,
           posePhase: 0,
-          trail: []
+          trail: [],
+          lastWallId: null,
+          wallHitStreak: 0,
+          wallContactCooldown: 0
         };
 
-        stageVal.textContent = `${stageNum}`;
-        scoreVal.textContent = `${score}`;
-        streakVal.textContent = `${comboCount}`;
-        statusText.innerHTML = `ステージ <span class="gold">${stageNum}</span> — 静止中。タップでひもを繋ごう！`;
-        distText.textContent = `GOAL ${Math.max(0, Math.round((goalX - hero.x) / 10))}m`;
+        distVal.textContent = '0m';
+        scoreVal.textContent = '0';
+        streakVal.textContent = `${streakCount}`;
+        speedText.textContent = '1.0x';
+        statusText.innerHTML = `静止中！タップでひもを繋いで飛ばそう！`;
       }
 
       function findNearestAnchor() {
@@ -789,7 +756,7 @@
         return best;
       }
 
-      // 移動方向と逆方向にひもを伸ばしても慣性を0にせず、進行方向・勢いを維持して繋ぐ
+      // 移動方向と逆方向にひもを伸ばしても慣性を殺さず進行方向・勢いを維持
       function attachRope() {
         if (gameState !== 'playing' || hero.hookedAnchor) return;
         const target = findNearestAnchor();
@@ -809,34 +776,25 @@
         const len = Math.max(52, Math.min(MAX_ROPE_DIST, Math.hypot(dx, dy)));
         const theta = Math.atan2(dx, dy);
 
-        // 接線単位ベクトル t = (cosθ, -sinθ)。右方向成分 t.x = cosθ
         const tx = Math.cos(theta);
         const ty = -Math.sin(theta);
 
         let omega;
         if (wasMoving) {
-          // 現在の慣性速度 (vx, vy) を接線方向に射影しつつ、
-          // ひもが進行方向と逆側にあって接線射影が小さくなっても慣性スピードを保持する
           const rawTangentSpeed = hero.vx * tx + hero.vy * ty;
           const forwardSign = hero.vx >= -5 ? 1 : -1;
           const speedMag = Math.hypot(hero.vx, hero.vy);
 
-          // 同じ向きの接線成分と元の慣性スピードの大きい方をベースにし、逆転を防止
           let preservedSpeed;
           if (Math.sign(rawTangentSpeed || forwardSign) === forwardSign) {
-            preservedSpeed = Math.max(Math.abs(rawTangentSpeed), speedMag * 0.85) * forwardSign;
+            preservedSpeed = Math.max(Math.abs(rawTangentSpeed), speedMag * 0.9) * forwardSign;
           } else {
-            // ひもを逆方向に伸ばしたケース：慣性を殺さず進行方向へ滑らかに繋ぐ
-            preservedSpeed = Math.max(speedMag * 0.78, 180) * forwardSign;
+            preservedSpeed = Math.max(speedMag * 0.85, 280) * forwardSign;
           }
           omega = preservedSpeed / len;
         } else {
-          // 静止状態からの初手のみ振れ出し角速度を付与
-          omega = theta < 0.25 ? 2.1 : -1.8;
-        }
-
-        if (hero.boostTimer > 0) {
-          omega *= 1.55;
+          // 静止状態からの初手：通常スピードアップに合わせて豪快に振れ出す
+          omega = theta < 0.25 ? 2.75 : -2.4;
         }
 
         hero.hookedAnchor = target;
@@ -846,7 +804,7 @@
 
         playHookAttach();
         statusText.innerHTML = hero.boostTimer > 0
-          ? `<span class="gold">⚡ 超加速スウィング中！</span> 爆速リリースで突き抜けろ！`
+          ? `<span class="gold">⚡ 1.5倍ブースト中！</span> 爆速スウィング！`
           : `<span class="gold">ひも接続中</span> — 慣性を活かしてタイミングよく離せ！`;
       }
 
@@ -857,86 +815,108 @@
         const omega = hero.angularVel;
 
         const vTangential = omega * len;
-        const boostKick = hero.boostTimer > 0 ? 1.75 : 1.08;
-        hero.vx = vTangential * Math.cos(theta) * boostKick;
-        hero.vy = -vTangential * Math.sin(theta) * boostKick;
+        hero.vx = vTangential * Math.cos(theta) * 1.15;
+        hero.vy = -vTangential * Math.sin(theta) * 1.15;
         hero.hookedAnchor = null;
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
         statusText.innerHTML = hero.boostTimer > 0
-          ? `<span class="gold">⚡ 超加速フライト中！</span>`
+          ? `<span class="gold">⚡ 1.5倍フライト中！</span>`
           : `<span>慣性ジャンプ中</span> — 次の軸で押して繋ごう`;
       }
 
       function handlePressDown() {
         if (gameState !== 'playing') return;
-        isHolding = true;
         swingPad.classList.add('active');
         attachRope();
       }
 
       function handlePressUp() {
-        isHolding = false;
         swingPad.classList.remove('active');
         if (gameState === 'playing' && hero.hookedAnchor) {
           releaseRope();
         }
       }
 
-      function triggerFail(reasonText) {
-        if (gameState !== 'playing') return;
-        gameState = 'failed';
-        hero.hookedAnchor = null;
-        comboCount = 0;
-        shell.updateStreak(0);
-        streakVal.textContent = '0';
-
-        spawnFailRain();
-        playFailBuzzer();
-        triggerFlash('#f43f5e', 300, 0.72);
-        gameContainer.classList.remove('shake');
-        void gameContainer.offsetWidth;
-        gameContainer.classList.add('shake');
-
-        stampText.className = 'stamp fail';
-        stampText.textContent = 'FALL DOWN';
-        overlayScore.textContent = `STAGE ${stageNum} / SCORE ${score}`;
-        overlayComment.textContent = FAIL_COMMENTS[Math.floor(Math.random() * FAIL_COMMENTS.length)];
-        statusText.innerHTML = `<span class="danger">${reasonText}</span>`;
-        overlayBanner.classList.add('show');
+      function getScoreComment(meters, pts) {
+        if (meters >= 600 || pts >= 12000) {
+          return {
+            stampClass: 'stamp god',
+            stampLabel: 'LEGENDARY!!',
+            comment: '神すぎ！！600m突破の異次元スウィング、完全にゾーン入ってる！！'
+          };
+        }
+        if (meters >= 450 || pts >= 7500) {
+          return {
+            stampClass: 'stamp god',
+            stampLabel: 'ULTRA SKILL!!',
+            comment: 'ヤバい上手すぎる！！450m超えの超人軌道、見惚れるレベル！！'
+          };
+        }
+        if (meters >= 300 || pts >= 4000) {
+          return {
+            stampClass: 'stamp praise',
+            stampLabel: 'GREAT RUN!!',
+            comment: '最高！！300m突破おめでとう！振子の慣性と壁さばきが完璧すぎ！！'
+          };
+        }
+        if (meters >= 150 || pts >= 1500) {
+          return {
+            stampClass: 'stamp fail',
+            stampLabel: 'NICE TRY!',
+            comment: 'いい線いってる！あと少しで300m圏内、その調子で攻めよう！'
+          };
+        }
+        return {
+          stampClass: 'stamp fail',
+          stampLabel: 'GAME OVER',
+          comment: '目測ガバガバ！！ひもを離すタイミングと壁の位置を見極めろ！'
+        };
       }
 
-      function triggerStageClear() {
+      function triggerGameOver(reasonText) {
         if (gameState !== 'playing') return;
-        gameState = 'cleared';
+        gameState = 'ended';
         hero.hookedAnchor = null;
-        comboCount += 1;
-        const stageBonus = 600 * stageNum + comboCount * 120;
-        score += stageBonus;
-        scoreVal.textContent = `${score}`;
-        streakVal.textContent = `${comboCount}`;
 
-        shell.updateStreak(comboCount);
-        const isGod = comboCount >= 3 || stageNum >= 4;
-        if (typeof shell.vibrateSuccess === 'function') {
-          shell.vibrateSuccess(isGod);
+        const info = getScoreComment(maxMeters, score);
+        const isPraised = maxMeters >= 300 || score >= 4000;
+
+        if (isPraised) {
+          streakCount += 1;
+          shell.updateStreak(streakCount);
+          if (typeof shell.vibrateSuccess === 'function') {
+            shell.vibrateSuccess(maxMeters >= 450);
+          }
+          playPraiseFanfare();
+          triggerFlash(maxMeters >= 450 ? '#fbbf24' : '#34d399', 360, 0.72);
+          spawnBurst(width * 0.5, height * 0.42, '#fbbf24', 65, Math.max(width, height) * 0.75);
+        } else {
+          streakCount = 0;
+          shell.updateStreak(0);
+          spawnFailRain();
+          playFailBuzzer();
+          triggerFlash('#f43f5e', 300, 0.72);
+          gameContainer.classList.remove('shake');
+          void gameContainer.offsetWidth;
+          gameContainer.classList.add('shake');
         }
 
-        playClearFanfare(comboCount);
-        triggerFlash(isGod ? '#fbbf24' : '#34d399', 360, 0.75);
-        spawnClearCelebration(isGod);
-
-        stampText.className = isGod ? 'stamp god' : 'stamp win';
-        stampText.textContent = isGod ? 'GOD SWING!!' : 'STAGE CLEAR!';
-        overlayScore.textContent = `+${stageBonus} PTS (TOTAL ${score})`;
-        overlayComment.textContent = WIN_COMMENTS[Math.floor(Math.random() * WIN_COMMENTS.length)];
-        retryBtn.textContent = `次のステージ ${stageNum + 1} へ (Space)`;
-        statusText.innerHTML = `<span class="emerald">ステージ ${stageNum} クリア！</span> +${stageBonus}pt`;
+        streakVal.textContent = `${streakCount}`;
+        stampText.className = info.stampClass;
+        stampText.textContent = info.stampLabel;
+        overlayScore.textContent = `${maxMeters}m / SCORE ${score}`;
+        overlayComment.textContent = info.comment;
+        statusText.innerHTML = `<span class="${isPraised ? 'emerald' : 'danger'}">${reasonText}</span>`;
         overlayBanner.classList.add('show');
       }
 
-      // 壁に当たったら速度を ×0.9 で跳ね返る
-      function resolveWallBounces() {
+      // 同じ壁に連続でぶつかると反発率を 2, 1.5, 1, 0.5, 0 と -0.5 ずつ減らす
+      function resolveWallBounces(simDt) {
+        if (hero.wallContactCooldown > 0) {
+          hero.wallContactCooldown = Math.max(0, hero.wallContactCooldown - simDt);
+        }
+
         const radius = 12;
         for (const w of walls) {
           const halfW = w.w * 0.5;
@@ -958,8 +938,25 @@
 
             const vn = hero.vx * nx + hero.vy * ny;
             if (vn < 0) {
-              hero.vx = (hero.vx - 2 * vn * nx) * 0.9;
-              hero.vy = (hero.vy - 2 * vn * ny) * 0.9;
+              if (hero.lastWallId === w.id && hero.wallContactCooldown > 0) {
+                hero.wallHitStreak += 1;
+              } else {
+                hero.lastWallId = w.id;
+                hero.wallHitStreak = 0;
+              }
+              hero.wallContactCooldown = 0.65;
+
+              // 反発率: 0回目=2.0, 1回目=1.5, 2回目=1.0, 3回目=0.5, 4回目以降=0
+              const bounceFactor = Math.max(0, 2.0 - hero.wallHitStreak * 0.5);
+
+              // 法線成分 vn を反転し、反発率 bounceFactor を掛ける（接線成分は維持）
+              const vTangentX = hero.vx - vn * nx;
+              const vTangentY = hero.vy - vn * ny;
+              const vNormalReflectedX = -vn * nx * bounceFactor;
+              const vNormalReflectedY = -vn * ny * bounceFactor;
+
+              hero.vx = vTangentX + vNormalReflectedX;
+              hero.vy = vTangentY + vNormalReflectedY;
 
               if (hero.hookedAnchor) {
                 const a = hero.hookedAnchor;
@@ -971,10 +968,16 @@
                 const tSpeed = hero.vx * Math.cos(hero.angle) - hero.vy * Math.sin(hero.angle);
                 hero.angularVel = tSpeed / len;
               }
-            }
 
-            playWallBounce();
-            spawnBoostBurst(closestX, closestY, isLightTheme() ? '#be123c' : '#fb7185');
+              playWallBounce(bounceFactor);
+              spawnBurst(
+                closestX,
+                closestY,
+                bounceFactor > 0 ? (isLightTheme() ? '#be123c' : '#fb7185') : '#94a3b8',
+                bounceFactor > 0 ? 14 : 7,
+                bounceFactor > 0 ? 65 : 35
+              );
+            }
           }
         }
       }
@@ -982,15 +985,19 @@
       function updatePhysics(dt) {
         const tNow = performance.now() * 0.001;
 
+        // 加速アイテム中は通常時の1.5倍の速さで挙動
+        const simScale = hero.boostTimer > 0 ? 1.5 : 1.0;
+        const simDt = dt * simScale;
+
         for (const cl of clouds) {
-          cl.x -= cl.speed * dt;
+          cl.x -= cl.speed * simDt;
           if (cl.x + cl.w < cameraX - 80) {
             cl.x = cameraX + width + 80 + Math.random() * 140;
           }
         }
 
         if (!platform.visible && platform.fade > 0) {
-          platform.fade = Math.max(0, platform.fade - dt * 5);
+          platform.fade = Math.max(0, platform.fade - simDt * 5);
         }
 
         for (const a of anchors) {
@@ -1003,20 +1010,19 @@
           if (hero.boostTimer > 0) {
             hero.boostTimer = Math.max(0, hero.boostTimer - dt);
           }
+          speedText.textContent = hero.boostTimer > 0 ? '1.5x ⚡' : '1.0x';
 
           const speedMag = Math.hypot(hero.vx, hero.vy);
-          hero.posePhase += dt * Math.min(20, speedMag * 0.028);
+          hero.posePhase += simDt * Math.min(24, speedMag * 0.025);
 
           if (hero.hookedAnchor) {
             const a = hero.hookedAnchor;
             const apexBoost = 1.0 + Math.pow(Math.min(1, Math.abs(hero.angle) / 1.45), 1.4) * 1.25;
-            const torqueAcc = -(GRAVITY / hero.ropeLength) * Math.sin(hero.angle) * apexBoost;
-            // ブースト中は振子の回転加速をさらに強力に
-            const boostTorque = hero.boostTimer > 0 ? Math.sign(hero.angularVel || 1) * 7.2 : 0;
+            const torqueAcc = -(BASE_GRAVITY / hero.ropeLength) * Math.sin(hero.angle) * apexBoost;
 
-            hero.angularVel += (torqueAcc + boostTorque) * dt;
-            hero.angularVel *= Math.pow(hero.boostTimer > 0 ? 0.9998 : 0.9965, dt * 60);
-            hero.angle += hero.angularVel * dt;
+            hero.angularVel += torqueAcc * simDt;
+            hero.angularVel *= Math.pow(0.9975, simDt * 60);
+            hero.angle += hero.angularVel * simDt;
 
             if (hero.angle > 1.52) {
               hero.angle = 1.52;
@@ -1037,17 +1043,15 @@
             hero.vx = vTangential * Math.cos(hero.angle);
             hero.vy = -vTangential * Math.sin(hero.angle);
           } else {
-            // 空中フライト中も慣性をしっかり残し、ブースト中は強烈に前方向へ加速
-            const drag = Math.pow(hero.boostTimer > 0 ? 0.9998 : 0.9975, dt * 60);
-            const thrustX = hero.boostTimer > 0 ? 820 * dt : 0;
-            hero.vx = (hero.vx + thrustX) * drag;
-            hero.vy = (hero.vy + GRAVITY * dt) * drag;
-            hero.x += hero.vx * dt;
-            hero.y += hero.vy * dt;
+            const drag = Math.pow(0.998, simDt * 60);
+            hero.vx *= drag;
+            hero.vy = (hero.vy + BASE_GRAVITY * simDt) * drag;
+            hero.x += hero.vx * simDt;
+            hero.y += hero.vy * simDt;
             hero.angle = Math.atan2(hero.vx, Math.max(80, -hero.vy)) * 0.35;
           }
 
-          resolveWallBounces();
+          resolveWallBounces(simDt);
 
           for (const item of boostItems) {
             if (!item.collected) {
@@ -1055,20 +1059,40 @@
               if (d <= item.r + 18) {
                 item.collected = true;
                 hero.boostTimer = BOOST_DURATION;
-                // 取得時に一気に超加速
-                hero.vx = Math.max(hero.vx * 1.65 + 240, 580);
-                if (hero.hookedAnchor) {
-                  hero.angularVel *= 1.6;
-                }
-                score += 200;
+                score += 250;
                 scoreVal.textContent = `${score}`;
                 playBoostPickup();
-                triggerFlash('#38bdf8', 240, 0.55);
-                spawnBoostBurst(item.x, item.y, '#38bdf8');
-                statusText.innerHTML = `<span class="gold">⚡ 超加速ブーストMAX！</span> 爆速で突き進め！`;
+                triggerFlash('#38bdf8', 240, 0.52);
+                spawnBurst(item.x, item.y, '#38bdf8', 22, 105);
+                statusText.innerHTML = `<span class="gold">⚡ 1.5倍加速アイテム取得！</span> すべてが1.5倍速！`;
               }
             }
           }
+
+          // 前進距離＆スコア更新
+          const curMeters = Math.max(0, Math.floor((hero.x - 84) / 10));
+          if (curMeters > maxMeters) {
+            const gainedMeters = curMeters - maxMeters;
+            maxMeters = curMeters;
+            score += gainedMeters * 10;
+            distVal.textContent = `${maxMeters}m`;
+            scoreVal.textContent = `${score}`;
+
+            // 300m超え以降、100mごとに褒めコメントをライブ表示
+            const milestone = Math.floor(maxMeters / 100) * 100;
+            if (milestone >= 300 && milestone > lastMilestoneMeters) {
+              lastMilestoneMeters = milestone;
+              if (milestone >= 600) {
+                statusText.innerHTML = `<span class="emerald">★ ${milestone}m到達！神業スウィング炸裂中！</span>`;
+              } else if (milestone >= 450) {
+                statusText.innerHTML = `<span class="emerald">★ ${milestone}m突破！天才的な慣性コントロール！</span>`;
+              } else {
+                statusText.innerHTML = `<span class="emerald">★ ${milestone}m突破！最高に気持ちいい走り！</span>`;
+              }
+            }
+          }
+
+          extendWorldUpTo(hero.x + 2400);
 
           hero.trail.push({
             x: hero.x,
@@ -1076,25 +1100,21 @@
             boost: hero.boostTimer > 0,
             life: 1
           });
-          if (hero.trail.length > 42) hero.trail.shift();
+          if (hero.trail.length > 40) hero.trail.shift();
 
-          const leadRatio = hero.boostTimer > 0 ? 0.2 : 0.25;
+          const leadRatio = hero.boostTimer > 0 ? 0.2 : 0.24;
           const targetCam = Math.max(0, hero.x - width * leadRatio);
-          cameraX += (targetCam - cameraX) * Math.min(1, dt * (hero.boostTimer > 0 ? 13 : 8.5));
+          cameraX += (targetCam - cameraX) * Math.min(1, simDt * 10);
 
-          if (hero.x >= goalX) {
-            triggerStageClear();
-          } else if (hero.y > height + 36) {
-            triggerFail('奈落に落下！振子のタメとリリースタイミングを見極めろ！');
-          } else if (hero.y < -80) {
-            triggerFail('高く飛びすぎた！ひもを離すタイミングを調整しよう！');
+          if (hero.y > height + 36) {
+            triggerGameOver('奈落に落下！振子の慣性と壁バウンドを見極めろ！');
+          } else if (hero.y < -85) {
+            triggerGameOver('高く飛びすぎた！ひもを離すタイミングを調整しよう！');
           }
-
-          distText.textContent = `GOAL ${Math.max(0, Math.round((goalX - hero.x) / 10))}m`;
         }
 
         for (let i = hero.trail.length - 1; i >= 0; i--) {
-          hero.trail[i].life -= dt * 2.0;
+          hero.trail[i].life -= simDt * 2.1;
           if (hero.trail[i].life <= 0) hero.trail.splice(i, 1);
         }
 
@@ -1133,38 +1153,38 @@
 
         if (isBoost) {
           ctx.strokeStyle = isLightTheme() ? '#0284c7' : '#38bdf8';
-          ctx.lineWidth = 2.8;
+          ctx.lineWidth = 2.6;
           ctx.beginPath();
-          ctx.arc(0, -2, 24 + Math.sin(phase * 2.0) * 3.5, 0, Math.PI * 2);
+          ctx.arc(0, -2, 23 + Math.sin(phase * 1.8) * 3, 0, Math.PI * 2);
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.moveTo(-44, -14);
-          ctx.lineTo(-12, -14);
-          ctx.moveTo(-50, -1);
+          ctx.moveTo(-40, -13);
+          ctx.lineTo(-12, -13);
+          ctx.moveTo(-46, -1);
           ctx.lineTo(-13, -1);
-          ctx.moveTo(-42, 12);
-          ctx.lineTo(-11, 12);
+          ctx.moveTo(-38, 11);
+          ctx.lineTo(-11, 11);
           ctx.stroke();
         }
 
         const dir = vx < -15 ? -1 : 1;
         const glideAngle = isHooked
           ? -tilt * 0.45
-          : Math.max(-0.55, Math.min(0.65, vy * 0.0011)) * dir;
+          : Math.max(-0.55, Math.min(0.65, vy * 0.001)) * dir;
         ctx.rotate(glideAngle);
         ctx.scale(dir, 1);
 
         const bodyColor = isLightTheme() ? '#181512' : '#f8fafc';
         const scarfColor = isBoost ? '#38bdf8' : (isLightTheme() ? '#e11d48' : '#fbbf24');
 
-        const wave = Math.sin(phase * (isBoost ? 2.6 : 1.4)) * (isBoost ? 7.5 : 4);
+        const wave = Math.sin(phase * (isBoost ? 2.4 : 1.5)) * (isBoost ? 6.5 : 4.2);
         ctx.strokeStyle = scarfColor;
-        ctx.lineWidth = isBoost ? 3.8 : 3;
+        ctx.lineWidth = isBoost ? 3.6 : 3;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(-1, -10.5);
-        ctx.quadraticCurveTo(-13, -13 + wave, -26, -8 - wave * 0.75);
+        ctx.quadraticCurveTo(-12, -13 + wave, -24, -8 - wave * 0.7);
         ctx.stroke();
 
         ctx.strokeStyle = bodyColor;
@@ -1278,19 +1298,16 @@
           ctx.restore();
         }
 
-        ctx.strokeStyle = emeraldColor;
-        ctx.lineWidth = 4;
-        ctx.setLineDash([7, 5]);
-        ctx.beginPath();
-        ctx.moveTo(goalX, 24);
-        ctx.lineTo(goalX, height - 20);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        // 100mごとの距離マーカー
+        ctx.font = '800 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = isLightTheme() ? 'rgba(120, 53, 15, 0.45)' : 'rgba(251, 191, 36, 0.35)';
+        for (let m = 100; m <= maxMeters + 400; m += 100) {
+          const mx = 84 + m * 10;
+          if (mx < cameraX - 40 || mx > cameraX + width + 40) continue;
+          ctx.fillText(`${m}m`, mx - 12, 20);
+        }
 
-        ctx.fillStyle = emeraldColor;
-        ctx.font = '900 12px "JetBrains Mono", monospace';
-        ctx.fillText('GOAL', goalX - 16, 18);
-
+        // 壁障害物
         for (const w of walls) {
           ctx.fillStyle = wallFill;
           ctx.strokeStyle = wallStroke;
@@ -1308,6 +1325,7 @@
           ctx.stroke();
         }
 
+        // 加速アイテム（取得で1.5倍速挙動）
         const boostColor = isLightTheme() ? '#0284c7' : '#38bdf8';
         for (const item of boostItems) {
           if (item.collected) continue;
@@ -1331,6 +1349,7 @@
         const nearest = !hero.hookedAnchor && gameState === 'playing' ? findNearestAnchor() : null;
 
         for (const a of anchors) {
+          if (a.x < cameraX - 80 || a.x > cameraX + width + 80) continue;
           const isTarget = a === nearest || a === hero.hookedAnchor;
           if (isTarget) {
             ctx.strokeStyle = goldColor;
@@ -1375,7 +1394,7 @@
               ? `rgba(180, 83, 9, ${tr.life * 0.36})`
               : `rgba(251, 191, 36, ${tr.life * 0.36})`);
           ctx.beginPath();
-          ctx.arc(tr.x, tr.y, (tr.boost ? 8.5 : 4) * tr.life, 0, Math.PI * 2);
+          ctx.arc(tr.x, tr.y, (tr.boost ? 8.5 : 4.2) * tr.life, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -1399,8 +1418,8 @@
           const cx = width * 0.5;
           const cy = height * 0.5;
           for (let i = 0; i < 18; i++) {
-            const ang = (i / 18) * Math.PI * 2 + now * 0.018;
-            const rInner = Math.min(width, height) * 0.34 + Math.sin(now * 0.022 + i) * 14;
+            const ang = (i / 18) * Math.PI * 2 + now * 0.022;
+            const rInner = Math.min(width, height) * 0.34 + Math.sin(now * 0.025 + i) * 14;
             const rOuter = Math.max(width, height) * 0.74;
             ctx.beginPath();
             ctx.moveTo(cx + Math.cos(ang) * rInner, cy + Math.sin(ang) * rInner);
@@ -1426,13 +1445,7 @@
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
           ctx.fillStyle = p.color;
-          if (p.isCoin) {
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.size * 0.75, p.size, 0, 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-          }
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
           ctx.restore();
         }
 
@@ -1480,31 +1493,21 @@
 
       retryBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        if (gameState === 'cleared') {
-          buildStage(stageNum + 1, false);
-        } else {
-          comboCount = 0;
-          shell.updateStreak(0);
-          buildStage(1, true);
-        }
+        resetRun();
       });
 
       restartMini.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        comboCount = 0;
+        streakCount = 0;
         shell.updateStreak(0);
-        buildStage(1, true);
+        resetRun();
       });
 
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
           e.preventDefault();
-          if (gameState === 'cleared') {
-            buildStage(stageNum + 1, false);
-          } else if (gameState === 'failed') {
-            comboCount = 0;
-            shell.updateStreak(0);
-            buildStage(1, true);
+          if (gameState === 'ended') {
+            resetRun();
           } else if (!e.repeat) {
             handlePressDown();
           }
@@ -1518,7 +1521,7 @@
         }
       });
 
-      buildStage(1, true);
+      resetRun();
       requestAnimationFrame(renderScene);
     })();
   </script>
