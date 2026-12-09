@@ -298,7 +298,7 @@
       background: var(--accent-danger);
     }
 
-    /* 中央：1個3Dダイス＋簡潔な残り＆成功確率パネル */
+    /* 中央：1個3Dダイス＋成功率カード */
     .dice-arena {
       position: relative;
       z-index: 3;
@@ -379,52 +379,44 @@
       box-shadow: 0 0 6px rgba(225, 29, 72, 0.45);
     }
 
-    /* 簡潔で見やすい「成功まであと◯〜◯」「次投の確率」カード */
-    .guide-card {
+    /* 成功率専用カード（成功目安なし・成功率のみ） */
+    .prob-card {
       flex: 1;
-      max-width: 230px;
+      max-width: 234px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      background: rgba(17, 13, 9, 0.82);
+      background: rgba(17, 13, 9, 0.84);
       border: 1px solid var(--border-line);
       border-radius: 14px;
       padding: 8px 11px;
       white-space: nowrap;
     }
 
-    html[data-theme="light"] .guide-card {
+    html[data-theme="light"] .prob-card {
       background: rgba(255, 255, 255, 0.92);
     }
 
-    .guide-main {
+    .prob-hero {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 6px;
     }
 
-    .guide-lbl {
+    .prob-hero-lbl {
       font-size: 11px;
       font-weight: 800;
       color: var(--text-sub);
     }
 
-    .guide-big {
-      font-size: 17px;
+    .prob-hero-val {
+      font-size: 20px;
       font-weight: 900;
-      color: var(--accent-gold);
-    }
-
-    .guide-big.ok {
       color: var(--accent-emerald);
     }
 
-    .guide-big.bust {
-      color: var(--accent-danger);
-    }
-
-    .prob-grid {
+    .prob-sub-row {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 5px;
@@ -432,11 +424,11 @@
       padding-top: 5px;
     }
 
-    html[data-theme="light"] .prob-grid {
+    html[data-theme="light"] .prob-sub-row {
       border-top-color: rgba(0, 0, 0, 0.08);
     }
 
-    .prob-item {
+    .prob-mini {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -445,23 +437,19 @@
       padding: 3px 4px;
     }
 
-    .prob-name {
+    .prob-mini-lbl {
       font-size: 9px;
       font-weight: 800;
       color: var(--text-sub);
     }
 
-    .prob-num {
-      font-size: 13px;
+    .prob-mini-val {
+      font-size: 12px;
       font-weight: 900;
-      color: var(--accent-emerald);
-    }
-
-    .prob-num.gold {
       color: var(--accent-gold);
     }
 
-    .prob-num.danger {
+    .prob-mini-val.danger {
       color: var(--accent-danger);
     }
 
@@ -518,7 +506,6 @@
       100% { transform: scale(1); }
     }
 
-    /* 視覚的に成功/失敗が一目で分かるステータスバー */
     .visual-outcome-strip {
       position: relative;
       z-index: 3;
@@ -648,25 +635,25 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* タップ加算式BETコントロール行（10 / 100 / 1000 / リセット） */
+    /* BET行（10 / 100 / 1000 / ＋(任意入力) / リセット） */
     .bet-row {
       width: 100%;
       display: grid;
-      grid-template-columns: auto repeat(3, 1fr) auto;
+      grid-template-columns: auto repeat(3, 1fr) auto auto;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: var(--bg-card);
       border: 1px solid var(--border-line);
       border-radius: 13px;
-      padding: 6px 8px;
+      padding: 6px 7px;
       white-space: nowrap;
     }
 
     .bet-total-pill {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 900;
       color: var(--accent-gold);
-      padding-right: 2px;
+      padding-right: 1px;
     }
 
     .bet-total-pill.zero-warn {
@@ -680,7 +667,7 @@
       background: var(--bg-panel);
       color: var(--text-main);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       transition: transform 0.07s ease, border-color 0.14s ease, background 0.14s ease;
@@ -697,15 +684,42 @@
       cursor: not-allowed;
     }
 
+    .bet-custom-btn {
+      width: 33px;
+      height: 33px;
+      border-radius: 9px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--accent-gold);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bet-custom-btn:active:not(:disabled) {
+      transform: scale(0.93);
+      background: var(--accent-gold);
+      color: #14100c;
+    }
+
+    .bet-custom-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
     .bet-clear-btn {
       height: 33px;
-      padding: 0 9px;
+      padding: 0 7px;
       border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: transparent;
       color: var(--text-sub);
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -898,12 +912,12 @@
         <div class="target-top-row">
           <div class="target-box">
             <span class="target-title">勝利レンジ</span>
-            <span class="target-range mono" id="rangeText">12〜15</span>
-            <span class="target-exact mono" id="exactText">(ぴったり15)</span>
+            <span class="target-range mono" id="rangeText">15〜18</span>
+            <span class="target-exact mono" id="exactText">(ぴったり18)</span>
           </div>
           <div class="payout-pills mono">
-            <span class="pay-pill safe" id="safeMultPill">許容×1.7</span>
-            <span class="pay-pill exact" id="exactMultPill">ぴったり×3.8</span>
+            <span class="pay-pill safe" id="safeMultPill">許容×1.3</span>
+            <span class="pay-pill exact" id="exactMultPill">ぴったり×4.2</span>
           </div>
         </div>
         <div class="gauge-track">
@@ -919,19 +933,19 @@
             <div class="cube" id="cube1"></div>
           </div>
 
-          <div class="guide-card">
-            <div class="guide-main">
-              <span class="guide-lbl" id="guideRemainLbl">成功まで</span>
-              <span class="guide-big mono" id="guideRemainVal">あと 12〜15</span>
+          <div class="prob-card">
+            <div class="prob-hero">
+              <span class="prob-hero-lbl" id="probHeroLbl">次投で成功圏</span>
+              <span class="prob-hero-val mono" id="probHeroVal">0%</span>
             </div>
-            <div class="prob-grid mono">
-              <div class="prob-item">
-                <span class="prob-name" id="prob1Name">次の1投で成功</span>
-                <span class="prob-num" id="prob1Val">0%</span>
+            <div class="prob-sub-row mono">
+              <div class="prob-mini">
+                <span class="prob-mini-lbl">ぴったり率</span>
+                <span class="prob-mini-val" id="probExactVal">0%</span>
               </div>
-              <div class="prob-item">
-                <span class="prob-name" id="prob2Name">次投ドボン率</span>
-                <span class="prob-num danger" id="prob2Val">0%</span>
+              <div class="prob-mini">
+                <span class="prob-mini-lbl">次投ドボン率</span>
+                <span class="prob-mini-val danger" id="probBustVal">0%</span>
               </div>
             </div>
           </div>
@@ -947,14 +961,14 @@
 
       <div class="visual-outcome-strip" id="outcomeStrip">
         <span id="outcomeLeft">判定：準備中</span>
-        <span class="mono" id="outcomeRight">成功12〜15 / 超過16〜</span>
+        <span class="mono" id="outcomeRight">成功15〜18 / 超過19〜</span>
       </div>
 
       <canvas id="fxCanvas"></canvas>
 
       <div class="result-overlay" id="resultOverlay">
         <div class="stamp-badge just" id="stampBadge">JUST FIT!!</div>
-        <div class="result-payout mono" id="resultPayout">+400 COINS</div>
+        <div class="result-payout mono" id="resultPayout">+400円 獲得!!</div>
         <div class="result-comment" id="resultComment">神の指先！！1ミリも狂わない完璧なダイス！！</div>
       </div>
     </div>
@@ -964,6 +978,7 @@
       <button type="button" class="bet-chip" data-add="10">+10</button>
       <button type="button" class="bet-chip" data-add="100">+100</button>
       <button type="button" class="bet-chip" data-add="1000">+1000</button>
+      <button type="button" class="bet-custom-btn" id="betCustomBtn" aria-label="任意の数字でBETを指定">＋</button>
       <button type="button" class="bet-clear-btn" id="betResetBtn">リセット</button>
     </div>
 
@@ -984,7 +999,7 @@
         <span class="mono" id="streakLabel">連勝記録: 0</span>
       </div>
       <div class="status-msg" id="statusMsg">
-        最小BETは <span class="gold">10コイン</span>！次投の成功確率を見て攻めろ。
+        最小 <span class="gold">10円</span> からBET！許容倍率は抑えめ、ぴったり高倍率は据え置き。
       </div>
     </div>
   </main>
@@ -1040,12 +1055,10 @@
       const gaugeFill = document.getElementById('gaugeFill');
 
       const cube1 = document.getElementById('cube1');
-      const guideRemainLbl = document.getElementById('guideRemainLbl');
-      const guideRemainVal = document.getElementById('guideRemainVal');
-      const prob1Name = document.getElementById('prob1Name');
-      const prob1Val = document.getElementById('prob1Val');
-      const prob2Name = document.getElementById('prob2Name');
-      const prob2Val = document.getElementById('prob2Val');
+      const probHeroLbl = document.getElementById('probHeroLbl');
+      const probHeroVal = document.getElementById('probHeroVal');
+      const probExactVal = document.getElementById('probExactVal');
+      const probBustVal = document.getElementById('probBustVal');
       const currentSumVal = document.getElementById('currentSumVal');
       const totalBetBadge = document.getElementById('totalBetBadge');
       const zoromeTag = document.getElementById('zoromeTag');
@@ -1061,6 +1074,7 @@
 
       const baseBetDisplay = document.getElementById('baseBetDisplay');
       const betChips = Array.from(document.querySelectorAll('.bet-chip'));
+      const betCustomBtn = document.getElementById('betCustomBtn');
       const betResetBtn = document.getElementById('betResetBtn');
       const rollBtn = document.getElementById('rollBtn');
       const rollMainText = document.getElementById('rollMainText');
@@ -1075,6 +1089,7 @@
         shell.preventMagnifierOnHold(stageWrapper);
         shell.preventMagnifierOnHold(rollBtn);
         shell.preventMagnifierOnHold(foldBtn);
+        shell.preventMagnifierOnHold(betCustomBtn);
       }
 
       // =========================================================================
@@ -1199,18 +1214,19 @@
       }
 
       // =========================================================================
-      // ゲーム状態・初期500円・お情け50円・確率計算・コインシャワー演出
+      // ゲーム状態・高難度化（目標13〜24・許容倍率ダウン・ぴったり倍率は据え置き）
       // =========================================================================
       let bank = 500;
       let peakBank = loadPeakBank();
-      let selectedBaseBet = 10; // 1投目の掛け金（リセットで0になり、10以上で開始可能）
+      let selectedBaseBet = 10;
       let initialRoundBet = 10;
       let totalCommittedBet = 0;
 
-      let targetNum = 15;
-      let safeMin = 12;
-      let safeMult = 1.8;
-      let exactMult = 4.0;
+      let targetNum = 18;
+      let safeMin = 15;
+      let safeMult = 1.3;  // 許容倍率は抑えめ（1.2〜1.6）
+      let exactMult = 4.2; // ぴったり高倍率は据え置き（3.8〜5.2）
+      let extraCostRate = 0.25; // 難易度上昇：追加BET率25%
 
       let currentSum = 0;
       let rollCountInRound = 0;
@@ -1417,62 +1433,49 @@
         });
       }
 
-      // サイコロ1個ずつの難易度・倍率設定（目標値 10〜20）
+      // 高難度化設計：
+      // 1) 目標値を 13〜24 に引き上げ、後半ほど投げる回数が増えドボンリスク上昇
+      // 2) 許容倍率（safeMult）を 1.2〜1.6 にダウン（連勝が伸びても増えにくい）
+      // 3) ぴったり倍率（exactMult）は 3.8〜5.2 のまま据え置き
+      // 4) ゾロ目条件を「直前と同じ出目＋連勝ボーナス」にし、追加BET率は25%（0.25）に引き上げ
       function setupNewTarget() {
-        targetNum = 10 + Math.floor(Math.random() * 11); // 10 .. 20
+        targetNum = 13 + Math.floor(Math.random() * 12); // 13 .. 24
         safeMin = targetNum - 3;
 
-        const difficulty = (targetNum - 10) / 10;
-        safeMult = +(1.7 + difficulty * 0.6).toFixed(1);
-        exactMult = +(3.8 + difficulty * 1.4).toFixed(1);
+        const difficulty = (targetNum - 13) / 11; // 0.0 .. 1.0
+        safeMult = +(1.2 + difficulty * 0.4).toFixed(1);   // 1.2x 〜 1.6x（ダウン）
+        exactMult = +(3.8 + difficulty * 1.4).toFixed(1);  // 3.8x 〜 5.2x（据え置き）
+        extraCostRate = +(0.25 + difficulty * 0.1).toFixed(2); // 0.25 〜 0.35
       }
 
-      // 追加でダイスを振る際のコスト（所持金が足りない場合は払える分だけ、0円なら+0コインで続行）
       function getActualAdditionalCost() {
-        const ideal = Math.max(1, Math.round(initialRoundBet * 0.2));
+        const ideal = Math.max(1, Math.round(initialRoundBet * extraCostRate));
         return Math.min(bank, ideal);
       }
 
       function getZoromeMultiplier() {
-        return +(1 + zoromeStreak * 0.5).toFixed(1);
+        return +(1 + zoromeStreak * 0.35).toFixed(2);
       }
 
-      // 次にもう1回振ったときの「成功レンジ入り確率」と「超過ドボン確率」を厳密計算（1〜6の6通り）
+      // 次の1投（1〜6）での「成功圏入り率」「ぴったり率」「超過ドボン率」を計算
       function calcNextRollOdds() {
         let safeFaces = 0;
+        let exactFaces = 0;
         let bustFaces = 0;
         for (let face = 1; face <= 6; face++) {
           const next = currentSum + face;
           if (next > targetNum) {
             bustFaces += 1;
-          } else if (next >= safeMin) {
-            safeFaces += 1;
+          } else {
+            if (next >= safeMin) safeFaces += 1;
+            if (next === targetNum) exactFaces += 1;
           }
         }
         return {
           safePct: Math.round((safeFaces / 6) * 100),
+          exactPct: Math.round((exactFaces / 6) * 100),
           bustPct: Math.round((bustFaces / 6) * 100)
         };
-      }
-
-      // 現在合計から目標レンジに到達するまでの目安回数（期待値3.5基準・最短〜最長）
-      function formatRollsGuide() {
-        if (currentSum > targetNum) {
-          return { label: '判定', text: '超過アウト', cls: 'bust' };
-        }
-        if (currentSum === targetNum) {
-          return { label: '状態', text: 'ぴったり達成!', cls: 'ok' };
-        }
-        if (currentSum >= safeMin) {
-          const remExact = targetNum - currentSum;
-          return { label: '成功圏内!', text: `ぴったりあと${remExact}`, cls: 'ok' };
-        }
-        const needMin = safeMin - currentSum;
-        const needMax = targetNum - currentSum;
-        const minRolls = Math.max(1, Math.ceil(needMin / 6));
-        const maxRolls = Math.max(minRolls, Math.ceil(needMax / 2));
-        const text = minRolls === maxRolls ? `あと約 ${minRolls}回` : `あと ${minRolls}〜${maxRolls}回`;
-        return { label: '成功目安', text, cls: '' };
       }
 
       function updateHudAndControls() {
@@ -1487,8 +1490,9 @@
         zoromeVal.textContent = `${zoromeStreak}回 (×${zMult.toFixed(1)})`;
         streakLabel.textContent = `連勝記録: ${comboCount}`;
 
+        // 許容倍率は抑えめ、ぴったり倍率は据え置き
         const effSafeMult = +(safeMult * zMult).toFixed(2);
-        const effExactMult = +(exactMult * zMult).toFixed(2);
+        const effExactMult = +exactMult.toFixed(1);
 
         rangeText.textContent = `${safeMin}〜${targetNum}`;
         exactText.textContent = `(ぴったり${targetNum})`;
@@ -1506,22 +1510,32 @@
         gaugeExactMark.style.left = `${exactPct}%`;
         gaugeFill.style.width = `${fillPct}%`;
 
-        // 視覚的な成功・超過の枠＆ステータスバー色分け
         stageWrapper.classList.remove('state-safe', 'state-exact', 'state-bust');
         gaugeFill.classList.remove('in-safe', 'in-exact', 'bust');
         currentSumVal.classList.remove('safe', 'exact', 'bust');
         outcomeStrip.classList.remove('ok-range', 'ok-just', 'ng-bust');
 
-        const guide = formatRollsGuide();
-        guideRemainLbl.textContent = guide.label;
-        guideRemainVal.textContent = guide.text;
-        guideRemainVal.className = `guide-big mono ${guide.cls}`;
-
         const odds = calcNextRollOdds();
-        prob1Name.textContent = '次投で成功圏';
-        prob1Val.textContent = `${odds.safePct}%`;
-        prob2Name.textContent = '次投ドボン率';
-        prob2Val.textContent = `${odds.bustPct}%`;
+        if (currentSum > targetNum) {
+          probHeroLbl.textContent = '判定';
+          probHeroVal.textContent = 'ドボン';
+          probHeroVal.style.color = 'var(--accent-danger)';
+        } else if (currentSum === targetNum) {
+          probHeroLbl.textContent = 'ぴったり';
+          probHeroVal.textContent = '100%';
+          probHeroVal.style.color = 'var(--accent-gold)';
+        } else if (currentSum >= safeMin) {
+          probHeroLbl.textContent = '成功圏内';
+          probHeroVal.textContent = '達成済';
+          probHeroVal.style.color = 'var(--accent-emerald)';
+        } else {
+          probHeroLbl.textContent = '次投で成功圏';
+          probHeroVal.textContent = `${odds.safePct}%`;
+          probHeroVal.style.color = 'var(--accent-emerald)';
+        }
+
+        probExactVal.textContent = `${odds.exactPct}%`;
+        probBustVal.textContent = `${odds.bustPct}%`;
 
         if (currentSum > targetNum) {
           stageWrapper.classList.add('state-bust');
@@ -1534,23 +1548,23 @@
           gaugeFill.classList.add('in-exact');
           currentSumVal.classList.add('exact');
           outcomeStrip.classList.add('ok-just');
-          outcomeLeft.textContent = `👑 ぴったり成功！（最高配当確定）`;
+          outcomeLeft.textContent = `👑 ぴったり成功！（×${effExactMult}確定）`;
         } else if (currentSum >= safeMin) {
           stageWrapper.classList.add('state-safe');
           gaugeFill.classList.add('in-safe');
           currentSumVal.classList.add('safe');
           outcomeStrip.classList.add('ok-range');
-          outcomeLeft.textContent = `✅ 成功圏内！（フォールドで利確確定）`;
+          outcomeLeft.textContent = `✅ 成功圏内（許容×${effSafeMult}）`;
         } else {
           outcomeLeft.textContent = rollCountInRound === 0
             ? '🎲 BETを決めて1投目を振ろう'
-            : `🎯 継続中（あと ${safeMin - currentSum}〜${targetNum - currentSum} 点）`;
+            : `🎯 次投成功率 ${odds.safePct}% / ドボン ${odds.bustPct}%`;
         }
 
-        outcomeRight.textContent = `成功 ${safeMin}〜${targetNum} / 超過 ${targetNum + 1}〜`;
+        outcomeRight.textContent = `成功${safeMin}〜${targetNum} / 超過${targetNum + 1}〜`;
         currentSumVal.textContent = `${currentSum}`;
 
-        // BET表示とチップ有効化（リセットで0になり、10円以上で開始可能）
+        // BET行制御
         const canEditBet = roundPhase === 'playing' && rollCountInRound === 0;
         const displayBet = rollCountInRound === 0 ? selectedBaseBet : totalCommittedBet;
         baseBetDisplay.textContent = rollCountInRound === 0 ? `BET ${selectedBaseBet}` : `計BET ${totalCommittedBet}`;
@@ -1558,10 +1572,9 @@
         totalBetBadge.textContent = `総BET ${displayBet}`;
 
         betChips.forEach((chip) => {
-          const inc = parseInt(chip.dataset.add, 10) || 10;
           chip.disabled = !canEditBet || selectedBaseBet >= bank || bank < MIN_BET;
-          chip.title = `+${inc}`;
         });
+        betCustomBtn.disabled = !canEditBet || bank < MIN_BET;
         betResetBtn.disabled = !canEditBet || selectedBaseBet === 0;
 
         // アクションボタン制御
@@ -1582,23 +1595,21 @@
           rollBtn.disabled = true;
           foldBtn.disabled = true;
         } else {
-          // playing
           if (rollCountInRound === 0) {
             const isBetValid = selectedBaseBet >= MIN_BET && bank >= selectedBaseBet;
             rollMainText.textContent = isBetValid
               ? '🎲 サイコロを振る (Space)'
               : '⚠️ 10円以上BETしてください';
-            rollSubText.textContent = `初期BET ${selectedBaseBet} コイン`;
+            rollSubText.textContent = `初期BET ${selectedBaseBet}円`;
             rollBtn.disabled = !isBetValid;
             foldBtn.disabled = true;
             foldSubText.textContent = '1投目以降可能';
           } else {
-            // 2投目以降：所持金が足りなくてもそのまま続行（不足時は+0コイン）
             const actualExtra = getActualAdditionalCost();
             rollMainText.textContent = '🎲 もう1個振る (Space)';
             rollSubText.textContent = actualExtra > 0
-              ? `追加BET +${actualExtra}（掛け金×0.2）`
-              : '追加BET +0（所持金0のため無料続行）';
+              ? `追加BET +${actualExtra}円（${Math.round(extraCostRate * 100)}%）`
+              : '追加BET +0円（所持金0のため続行）';
             rollBtn.disabled = false;
 
             foldBtn.disabled = false;
@@ -1607,8 +1618,8 @@
               foldBtn.classList.add('can-win');
               foldSubText.textContent = `成功確定 +${winAmt}円`;
             } else {
-              const refund = Math.floor(totalCommittedBet * 0.5);
-              foldSubText.textContent = `半額回収 (${refund}円)`;
+              const refund = Math.floor(totalCommittedBet * 0.4);
+              foldSubText.textContent = `40%回収 (${refund}円)`;
             }
           }
         }
@@ -1616,7 +1627,6 @@
 
       function startNewRound() {
         if (bank <= 0) {
-          // 所持金が0になったら50円お情け支給
           bank = 50;
           comboCount = 0;
           zoromeStreak = 0;
@@ -1641,7 +1651,7 @@
         gameContainer.classList.remove('shake');
 
         stateBadge.textContent = 'READY';
-        statusMsg.innerHTML = `最小 <span class="gold">10円</span> からBET可能！成功確率を見て攻めろ。`;
+        statusMsg.innerHTML = `最小 <span class="gold">10円</span> からBET！許容倍率は抑えめ、ぴったり高倍率は据え置き。`;
         updateHudAndControls();
       }
 
@@ -1683,7 +1693,6 @@
           totalCommittedBet = initialRoundBet;
           bank -= initialRoundBet;
         } else {
-          // 所持金が足りない場合はそのまま続行（追加＋0コイン）
           const actualExtra = getActualAdditionalCost();
           bank -= actualExtra;
           totalCommittedBet += actualExtra;
@@ -1718,7 +1727,7 @@
 
           const zMult = getZoromeMultiplier();
           const effSafeMult = +(safeMult * zMult).toFixed(2);
-          const effExactMult = +(exactMult * zMult).toFixed(2);
+          const effExactMult = +exactMult.toFixed(1);
 
           // 超過（ドボン）判定
           if (currentSum > targetNum) {
@@ -1743,7 +1752,7 @@
             return;
           }
 
-          // ぴったり到達時は即勝利＆コイン大量降下演出
+          // ぴったり到達時は据え置き高倍率で即勝利＆コイン大量降下演出
           if (currentSum === targetNum) {
             const payout = Math.round(totalCommittedBet * effExactMult);
             bank += payout;
@@ -1772,15 +1781,15 @@
             return;
           }
 
-          // 継続中（未達または許容レンジ内）
+          // 継続中
           roundPhase = 'playing';
           const odds = calcNextRollOdds();
           if (currentSum >= safeMin) {
             stateBadge.textContent = 'IN RANGE';
-            statusMsg.innerHTML = `<span>成功圏内（${currentSum}）！</span> フォールド確定、次投ドボン率は <span class="danger">${odds.bustPct}%</span>`;
+            statusMsg.innerHTML = `<span>成功圏内（${currentSum}）！</span> 許容×${effSafeMult}、次投ドボン率は <span class="danger">${odds.bustPct}%</span>`;
           } else {
             stateBadge.textContent = 'PLAYING';
-            statusMsg.innerHTML = `出目 <span>${d1}</span>（合計 ${currentSum}）— 次投で成功圏に入る確率は <span>${odds.safePct}%</span>`;
+            statusMsg.innerHTML = `出目 <span>${d1}</span>（合計 ${currentSum}）— 次投成功率 <span>${odds.safePct}%</span> / ぴったり <span>${odds.exactPct}%</span>`;
           }
           updateHudAndControls();
         }, 520);
@@ -1814,7 +1823,8 @@
             comment: SAFE_COMMENTS[Math.floor(Math.random() * SAFE_COMMENTS.length)]
           });
         } else {
-          const refund = Math.floor(totalCommittedBet * 0.5);
+          // 難易度上昇：未達フォールドの回収率は40%
+          const refund = Math.floor(totalCommittedBet * 0.4);
           bank += refund;
           comboCount = 0;
           zoromeStreak = 0;
@@ -1843,7 +1853,24 @@
         });
       });
 
-      // リセットボタン：BET金額を0にする（10円未満では振れない）
+      // ＋ボタン：任意の数字を入力してBETに設定（10円〜所持金）
+      betCustomBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (roundPhase !== 'playing' || rollCountInRound > 0 || bank < MIN_BET) return;
+        const raw = window.prompt(`BET金額を入力してください（${MIN_BET}〜${bank}円）`, String(Math.max(MIN_BET, selectedBaseBet)));
+        if (raw === null) return;
+        const parsed = parseInt(raw.replace(/[^\d]/g, ''), 10);
+        if (!Number.isFinite(parsed)) return;
+        if (parsed < MIN_BET) {
+          selectedBaseBet = 0;
+        } else {
+          selectedBaseBet = Math.min(bank, parsed);
+        }
+        playTone(520, 'triangle', 0.06, 0.12, 0, 720);
+        updateHudAndControls();
+      });
+
+      // リセットボタン：BET金額を0にする
       betResetBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         if (roundPhase !== 'playing' || rollCountInRound > 0) return;
