@@ -401,8 +401,8 @@
       });
 
       const WIN_COMMENTS = [
-        '神の指先！！超加速の振子慣性を完璧に支配！！',
-        '天才かよ！！この爆速スウィングはまさに職人！！',
+        '神の指先！！慣性を殺さず超加速スウィングを完全制覇！！',
+        '天才かよ！！この爆速軌道はまさにスウィング職人！！',
         '最高すぎ！！気持ちよすぎるハイテンションクリア！！'
       ];
 
@@ -480,12 +480,12 @@
       }
 
       function playHookAttach() {
-        playTone(420, 'triangle', 0.08, 0.17, 0, 880);
+        playTone(440, 'triangle', 0.08, 0.17, 0, 920);
       }
 
       function playReleaseLaunch(speed) {
-        const f = 360 + Math.min(540, speed * 0.7);
-        playTone(f, 'sine', 0.12, 0.17, 0, f * 1.45);
+        const f = 380 + Math.min(580, speed * 0.72);
+        playTone(f, 'sine', 0.12, 0.18, 0, f * 1.5);
       }
 
       function playWallBounce() {
@@ -493,9 +493,9 @@
       }
 
       function playBoostPickup() {
-        playTone(587.33, 'triangle', 0.1, 0.22, 0, 987.77);
-        playTone(880, 'sine', 0.16, 0.22, 0.06, 1318.5);
-        playTone(1174.66, 'triangle', 0.22, 0.2, 0.12, 1760);
+        playTone(587.33, 'triangle', 0.1, 0.24, 0, 1046.5);
+        playTone(880, 'sine', 0.16, 0.24, 0.06, 1396.9);
+        playTone(1174.66, 'triangle', 0.22, 0.22, 0.12, 1864.6);
       }
 
       function playClearFanfare(streak) {
@@ -513,7 +513,7 @@
       }
 
       // =========================================================================
-      // 物理演算：超加速ブースト＆大げさ振子、壁×0.9跳ね返り、集中線＆残像
+      // 物理演算：慣性を殺さず進行方向を維持、高加速ブースト、壁×0.9跳ね返り
       // =========================================================================
       let width = 440;
       let height = 416;
@@ -531,9 +531,9 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      const GRAVITY = 860;
-      const MAX_ROPE_DIST = 290;
-      const BOOST_DURATION = 3.2;
+      const GRAVITY = 940;
+      const MAX_ROPE_DIST = 295;
+      const BOOST_DURATION = 3.5;
 
       let stageNum = 1;
       let score = 0;
@@ -568,7 +568,7 @@
       let walls = [];
       let boostItems = [];
       let clouds = [];
-      let goalX = 3400;
+      let goalX = 3500;
       let cameraX = 0;
       let isHolding = false;
 
@@ -631,13 +631,13 @@
           x: x - cameraX,
           y,
           radius: 8,
-          maxRadius: 95,
+          maxRadius: 105,
           alpha: 0.95,
           color
         });
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 22; i++) {
           const ang = Math.random() * Math.PI * 2;
-          const spd = 110 + Math.random() * 240;
+          const spd = 120 + Math.random() * 260;
           particles.push({
             x,
             y,
@@ -700,7 +700,7 @@
         }
 
         const anchorCount = Math.min(22, 15 + Math.floor(stageNum * 0.8));
-        const spacing = 188;
+        const spacing = 190;
         anchors = [];
         walls = [];
         boostItems = [];
@@ -723,7 +723,6 @@
           if (i < anchorCount - 1) {
             const midX = curX + spacing * 0.5;
             const r = Math.random();
-            // 加速アイテムは少なめ（約12%）だが取ると超爽快に爆速化
             if (r < 0.12) {
               boostItems.push({
                 x: midX,
@@ -790,6 +789,7 @@
         return best;
       }
 
+      // 移動方向と逆方向にひもを伸ばしても慣性を0にせず、進行方向・勢いを維持して繋ぐ
       function attachRope() {
         if (gameState !== 'playing' || hero.hookedAnchor) return;
         const target = findNearestAnchor();
@@ -798,6 +798,7 @@
           return;
         }
 
+        const wasMoving = started && Math.hypot(hero.vx, hero.vy) > 35;
         started = true;
         if (platform.visible) {
           platform.visible = false;
@@ -808,16 +809,34 @@
         const len = Math.max(52, Math.min(MAX_ROPE_DIST, Math.hypot(dx, dy)));
         const theta = Math.atan2(dx, dy);
 
-        const currentTangentSpeed = hero.vx * Math.cos(theta) - hero.vy * Math.sin(theta);
-        let omega = currentTangentSpeed / len;
+        // 接線単位ベクトル t = (cosθ, -sinθ)。右方向成分 t.x = cosθ
+        const tx = Math.cos(theta);
+        const ty = -Math.sin(theta);
 
-        if (Math.abs(omega) < 1.15) {
-          omega = theta < 0.2 ? 1.65 : -1.55;
+        let omega;
+        if (wasMoving) {
+          // 現在の慣性速度 (vx, vy) を接線方向に射影しつつ、
+          // ひもが進行方向と逆側にあって接線射影が小さくなっても慣性スピードを保持する
+          const rawTangentSpeed = hero.vx * tx + hero.vy * ty;
+          const forwardSign = hero.vx >= -5 ? 1 : -1;
+          const speedMag = Math.hypot(hero.vx, hero.vy);
+
+          // 同じ向きの接線成分と元の慣性スピードの大きい方をベースにし、逆転を防止
+          let preservedSpeed;
+          if (Math.sign(rawTangentSpeed || forwardSign) === forwardSign) {
+            preservedSpeed = Math.max(Math.abs(rawTangentSpeed), speedMag * 0.85) * forwardSign;
+          } else {
+            // ひもを逆方向に伸ばしたケース：慣性を殺さず進行方向へ滑らかに繋ぐ
+            preservedSpeed = Math.max(speedMag * 0.78, 180) * forwardSign;
+          }
+          omega = preservedSpeed / len;
+        } else {
+          // 静止状態からの初手のみ振れ出し角速度を付与
+          omega = theta < 0.25 ? 2.1 : -1.8;
         }
 
-        // ブースト中は繋いだ瞬間も豪快に角速度をブースト
         if (hero.boostTimer > 0) {
-          omega *= 1.45;
+          omega *= 1.55;
         }
 
         hero.hookedAnchor = target;
@@ -828,7 +847,7 @@
         playHookAttach();
         statusText.innerHTML = hero.boostTimer > 0
           ? `<span class="gold">⚡ 超加速スウィング中！</span> 爆速リリースで突き抜けろ！`
-          : `<span class="gold">ひも接続中</span> — 振子のタメ＆勢いを見極めて離せ！`;
+          : `<span class="gold">ひも接続中</span> — 慣性を活かしてタイミングよく離せ！`;
       }
 
       function releaseRope() {
@@ -838,8 +857,7 @@
         const omega = hero.angularVel;
 
         const vTangential = omega * len;
-        // ブースト中はリリース時の推進力を大げさに底上げ
-        const boostKick = hero.boostTimer > 0 ? 1.55 : 1.0;
+        const boostKick = hero.boostTimer > 0 ? 1.75 : 1.08;
         hero.vx = vTangential * Math.cos(theta) * boostKick;
         hero.vy = -vTangential * Math.sin(theta) * boostKick;
         hero.hookedAnchor = null;
@@ -917,6 +935,7 @@
         overlayBanner.classList.add('show');
       }
 
+      // 壁に当たったら速度を ×0.9 で跳ね返る
       function resolveWallBounces() {
         const radius = 12;
         for (const w of walls) {
@@ -986,27 +1005,28 @@
           }
 
           const speedMag = Math.hypot(hero.vx, hero.vy);
-          hero.posePhase += dt * Math.min(16, speedMag * 0.025);
+          hero.posePhase += dt * Math.min(20, speedMag * 0.028);
 
           if (hero.hookedAnchor) {
             const a = hero.hookedAnchor;
-            const apexBoost = 1.0 + Math.pow(Math.min(1, Math.abs(hero.angle) / 1.4), 1.4) * 1.15;
+            const apexBoost = 1.0 + Math.pow(Math.min(1, Math.abs(hero.angle) / 1.45), 1.4) * 1.25;
             const torqueAcc = -(GRAVITY / hero.ropeLength) * Math.sin(hero.angle) * apexBoost;
-            const boostTorque = hero.boostTimer > 0 ? Math.sign(hero.angularVel || 1) * 4.2 : 0;
+            // ブースト中は振子の回転加速をさらに強力に
+            const boostTorque = hero.boostTimer > 0 ? Math.sign(hero.angularVel || 1) * 7.2 : 0;
 
             hero.angularVel += (torqueAcc + boostTorque) * dt;
-            hero.angularVel *= Math.pow(hero.boostTimer > 0 ? 0.9995 : 0.996, dt * 60);
+            hero.angularVel *= Math.pow(hero.boostTimer > 0 ? 0.9998 : 0.9965, dt * 60);
             hero.angle += hero.angularVel * dt;
 
-            if (hero.angle > 1.48) {
-              hero.angle = 1.48;
+            if (hero.angle > 1.52) {
+              hero.angle = 1.52;
               if (hero.angularVel > 0) {
-                hero.angularVel *= -0.68;
+                hero.angularVel *= -0.65;
               }
-            } else if (hero.angle < -1.48) {
-              hero.angle = -1.48;
+            } else if (hero.angle < -1.52) {
+              hero.angle = -1.52;
               if (hero.angularVel < 0) {
-                hero.angularVel *= -0.68;
+                hero.angularVel *= -0.65;
               }
             }
 
@@ -1017,9 +1037,9 @@
             hero.vx = vTangential * Math.cos(hero.angle);
             hero.vy = -vTangential * Math.sin(hero.angle);
           } else {
-            // ブースト中は空気抵抗をほぼ無くし、前方向へグイグイ加速
-            const drag = Math.pow(hero.boostTimer > 0 ? 0.9995 : 0.997, dt * 60);
-            const thrustX = hero.boostTimer > 0 ? 460 * dt : 0;
+            // 空中フライト中も慣性をしっかり残し、ブースト中は強烈に前方向へ加速
+            const drag = Math.pow(hero.boostTimer > 0 ? 0.9998 : 0.9975, dt * 60);
+            const thrustX = hero.boostTimer > 0 ? 820 * dt : 0;
             hero.vx = (hero.vx + thrustX) * drag;
             hero.vy = (hero.vy + GRAVITY * dt) * drag;
             hero.x += hero.vx * dt;
@@ -1035,17 +1055,17 @@
               if (d <= item.r + 18) {
                 item.collected = true;
                 hero.boostTimer = BOOST_DURATION;
-                // 取得瞬間にガツンと加速
-                hero.vx = Math.max(hero.vx * 1.45 + 160, 460);
+                // 取得時に一気に超加速
+                hero.vx = Math.max(hero.vx * 1.65 + 240, 580);
                 if (hero.hookedAnchor) {
-                  hero.angularVel *= 1.45;
+                  hero.angularVel *= 1.6;
                 }
                 score += 200;
                 scoreVal.textContent = `${score}`;
                 playBoostPickup();
-                triggerFlash('#38bdf8', 220, 0.5);
+                triggerFlash('#38bdf8', 240, 0.55);
                 spawnBoostBurst(item.x, item.y, '#38bdf8');
-                statusText.innerHTML = `<span class="gold">⚡ 超加速ブースト発動！</span> 爆速で突き進め！`;
+                statusText.innerHTML = `<span class="gold">⚡ 超加速ブーストMAX！</span> 爆速で突き進め！`;
               }
             }
           }
@@ -1056,12 +1076,11 @@
             boost: hero.boostTimer > 0,
             life: 1
           });
-          if (hero.trail.length > 36) hero.trail.shift();
+          if (hero.trail.length > 42) hero.trail.shift();
 
-          // 超加速中はカメラも少し先を映して視界を確保
-          const leadRatio = hero.boostTimer > 0 ? 0.21 : 0.25;
+          const leadRatio = hero.boostTimer > 0 ? 0.2 : 0.25;
           const targetCam = Math.max(0, hero.x - width * leadRatio);
-          cameraX += (targetCam - cameraX) * Math.min(1, dt * (hero.boostTimer > 0 ? 11 : 8));
+          cameraX += (targetCam - cameraX) * Math.min(1, dt * (hero.boostTimer > 0 ? 13 : 8.5));
 
           if (hero.x >= goalX) {
             triggerStageClear();
@@ -1075,7 +1094,7 @@
         }
 
         for (let i = hero.trail.length - 1; i >= 0; i--) {
-          hero.trail[i].life -= dt * 2.1;
+          hero.trail[i].life -= dt * 2.0;
           if (hero.trail[i].life <= 0) hero.trail.splice(i, 1);
         }
 
@@ -1113,20 +1132,19 @@
         ctx.translate(x, y);
 
         if (isBoost) {
-          // 超加速オーラリング＆ジェット風ライン
           ctx.strokeStyle = isLightTheme() ? '#0284c7' : '#38bdf8';
-          ctx.lineWidth = 2.6;
+          ctx.lineWidth = 2.8;
           ctx.beginPath();
-          ctx.arc(0, -2, 22 + Math.sin(phase * 1.8) * 3, 0, Math.PI * 2);
+          ctx.arc(0, -2, 24 + Math.sin(phase * 2.0) * 3.5, 0, Math.PI * 2);
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.moveTo(-36, -13);
-          ctx.lineTo(-12, -13);
-          ctx.moveTo(-42, -1);
+          ctx.moveTo(-44, -14);
+          ctx.lineTo(-12, -14);
+          ctx.moveTo(-50, -1);
           ctx.lineTo(-13, -1);
-          ctx.moveTo(-34, 11);
-          ctx.lineTo(-11, 11);
+          ctx.moveTo(-42, 12);
+          ctx.lineTo(-11, 12);
           ctx.stroke();
         }
 
@@ -1140,13 +1158,13 @@
         const bodyColor = isLightTheme() ? '#181512' : '#f8fafc';
         const scarfColor = isBoost ? '#38bdf8' : (isLightTheme() ? '#e11d48' : '#fbbf24');
 
-        const wave = Math.sin(phase * (isBoost ? 2.4 : 1.4)) * (isBoost ? 6.5 : 4);
+        const wave = Math.sin(phase * (isBoost ? 2.6 : 1.4)) * (isBoost ? 7.5 : 4);
         ctx.strokeStyle = scarfColor;
-        ctx.lineWidth = isBoost ? 3.6 : 3;
+        ctx.lineWidth = isBoost ? 3.8 : 3;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(-1, -10.5);
-        ctx.quadraticCurveTo(-12, -13 + wave, -24, -8 - wave * 0.7);
+        ctx.quadraticCurveTo(-13, -13 + wave, -26, -8 - wave * 0.75);
         ctx.stroke();
 
         ctx.strokeStyle = bodyColor;
@@ -1334,7 +1352,7 @@
 
         if (hero.hookedAnchor) {
           ctx.strokeStyle = hero.boostTimer > 0 ? boostColor : goldColor;
-          ctx.lineWidth = hero.boostTimer > 0 ? 4 : 3.2;
+          ctx.lineWidth = hero.boostTimer > 0 ? 4.2 : 3.2;
           ctx.beginPath();
           ctx.moveTo(hero.x + 7, hero.y - 12);
           ctx.lineTo(hero.hookedAnchor.x, hero.hookedAnchor.y);
@@ -1352,12 +1370,12 @@
 
         for (const tr of hero.trail) {
           ctx.fillStyle = tr.boost
-            ? `rgba(56, 189, 248, ${tr.life * 0.58})`
+            ? `rgba(56, 189, 248, ${tr.life * 0.62})`
             : (isLightTheme()
               ? `rgba(180, 83, 9, ${tr.life * 0.36})`
               : `rgba(251, 191, 36, ${tr.life * 0.36})`);
           ctx.beginPath();
-          ctx.arc(tr.x, tr.y, (tr.boost ? 7.5 : 4) * tr.life, 0, Math.PI * 2);
+          ctx.arc(tr.x, tr.y, (tr.boost ? 8.5 : 4) * tr.life, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -1374,17 +1392,16 @@
 
         ctx.restore();
 
-        // ブースト中のアニメ風集中線
         if (hero.boostTimer > 0 && gameState === 'playing') {
           ctx.save();
-          ctx.strokeStyle = isLightTheme() ? 'rgba(2, 132, 199, 0.28)' : 'rgba(56, 189, 248, 0.28)';
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = isLightTheme() ? 'rgba(2, 132, 199, 0.32)' : 'rgba(56, 189, 248, 0.32)';
+          ctx.lineWidth = 2.2;
           const cx = width * 0.5;
           const cy = height * 0.5;
-          for (let i = 0; i < 16; i++) {
-            const ang = (i / 16) * Math.PI * 2 + now * 0.015;
-            const rInner = Math.min(width, height) * 0.36 + Math.sin(now * 0.02 + i) * 14;
-            const rOuter = Math.max(width, height) * 0.72;
+          for (let i = 0; i < 18; i++) {
+            const ang = (i / 18) * Math.PI * 2 + now * 0.018;
+            const rInner = Math.min(width, height) * 0.34 + Math.sin(now * 0.022 + i) * 14;
+            const rOuter = Math.max(width, height) * 0.74;
             ctx.beginPath();
             ctx.moveTo(cx + Math.cos(ang) * rInner, cy + Math.sin(ang) * rInner);
             ctx.lineTo(cx + Math.cos(ang) * rOuter, cy + Math.sin(ang) * rOuter);
