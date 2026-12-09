@@ -69,6 +69,20 @@ window.PORTAL_GAMES = [
     thumbFg: '#fbbf24',
     glyph: '🔢'
   },
+  {
+    id: 'swing-hero',
+    rank: 6,
+    hot: true,
+    category: 'アクション',
+    title: 'SWING HERO',
+    tag: '最寄りの回転軸にひもを絡ませ振子スウィング＆大ジャンプ！',
+    description: '押している間は最寄りの回転軸にひもを絡ませて振子スウィング！離した瞬間の勢いで飛び、ゴールゲートやボーナスリングを突破しろ！',
+    url: './games/swing-hero/index.html',
+    streakKey: 'swing-hero_best_streak_v1',
+    thumbBg: '#14100c',
+    thumbFg: '#fbbf24',
+    glyph: '🕸️'
+  },
 ];
 
 window.PortalCatalog = {
