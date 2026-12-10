@@ -616,13 +616,13 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // ほんの少しだけ軽快にした調整値（重力925・上方向許容上限 -420）
-      const NORMAL_GRAVITY = 925;
+      // 加速しやすく、時々一回転（360度ループ）が決まる調整値
+      const NORMAL_GRAVITY = 915;
       const CEILING_LIMIT_Y = -420;
       const MAX_ROPE_DIST = 315;
       const BOOST_DURATION = 3.0;
-      const BOOST_SPEED_SCALE = 1.23;
-      const BOOST_MAX_SPEED = 660;
+      const BOOST_SPEED_SCALE = 1.26;
+      const BOOST_MAX_SPEED = 700;
 
       const START_X = 84;
       const PX_PER_METER = 10;
@@ -789,7 +789,6 @@
           const midX = (ax + nextX) * 0.5;
           const anchorsSinceBoost = idx - lastBoostAnchorIdx;
 
-          // 途中で加速アイテムが出なくなる不具合を防止：一定間隔で必ず加速枠を出し、通常区間でも出現させる
           const forceBoost = !isFirst && anchorsSinceBoost >= 5;
           const rollBoost = !isFirst && anchorsSinceBoost >= 3 && Math.random() < 0.24;
 
@@ -946,15 +945,16 @@
           const isBehindAnchor = dx > 8 && hero.vx > 20;
 
           if (isBehindAnchor) {
-            const minLiftTangent = Math.max(vTangent, speedMag * 0.87, 205);
+            // アンカーの後ろ側から繋いだとき、勢いが乗っていればそのまま上方向へ一回転しやすい
+            const minLiftTangent = Math.max(vTangent * 1.04, speedMag * 0.92, 225);
             omega = minLiftTangent / len;
           } else {
-            const minPreserve = Math.sign(vTangent || hero.vx || 1) * Math.min(speedMag * 1.02, Math.abs(vTangent) + speedMag * 0.26);
-            const chosenTangent = Math.abs(vTangent) >= speedMag * 0.78 ? vTangent * 1.02 : minPreserve;
+            const minPreserve = Math.sign(vTangent || hero.vx || 1) * Math.min(speedMag * 1.06, Math.abs(vTangent) + speedMag * 0.3);
+            const chosenTangent = Math.abs(vTangent) >= speedMag * 0.76 ? vTangent * 1.05 : minPreserve;
             omega = chosenTangent / len;
           }
         } else {
-          omega = 2.92;
+          omega = 3.0;
         }
 
         hero.hookedAnchor = target;
@@ -973,8 +973,8 @@
         const omega = hero.angularVel;
 
         const vTangential = omega * len;
-        hero.vx = vTangential * Math.cos(theta) * 1.08;
-        hero.vy = -vTangential * Math.sin(theta) * 1.08;
+        hero.vx = vTangential * Math.cos(theta) * 1.1;
+        hero.vy = -vTangential * Math.sin(theta) * 1.1;
         hero.hookedAnchor = null;
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
@@ -1071,7 +1071,7 @@
         }
 
         const radius = 12;
-        const maxPostBounceSpeed = 630;
+        const maxPostBounceSpeed = 660;
 
         for (const w of walls) {
           if (Math.abs(hero.x - w.x) > w.w * 0.5 + radius + 80) continue;
@@ -1149,10 +1149,12 @@
       function stepSubMotion(subDt, isBoosted, gravity) {
         if (hero.hookedAnchor) {
           const a = hero.hookedAnchor;
-          const torqueAcc = -(gravity * 0.81 / hero.ropeLength) * Math.sin(hero.angle);
+          // 振子トルクを少し強めて加速が乗りやすくし、勢いが乗れば一回転（360度ループ）しやすいバランスに
+          const torqueAcc = -(gravity * 0.88 / hero.ropeLength) * Math.sin(hero.angle);
 
           hero.angularVel += torqueAcc * subDt;
-          hero.angularVel *= Math.pow(0.9999, subDt * 60);
+          // 回転エネルギーの減衰をほぼゼロにし、勢いよく振ればそのまま頂点を越えて一回転可能
+          hero.angularVel *= Math.pow(0.99998, subDt * 60);
           hero.angle += hero.angularVel * subDt;
 
           if (hero.angle > Math.PI * 2) hero.angle -= Math.PI * 2;
@@ -1164,7 +1166,7 @@
           let vTangential = hero.angularVel * hero.ropeLength;
           if (isBoosted) {
             const absSpeed = Math.abs(vTangential);
-            const boostedAbsSpeed = Math.min(BOOST_MAX_SPEED, absSpeed * Math.pow(BOOST_SPEED_SCALE, subDt * 2.5));
+            const boostedAbsSpeed = Math.min(BOOST_MAX_SPEED, absSpeed * Math.pow(BOOST_SPEED_SCALE, subDt * 2.6));
             const sign = vTangential >= 0 ? 1 : -1;
             vTangential = boostedAbsSpeed * sign;
             hero.angularVel = vTangential / hero.ropeLength;
@@ -1180,7 +1182,7 @@
           if (isBoosted) {
             const curSpeed = Math.hypot(hero.vx, hero.vy);
             if (curSpeed > 1) {
-              const targetSpeed = Math.min(BOOST_MAX_SPEED, curSpeed * Math.pow(BOOST_SPEED_SCALE, subDt * 2.5));
+              const targetSpeed = Math.min(BOOST_MAX_SPEED, curSpeed * Math.pow(BOOST_SPEED_SCALE, subDt * 2.6));
               const ratio = targetSpeed / curSpeed;
               hero.vx *= ratio;
               hero.vy *= ratio;
@@ -1202,11 +1204,11 @@
               hero.boostTimer = BOOST_DURATION;
               if (hero.hookedAnchor) {
                 const maxOmega = BOOST_MAX_SPEED / hero.ropeLength;
-                hero.angularVel = Math.max(-maxOmega, Math.min(maxOmega, hero.angularVel * 1.17));
+                hero.angularVel = Math.max(-maxOmega, Math.min(maxOmega, hero.angularVel * 1.2));
               } else {
                 const spd = Math.hypot(hero.vx, hero.vy);
                 if (spd > 1) {
-                  const nextSpd = Math.min(BOOST_MAX_SPEED, spd * 1.17);
+                  const nextSpd = Math.min(BOOST_MAX_SPEED, spd * 1.2);
                   hero.vx = (hero.vx / spd) * nextSpd;
                   hero.vy = (hero.vy / spd) * nextSpd;
                 }
