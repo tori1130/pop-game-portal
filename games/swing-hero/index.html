@@ -163,7 +163,7 @@
       position: absolute;
       inset: 12px;
       border-radius: 16px;
-      background: rgba(17, 13, 9, 0.92);
+      background: rgba(17, 13, 9, 0.93);
       backdrop-filter: blur(6px);
       display: none;
       flex-direction: column;
@@ -241,95 +241,108 @@
     }
 
     .overlay-actions {
-      margin-top: 4px;
+      margin-top: 6px;
       width: 100%;
       max-width: 340px;
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 9px;
+      gap: 10px;
       position: relative;
       z-index: 25;
       pointer-events: auto;
     }
 
+    /* 主役CTA：Xで自慢するボタンを鮮やかなソリッド発光スタイルで最優先表示 */
     .x-share-btn {
       width: 100%;
-      min-height: 50px;
-      padding: 12px 18px;
-      border-radius: 14px;
-      border: 2px solid #fde047;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(251, 191, 36, 0.34));
-      color: var(--text-main);
+      min-height: 56px;
+      padding: 13px 20px;
+      border-radius: 16px;
+      border: 2px solid #fef08a;
+      background: linear-gradient(135deg, #fde047 0%, #fbbf24 52%, #34d399 100%);
+      color: #14100c;
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 900;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       cursor: pointer;
       pointer-events: auto;
       touch-action: manipulation;
-      box-shadow: 0 4px 0 rgba(4, 120, 87, 0.65), 0 0 20px rgba(52, 211, 153, 0.35);
-      animation: sharePulse 2.2s ease-in-out infinite;
-      transition: transform 0.08s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+      box-shadow:
+        0 5px 0 #92400e,
+        0 0 26px rgba(251, 191, 36, 0.65),
+        0 0 42px rgba(52, 211, 153, 0.35);
+      animation: shareHeroPulse 1.8s ease-in-out infinite;
+      transition: transform 0.08s ease, filter 0.14s ease, box-shadow 0.14s ease;
     }
 
     .x-share-btn:hover {
-      border-color: var(--accent-emerald);
-      background: linear-gradient(135deg, rgba(52, 211, 153, 0.45), rgba(251, 191, 36, 0.42));
-      box-shadow: 0 4px 0 rgba(180, 83, 9, 0.6), 0 0 24px rgba(251, 191, 36, 0.48);
+      filter: brightness(1.06);
+      box-shadow:
+        0 5px 0 #92400e,
+        0 0 32px rgba(251, 191, 36, 0.85),
+        0 0 48px rgba(52, 211, 153, 0.48);
     }
 
     .x-share-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(4, 120, 87, 0.65);
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #92400e;
     }
 
     .x-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
-      background: var(--accent-gold);
-      color: #14100c;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #14100c;
+      color: #fde047;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       line-height: 1;
+      flex-shrink: 0;
     }
 
-    @keyframes sharePulse {
+    @keyframes shareHeroPulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.02); }
+      50% { transform: scale(1.028); }
     }
 
+    /* 副次アクション：もう一度スウィングは控えめなダークカード調にしてXボタンを引き立てる */
     .retry-btn {
       width: 100%;
-      min-height: 44px;
-      padding: 10px 18px;
-      border: none;
-      border-radius: 14px;
+      min-height: 40px;
+      padding: 9px 16px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-line);
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 13.5px;
-      font-weight: 900;
-      color: #14100c;
-      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
-      box-shadow: 0 4px 0 #b45309, 0 6px 16px rgba(245, 158, 11, 0.35);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      background: var(--bg-card);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
       cursor: pointer;
       pointer-events: auto;
       touch-action: manipulation;
-      transition: transform 0.08s ease;
+      transition: transform 0.08s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .retry-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent-gold);
     }
 
     .retry-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #b45309;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
     }
 
     .control-bar {
@@ -440,7 +453,7 @@
         <div class="overlay-actions">
           <a class="x-share-btn" id="xShareLink" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer">
             <span class="x-badge">𝕏</span>
-            <span>Xで自慢する</span>
+            <span>Xで記録を自慢する！</span>
           </a>
           <button type="button" class="retry-btn" id="retryBtn">もう一度スウィング (Space)</button>
         </div>
@@ -605,12 +618,12 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // 重力をもう一段階軽くし、滞空と弧の軽快さをアップ
-      const NORMAL_GRAVITY = 830;
+      // 重力890＋速度をもう一段階引き上げ
+      const NORMAL_GRAVITY = 890;
       const MAX_ROPE_DIST = 315;
       const BOOST_DURATION = 3.0;
-      const BOOST_SPEED_SCALE = 1.25;
-      const BOOST_MAX_SPEED = 660;
+      const BOOST_SPEED_SCALE = 1.28;
+      const BOOST_MAX_SPEED = 720;
 
       const START_X = 84;
       const PX_PER_METER = 10;
@@ -927,15 +940,15 @@
           const isBehindAnchor = dx > 8 && hero.vx > 20;
 
           if (isBehindAnchor) {
-            const minLiftTangent = Math.max(vTangent, speedMag * 0.85, 195);
+            const minLiftTangent = Math.max(vTangent, speedMag * 0.9, 220);
             omega = minLiftTangent / len;
           } else {
-            const minPreserve = Math.sign(vTangent || hero.vx || 1) * Math.min(speedMag, Math.abs(vTangent) + speedMag * 0.25);
-            const chosenTangent = Math.abs(vTangent) >= speedMag * 0.75 ? vTangent : minPreserve;
+            const minPreserve = Math.sign(vTangent || hero.vx || 1) * Math.min(speedMag * 1.05, Math.abs(vTangent) + speedMag * 0.28);
+            const chosenTangent = Math.abs(vTangent) >= speedMag * 0.78 ? vTangent * 1.04 : minPreserve;
             omega = chosenTangent / len;
           }
         } else {
-          omega = 2.95;
+          omega = 3.15;
         }
 
         hero.hookedAnchor = target;
@@ -954,8 +967,8 @@
         const omega = hero.angularVel;
 
         const vTangential = omega * len;
-        hero.vx = vTangential * Math.cos(theta) * 1.08;
-        hero.vy = -vTangential * Math.sin(theta) * 1.08;
+        hero.vx = vTangential * Math.cos(theta) * 1.12;
+        hero.vy = -vTangential * Math.sin(theta) * 1.12;
         hero.hookedAnchor = null;
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
@@ -1052,7 +1065,7 @@
         }
 
         const radius = 12;
-        const maxPostBounceSpeed = 620;
+        const maxPostBounceSpeed = 680;
 
         for (const w of walls) {
           if (Math.abs(hero.x - w.x) > w.w * 0.5 + radius + 80) continue;
@@ -1130,7 +1143,7 @@
       function stepSubMotion(subDt, isBoosted, gravity) {
         if (hero.hookedAnchor) {
           const a = hero.hookedAnchor;
-          const torqueAcc = -(gravity * 0.78 / hero.ropeLength) * Math.sin(hero.angle);
+          const torqueAcc = -(gravity * 0.8 / hero.ropeLength) * Math.sin(hero.angle);
 
           hero.angularVel += torqueAcc * subDt;
           hero.angularVel *= Math.pow(0.9999, subDt * 60);
@@ -1183,11 +1196,11 @@
               hero.boostTimer = BOOST_DURATION;
               if (hero.hookedAnchor) {
                 const maxOmega = BOOST_MAX_SPEED / hero.ropeLength;
-                hero.angularVel = Math.max(-maxOmega, Math.min(maxOmega, hero.angularVel * 1.18));
+                hero.angularVel = Math.max(-maxOmega, Math.min(maxOmega, hero.angularVel * 1.2));
               } else {
                 const spd = Math.hypot(hero.vx, hero.vy);
                 if (spd > 1) {
-                  const nextSpd = Math.min(BOOST_MAX_SPEED, spd * 1.18);
+                  const nextSpd = Math.min(BOOST_MAX_SPEED, spd * 1.2);
                   hero.vx = (hero.vx / spd) * nextSpd;
                   hero.vy = (hero.vy / spd) * nextSpd;
                 }
