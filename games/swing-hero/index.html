@@ -232,6 +232,8 @@
       font-size: 13px;
       font-weight: 800;
       color: var(--accent-gold);
+      max-width: 360px;
+      line-height: 1.45;
     }
 
     .retry-btn {
@@ -375,8 +377,8 @@
 
       <div class="overlay-banner" id="overlayBanner">
         <div class="stamp fail" id="stampText">GAME OVER</div>
-        <div class="overlay-score mono" id="overlayScore">300m / SCORE 1500</div>
-        <div class="overlay-comment" id="overlayComment">目測ガバガバ！！タイミングが甘すぎる！！</div>
+        <div class="overlay-score mono" id="overlayScore">0m / SCORE 0</div>
+        <div class="overlay-comment" id="overlayComment">ひもを繋ぐか離すか、どっちつかずで沈んだな。</div>
         <button type="button" class="retry-btn" id="retryBtn">もう一度スウィング (Space)</button>
       </div>
     </div>
@@ -396,8 +398,15 @@
 
   <script>
     (() => {
+      const GAME_ID = 'swing-hero';
+      const STREAK_KEY = `${GAME_ID}_best_streak_v1`;
+      const BEST_DIST_KEY = `${GAME_ID}_best_meters_v1`;
+      const PRAISE_METERS = 300;
+      const PRAISE_SCORE = 4000;
+
       const shell = window.PopGameShell.init({
-        streakKey: 'swing-hero_best_streak_v1'
+        streakKey: STREAK_KEY,
+        unit: 'm'
       });
 
       const stageBox = document.getElementById('stageBox');
@@ -427,7 +436,72 @@
       }
 
       // =========================================================================
-      // Web Audio API サウンド
+      // ゲーム固有コメントバンク（単調禁止・状況/数値/モチーフ連動）
+      // =========================================================================
+      const HOOK_CONNECT_COMMENTS = [
+        'アンカーに噛みついた！弧を描いて慣性を溜めろ！',
+        'ナイスキャッチ！振子の最下点から一気に跳ね上げろ！',
+        'ひもピン張り！赤壁が迫る前にリリース角を作れ！',
+        '軸を掴んだ！振り子の遠心力をそのまま推進力に変えろ！'
+      ];
+
+      const HOOK_RELEASE_COMMENTS = [
+        'リリース一閃！放物線に乗って次アンカーへ射出！',
+        'ひもを切った！慣性そのまま空中滑空で壁を抜け！',
+        'ナイス切り離し！勢いを殺さず次の回転軸を狙え！',
+        '放てスウィング！空中で姿勢を崩さず次の一手を繋げ！'
+      ];
+
+      const OUT_OF_RANGE_COMMENTS = [
+        '<span class="danger">アンカー圏外！</span> ひもが届く距離まで近づいてから押せ！',
+        '<span class="danger">空振りフック！</span> 次の回転軸が射程に入るのを待て！',
+        '<span class="danger">距離不足！</span> 今の位置じゃひもがアンカーに届かないぞ！'
+      ];
+
+      const WALL_BOUNCE_COMMENTS = [
+        '赤壁に2倍バウンド！同じ壁に連続ヒットすると反発率が落ちるぞ！',
+        '壁キック炸裂！勢いを活かしてそのまま前へ押し切れ！',
+        '壁で跳ね返った！連続でぶつかると2→1.5→1→0.5と反発が減衰！'
+      ];
+
+      const ROAST_BY_REASON = {
+        fall: [
+          'ひもを離すのが遅すぎ！谷底へ真っ逆さまのダイブだぞ！',
+          'アンカーを掴み損ねたな！重力に負けて奈落行き！',
+          '放物線が下向きすぎ！もう少し手前でひもを離して浮力を稼げ！',
+          '振子の勢いを殺しすぎ！そのまま真下に落ちるだけだ！'
+        ],
+        ceiling: [
+          '離すタイミングが早すぎ！成層圏へ射出して天井突き抜け！',
+          'ひもを握りしめて振り上げすぎ！上空の限界ラインを突破したぞ！',
+          '遠心力が上向きに尖りすぎ！天井抜ける前にリリースしろ！'
+        ],
+        manual: [
+          '途中でリスタート！300mの壁を越えるまで諦めるなよ！'
+        ]
+      };
+
+      const PRAISE_COMMENTS = {
+        legend: [
+          '600m突破はもはや曲芸！赤壁も慣性も完全手懐けた神スウィング！',
+          '600m超えの超人軌道！1.5倍ブーストすら乗りこなす異次元の制空権！'
+        ],
+        ultra: [
+          '450mオーバー！振子の角度とリリース呼吸が完璧すぎる！',
+          '450m到達！壁バウンドの減衰すら計算に入ってるような滑空だ！'
+        ],
+        great: [
+          '300mライン突破！慣性を切らさないスウィングが綺麗に決まった！',
+          '300m超え達成！赤壁をすり抜ける弧の描き方が最高にキレてる！'
+        ]
+      };
+
+      function pickRandom(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      // =========================================================================
+      // Web Audio API サウンド（ミュート連動・連勝で音程上昇）
       // =========================================================================
       let audioCtx = null;
       let isMuted = shell && typeof shell.isMuted === 'function' ? shell.isMuted() : false;
@@ -468,11 +542,13 @@
       }
 
       function playHookAttach() {
-        playTone(460, 'triangle', 0.08, 0.17, 0, 960);
+        const pitchShift = 1 + Math.min(0.28, streakCount * 0.04);
+        playTone(460 * pitchShift, 'triangle', 0.08, 0.17, 0, 960 * pitchShift);
       }
 
       function playReleaseLaunch(speed) {
-        const f = 400 + Math.min(620, speed * 0.72);
+        const pitchShift = 1 + Math.min(0.25, streakCount * 0.035);
+        const f = (400 + Math.min(620, speed * 0.72)) * pitchShift;
         playTone(f, 'sine', 0.12, 0.18, 0, f * 1.5);
       }
 
@@ -486,11 +562,12 @@
         playTone(930, 'sine', 0.16, 0.24, 0.06, 1480);
       }
 
-      function playPraiseFanfare() {
-        playTone(587.33, 'triangle', 0.14, 0.22, 0);
-        playTone(739.99, 'triangle', 0.16, 0.22, 0.07);
-        playTone(880.0, 'triangle', 0.2, 0.24, 0.14);
-        playTone(1174.66, 'sine', 0.36, 0.26, 0.21);
+      function playPraiseFanfare(combo) {
+        const semitoneFactor = Math.pow(2, Math.min(7, Math.max(0, combo - 1)) / 12);
+        playTone(587.33 * semitoneFactor, 'triangle', 0.14, 0.22, 0);
+        playTone(739.99 * semitoneFactor, 'triangle', 0.16, 0.22, 0.07);
+        playTone(880.0 * semitoneFactor, 'triangle', 0.2, 0.24, 0.14);
+        playTone(1174.66 * semitoneFactor, 'sine', 0.36, 0.26, 0.21);
       }
 
       function playFailBuzzer() {
@@ -499,12 +576,7 @@
       }
 
       // =========================================================================
-      // 物理演算：
-      // - 通常スピード大幅アップ
-      // - 加速アイテム取得中は通常時の1.5倍の速さで挙動（simScale = 1.5）
-      // - 慣性を殺さず進行方向を維持
-      // - 壁にぶつかったときの反発率は ×2、同じ壁に連続でぶつかると -0.5ずつ減衰（2, 1.5, 1, 0.5, 0）
-      // - ステージ制廃止、距離＆スコア制、300m超えあたりから褒めコメント強化
+      // 物理・ゲームループ
       // =========================================================================
       let width = 440;
       let height = 416;
@@ -528,6 +600,7 @@
 
       let score = 0;
       let maxMeters = 0;
+      let bestMeters = Number(localStorage.getItem(BEST_DIST_KEY) || 0);
       let streakCount = 0;
       let gameState = 'playing'; // 'playing' | 'ended'
       let started = false;
@@ -607,7 +680,6 @@
             color,
             alpha: 1,
             gravity: 380,
-            isCoin: false,
             rot: Math.random() * Math.PI * 2,
             spin: 10
           });
@@ -649,7 +721,6 @@
           const midX = (ax + nextX) * 0.5;
           const r = Math.random();
 
-          // 加速アイテムは少なめ（約12%）、壁障害物は多め（約46%）
           if (r < 0.12) {
             boostItems.push({
               x: midX,
@@ -737,7 +808,7 @@
         scoreVal.textContent = '0';
         streakVal.textContent = `${streakCount}`;
         speedText.textContent = '1.0x';
-        statusText.innerHTML = `静止中！タップでひもを繋いで飛ばそう！`;
+        statusText.innerHTML = 'スタート台で静止中！タップでひもを繋ごう';
       }
 
       function findNearestAnchor() {
@@ -756,12 +827,11 @@
         return best;
       }
 
-      // 移動方向と逆方向にひもを伸ばしても慣性を殺さず進行方向・勢いを維持
       function attachRope() {
         if (gameState !== 'playing' || hero.hookedAnchor) return;
         const target = findNearestAnchor();
         if (!target) {
-          statusText.innerHTML = `<span class="danger">届かない！</span> 回転軸に近づいて押そう`;
+          statusText.innerHTML = pickRandom(OUT_OF_RANGE_COMMENTS);
           return;
         }
 
@@ -793,7 +863,6 @@
           }
           omega = preservedSpeed / len;
         } else {
-          // 静止状態からの初手：通常スピードアップに合わせて豪快に振れ出す
           omega = theta < 0.25 ? 2.75 : -2.4;
         }
 
@@ -804,8 +873,8 @@
 
         playHookAttach();
         statusText.innerHTML = hero.boostTimer > 0
-          ? `<span class="gold">⚡ 1.5倍ブースト中！</span> 爆速スウィング！`
-          : `<span class="gold">ひも接続中</span> — 慣性を活かしてタイミングよく離せ！`;
+          ? `<span class="gold">⚡ 1.5倍ブースト中！</span> ${pickRandom(HOOK_CONNECT_COMMENTS)}`
+          : `<span class="gold">ひも接続中</span> — ${pickRandom(HOOK_CONNECT_COMMENTS)}`;
       }
 
       function releaseRope() {
@@ -821,8 +890,8 @@
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
         statusText.innerHTML = hero.boostTimer > 0
-          ? `<span class="gold">⚡ 1.5倍フライト中！</span>`
-          : `<span>慣性ジャンプ中</span> — 次の軸で押して繋ごう`;
+          ? `<span class="gold">⚡ 1.5倍フライト中！</span> ${pickRandom(HOOK_RELEASE_COMMENTS)}`
+          : `<span class="emerald">空中飛行中</span> — ${pickRandom(HOOK_RELEASE_COMMENTS)}`;
       }
 
       function handlePressDown() {
@@ -838,58 +907,76 @@
         }
       }
 
-      function getScoreComment(meters, pts) {
+      function getRunEvaluation(meters, pts, isNewBest) {
+        const qualified = meters >= PRAISE_METERS || pts >= PRAISE_SCORE || (isNewBest && meters >= 150);
+
+        if (!qualified) {
+          if (meters >= 150 || pts >= 1500) {
+            return {
+              qualified: false,
+              isGod: false,
+              stampClass: 'stamp fail',
+              stampLabel: 'あと一歩！',
+              comment: `${meters}mでストップ！300mのラインまであと少し、ひもの切り時を磨け！`
+            };
+          }
+          return {
+            qualified: false,
+            isGod: false,
+            stampClass: 'stamp fail',
+            stampLabel: 'GAME OVER',
+            comment: `${meters}mで沈没！目測とリリース角がバラバラだぞ！`
+          };
+        }
+
         if (meters >= 600 || pts >= 12000) {
           return {
+            qualified: true,
+            isGod: true,
             stampClass: 'stamp god',
             stampLabel: 'LEGENDARY!!',
-            comment: '神すぎ！！600m突破の異次元スウィング、完全にゾーン入ってる！！'
+            comment: pickRandom(PRAISE_COMMENTS.legend)
           };
         }
         if (meters >= 450 || pts >= 7500) {
           return {
+            qualified: true,
+            isGod: true,
             stampClass: 'stamp god',
             stampLabel: 'ULTRA SKILL!!',
-            comment: 'ヤバい上手すぎる！！450m超えの超人軌道、見惚れるレベル！！'
-          };
-        }
-        if (meters >= 300 || pts >= 4000) {
-          return {
-            stampClass: 'stamp praise',
-            stampLabel: 'GREAT RUN!!',
-            comment: '最高！！300m突破おめでとう！振子の慣性と壁さばきが完璧すぎ！！'
-          };
-        }
-        if (meters >= 150 || pts >= 1500) {
-          return {
-            stampClass: 'stamp fail',
-            stampLabel: 'NICE TRY!',
-            comment: 'いい線いってる！あと少しで300m圏内、その調子で攻めよう！'
+            comment: pickRandom(PRAISE_COMMENTS.ultra)
           };
         }
         return {
-          stampClass: 'stamp fail',
-          stampLabel: 'GAME OVER',
-          comment: '目測ガバガバ！！ひもを離すタイミングと壁の位置を見極めろ！'
+          qualified: true,
+          isGod: false,
+          stampClass: 'stamp praise',
+          stampLabel: isNewBest ? 'NEW BEST!!' : 'GREAT RUN!!',
+          comment: pickRandom(PRAISE_COMMENTS.great)
         };
       }
 
-      function triggerGameOver(reasonText) {
+      function triggerGameOver(reasonKey, reasonText) {
         if (gameState !== 'playing') return;
         gameState = 'ended';
         hero.hookedAnchor = null;
 
-        const info = getScoreComment(maxMeters, score);
-        const isPraised = maxMeters >= 300 || score >= 4000;
+        const isNewBest = maxMeters > bestMeters;
+        if (isNewBest) {
+          bestMeters = maxMeters;
+          localStorage.setItem(BEST_DIST_KEY, String(bestMeters));
+        }
 
-        if (isPraised) {
+        const evalResult = getRunEvaluation(maxMeters, score, isNewBest);
+
+        if (evalResult.qualified) {
           streakCount += 1;
           shell.updateStreak(streakCount);
           if (typeof shell.vibrateSuccess === 'function') {
-            shell.vibrateSuccess(maxMeters >= 450);
+            shell.vibrateSuccess(evalResult.isGod || streakCount >= 3);
           }
-          playPraiseFanfare();
-          triggerFlash(maxMeters >= 450 ? '#fbbf24' : '#34d399', 360, 0.72);
+          playPraiseFanfare(streakCount);
+          triggerFlash(evalResult.isGod ? '#fbbf24' : '#34d399', 360, 0.72);
           spawnBurst(width * 0.5, height * 0.42, '#fbbf24', 65, Math.max(width, height) * 0.75);
         } else {
           streakCount = 0;
@@ -903,15 +990,18 @@
         }
 
         streakVal.textContent = `${streakCount}`;
-        stampText.className = info.stampClass;
-        stampText.textContent = info.stampLabel;
+        stampText.className = evalResult.stampClass;
+        stampText.textContent = evalResult.stampLabel;
         overlayScore.textContent = `${maxMeters}m / SCORE ${score}`;
-        overlayComment.textContent = info.comment;
-        statusText.innerHTML = `<span class="${isPraised ? 'emerald' : 'danger'}">${reasonText}</span>`;
+        overlayComment.textContent = evalResult.comment;
+
+        const roastLine = pickRandom(ROAST_BY_REASON[reasonKey] || ROAST_BY_REASON.fall);
+        statusText.innerHTML = evalResult.qualified
+          ? `<span class="emerald">${reasonText}</span>`
+          : `<span class="danger">${roastLine}</span>`;
         overlayBanner.classList.add('show');
       }
 
-      // 同じ壁に連続でぶつかると反発率を 2, 1.5, 1, 0.5, 0 と -0.5 ずつ減らす
       function resolveWallBounces(simDt) {
         if (hero.wallContactCooldown > 0) {
           hero.wallContactCooldown = Math.max(0, hero.wallContactCooldown - simDt);
@@ -946,10 +1036,8 @@
               }
               hero.wallContactCooldown = 0.65;
 
-              // 反発率: 0回目=2.0, 1回目=1.5, 2回目=1.0, 3回目=0.5, 4回目以降=0
               const bounceFactor = Math.max(0, 2.0 - hero.wallHitStreak * 0.5);
 
-              // 法線成分 vn を反転し、反発率 bounceFactor を掛ける（接線成分は維持）
               const vTangentX = hero.vx - vn * nx;
               const vTangentY = hero.vy - vn * ny;
               const vNormalReflectedX = -vn * nx * bounceFactor;
@@ -970,6 +1058,7 @@
               }
 
               playWallBounce(bounceFactor);
+              statusText.innerHTML = `<span class="gold">${pickRandom(WALL_BOUNCE_COMMENTS)}</span>（反発 ${bounceFactor}倍）`;
               spawnBurst(
                 closestX,
                 closestY,
@@ -984,8 +1073,6 @@
 
       function updatePhysics(dt) {
         const tNow = performance.now() * 0.001;
-
-        // 加速アイテム中は通常時の1.5倍の速さで挙動
         const simScale = hero.boostTimer > 0 ? 1.5 : 1.0;
         const simDt = dt * simScale;
 
@@ -1064,12 +1151,11 @@
                 playBoostPickup();
                 triggerFlash('#38bdf8', 240, 0.52);
                 spawnBurst(item.x, item.y, '#38bdf8', 22, 105);
-                statusText.innerHTML = `<span class="gold">⚡ 1.5倍加速アイテム取得！</span> すべてが1.5倍速！`;
+                statusText.innerHTML = `<span class="gold">⚡ 1.5倍加速アイテム取得！</span> 物理演算も視界も1.5倍速！`;
               }
             }
           }
 
-          // 前進距離＆スコア更新
           const curMeters = Math.max(0, Math.floor((hero.x - 84) / 10));
           if (curMeters > maxMeters) {
             const gainedMeters = curMeters - maxMeters;
@@ -1078,7 +1164,6 @@
             distVal.textContent = `${maxMeters}m`;
             scoreVal.textContent = `${score}`;
 
-            // 300m超え以降、100mごとに褒めコメントをライブ表示
             const milestone = Math.floor(maxMeters / 100) * 100;
             if (milestone >= 300 && milestone > lastMilestoneMeters) {
               lastMilestoneMeters = milestone;
@@ -1087,7 +1172,7 @@
               } else if (milestone >= 450) {
                 statusText.innerHTML = `<span class="emerald">★ ${milestone}m突破！天才的な慣性コントロール！</span>`;
               } else {
-                statusText.innerHTML = `<span class="emerald">★ ${milestone}m突破！最高に気持ちいい走り！</span>`;
+                statusText.innerHTML = `<span class="emerald">★ ${milestone}m突破！高評価ライン到達、このまま伸ばせ！</span>`;
               }
             }
           }
@@ -1107,9 +1192,9 @@
           cameraX += (targetCam - cameraX) * Math.min(1, simDt * 10);
 
           if (hero.y > height + 36) {
-            triggerGameOver('奈落に落下！振子の慣性と壁バウンドを見極めろ！');
+            triggerGameOver('fall', '奈落へ落下！');
           } else if (hero.y < -85) {
-            triggerGameOver('高く飛びすぎた！ひもを離すタイミングを調整しよう！');
+            triggerGameOver('ceiling', '上空限界を突破！');
           }
         }
 
@@ -1298,7 +1383,6 @@
           ctx.restore();
         }
 
-        // 100mごとの距離マーカー
         ctx.font = '800 11px "JetBrains Mono", monospace';
         ctx.fillStyle = isLightTheme() ? 'rgba(120, 53, 15, 0.45)' : 'rgba(251, 191, 36, 0.35)';
         for (let m = 100; m <= maxMeters + 400; m += 100) {
@@ -1307,7 +1391,6 @@
           ctx.fillText(`${m}m`, mx - 12, 20);
         }
 
-        // 壁障害物
         for (const w of walls) {
           ctx.fillStyle = wallFill;
           ctx.strokeStyle = wallStroke;
@@ -1325,7 +1408,6 @@
           ctx.stroke();
         }
 
-        // 加速アイテム（取得で1.5倍速挙動）
         const boostColor = isLightTheme() ? '#0284c7' : '#38bdf8';
         for (const item of boostItems) {
           if (item.collected) continue;
