@@ -253,7 +253,6 @@
       pointer-events: auto;
     }
 
-    /* 主役CTA：Xで自慢するボタンを鮮やかなソリッド発光スタイルで最優先表示 */
     .x-share-btn {
       width: 100%;
       min-height: 56px;
@@ -316,7 +315,6 @@
       50% { transform: scale(1.028); }
     }
 
-    /* 副次アクション：もう一度スウィングは控えめなダークカード調にしてXボタンを引き立てる */
     .retry-btn {
       width: 100%;
       min-height: 40px;
@@ -507,8 +505,8 @@
           '放物線が下向きすぎ！もう少し手前でひもを離して浮力を稼げ！'
         ],
         ceiling: [
-          '離すタイミングが早すぎ！上空の限界ラインを突き抜けたぞ！',
-          '旋回が上へ飛びすぎた！天井を抜ける前にひもを放せ！'
+          '上空の限界ラインを突き抜けたぞ！旋回が上へ飛びすぎた！',
+          '天井を抜ける前にひもを放せ！上がりすぎ注意だぞ！'
         ]
       };
 
@@ -618,12 +616,13 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // 重力890＋速度をもう一段階引き上げ
-      const NORMAL_GRAVITY = 890;
+      // 軽すぎ・早すぎを解消した調整値（重力945・上方向許容上限 -420）
+      const NORMAL_GRAVITY = 945;
+      const CEILING_LIMIT_Y = -420;
       const MAX_ROPE_DIST = 315;
       const BOOST_DURATION = 3.0;
-      const BOOST_SPEED_SCALE = 1.28;
-      const BOOST_MAX_SPEED = 720;
+      const BOOST_SPEED_SCALE = 1.2;
+      const BOOST_MAX_SPEED = 640;
 
       const START_X = 84;
       const PX_PER_METER = 10;
@@ -706,7 +705,7 @@
 
       function buildShareUrl() {
         const goalM = getStageGoalMeters(currentStage);
-        const shareText = `🕸️ SWING HEROで${clearedStages}ステージクリア（最高記録：${bestClearedStages}ステージ／到達${currentMeters}m・現在ステージ${currentStage}目標${goalM}m）！全周スウィングで壁を抜け！ #POPGAMEPORTAL`;
+        const shareText = `🕸️ SWING HEROで${clearedStages}ステージクリア（最高記録：${bestClearedStages}ステージ／到達${currentMeters}m・現在ステージ${currentStage}目標${goalM}m）！全周スウィングで壁を抜け！ #POPGAMEPORTAL`.trim();
         const url = new URL('https://x.com/intent/post');
         url.searchParams.set('text', shareText);
         url.searchParams.set('url', window.location.href);
@@ -940,15 +939,15 @@
           const isBehindAnchor = dx > 8 && hero.vx > 20;
 
           if (isBehindAnchor) {
-            const minLiftTangent = Math.max(vTangent, speedMag * 0.9, 220);
+            const minLiftTangent = Math.max(vTangent, speedMag * 0.85, 195);
             omega = minLiftTangent / len;
           } else {
-            const minPreserve = Math.sign(vTangent || hero.vx || 1) * Math.min(speedMag * 1.05, Math.abs(vTangent) + speedMag * 0.28);
-            const chosenTangent = Math.abs(vTangent) >= speedMag * 0.78 ? vTangent * 1.04 : minPreserve;
+            const minPreserve = Math.sign(vTangent || hero.vx || 1) * Math.min(speedMag, Math.abs(vTangent) + speedMag * 0.25);
+            const chosenTangent = Math.abs(vTangent) >= speedMag * 0.78 ? vTangent : minPreserve;
             omega = chosenTangent / len;
           }
         } else {
-          omega = 3.15;
+          omega = 2.85;
         }
 
         hero.hookedAnchor = target;
@@ -967,8 +966,8 @@
         const omega = hero.angularVel;
 
         const vTangential = omega * len;
-        hero.vx = vTangential * Math.cos(theta) * 1.12;
-        hero.vy = -vTangential * Math.sin(theta) * 1.12;
+        hero.vx = vTangential * Math.cos(theta) * 1.06;
+        hero.vy = -vTangential * Math.sin(theta) * 1.06;
         hero.hookedAnchor = null;
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
@@ -1065,7 +1064,7 @@
         }
 
         const radius = 12;
-        const maxPostBounceSpeed = 680;
+        const maxPostBounceSpeed = 610;
 
         for (const w of walls) {
           if (Math.abs(hero.x - w.x) > w.w * 0.5 + radius + 80) continue;
@@ -1143,7 +1142,7 @@
       function stepSubMotion(subDt, isBoosted, gravity) {
         if (hero.hookedAnchor) {
           const a = hero.hookedAnchor;
-          const torqueAcc = -(gravity * 0.8 / hero.ropeLength) * Math.sin(hero.angle);
+          const torqueAcc = -(gravity * 0.82 / hero.ropeLength) * Math.sin(hero.angle);
 
           hero.angularVel += torqueAcc * subDt;
           hero.angularVel *= Math.pow(0.9999, subDt * 60);
@@ -1196,11 +1195,11 @@
               hero.boostTimer = BOOST_DURATION;
               if (hero.hookedAnchor) {
                 const maxOmega = BOOST_MAX_SPEED / hero.ropeLength;
-                hero.angularVel = Math.max(-maxOmega, Math.min(maxOmega, hero.angularVel * 1.2));
+                hero.angularVel = Math.max(-maxOmega, Math.min(maxOmega, hero.angularVel * 1.15));
               } else {
                 const spd = Math.hypot(hero.vx, hero.vy);
                 if (spd > 1) {
-                  const nextSpd = Math.min(BOOST_MAX_SPEED, spd * 1.2);
+                  const nextSpd = Math.min(BOOST_MAX_SPEED, spd * 1.15);
                   hero.vx = (hero.vx / spd) * nextSpd;
                   hero.vy = (hero.vy / spd) * nextSpd;
                 }
@@ -1253,7 +1252,7 @@
 
           for (let s = 0; s < steps; s++) {
             stepSubMotion(subDt, isBoosted, gravity);
-            if (hero.y > height + 36 || hero.y < -85) break;
+            if (hero.y > height + 36 || hero.y < CEILING_LIMIT_Y) break;
           }
 
           currentMeters = Math.max(0, Math.floor((hero.x - START_X) / PX_PER_METER));
@@ -1280,7 +1279,7 @@
 
           if (hero.y > height + 36) {
             triggerGameOver('fall');
-          } else if (hero.y < -85) {
+          } else if (hero.y < CEILING_LIMIT_Y) {
             triggerGameOver('ceiling');
           }
         }
