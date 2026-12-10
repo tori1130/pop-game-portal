@@ -81,7 +81,7 @@ input {
 .brand {
   display: inline-flex;
   align-items: center;
-  height: 76px;
+  height: 44px;
   font-weight: 900;
   font-size: 1.45rem;
   letter-spacing: 0.03em;
@@ -90,21 +90,16 @@ input {
 
 .brand-logo-img {
   display: block;
-  height: 96px;
+  height: 44px;
   width: auto;
-  max-width: 240px;
+  max-width: 180px;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: 8px;
+  mix-blend-mode: multiply;
 }
 
 :root[data-theme="dark"] .brand-logo-img {
   mix-blend-mode: screen;
-}
-
-:root[data-theme="light"] .brand-logo-img {
-  background: #0b090e;
-  padding: 4px 10px;
-  border-radius: 12px;
 }
 
 .header-actions {
