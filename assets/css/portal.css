@@ -79,9 +79,32 @@ input {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  height: 76px;
   font-weight: 900;
   font-size: 1.45rem;
   letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.brand-logo-img {
+  display: block;
+  height: 76px; /* ヘッダー高さ(約96px) × 0.8 ≒ 76px */
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+:root[data-theme="dark"] .brand-logo-img {
+  mix-blend-mode: screen;
+}
+
+:root[data-theme="light"] .brand-logo-img {
+  background: #0b090e;
+  padding: 4px 10px;
+  border-radius: 12px;
 }
 
 .header-actions {
