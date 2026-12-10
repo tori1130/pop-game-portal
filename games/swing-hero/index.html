@@ -163,16 +163,16 @@
       position: absolute;
       inset: 12px;
       border-radius: 16px;
-      background: rgba(17, 13, 9, 0.92);
+      background: rgba(17, 13, 9, 0.93);
       backdrop-filter: blur(6px);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 9px;
       padding: 16px;
       text-align: center;
-      z-index: 6;
+      z-index: 20;
     }
 
     html[data-theme="light"] .overlay-banner,
@@ -191,7 +191,7 @@
     }
 
     .stamp {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 900;
       padding: 6px 18px;
       border-radius: 14px;
@@ -233,7 +233,7 @@
     }
 
     .overlay-comment {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--accent-gold);
       max-width: 360px;
@@ -241,46 +241,29 @@
     }
 
     .overlay-actions {
-      margin-top: 4px;
+      margin-top: 2px;
       width: 100%;
-      max-width: 340px;
+      max-width: 336px;
       display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: 9px;
+      position: relative;
+      z-index: 25;
+      pointer-events: auto;
     }
 
-    .retry-btn {
-      width: 100%;
-      min-height: 46px;
-      padding: 11px 20px;
-      border: none;
-      border-radius: 14px;
-      font-family: 'Noto Sans JP', sans-serif;
-      font-size: 14px;
-      font-weight: 900;
-      color: #14100c;
-      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
-      box-shadow: 0 4px 0 #b45309, 0 6px 16px rgba(245, 158, 11, 0.35);
-      cursor: pointer;
-      transition: transform 0.08s ease;
-    }
-
-    .retry-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #b45309;
-    }
-
+    /* 「Xで自慢する」を最上段＆高コントラストの主役ボタンに強化 */
     .x-share-btn {
       width: 100%;
-      min-height: 48px;
+      min-height: 52px;
       padding: 12px 18px;
-      border-radius: 14px;
-      border: 2px solid rgba(52, 211, 153, 0.65);
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(251, 191, 36, 0.22));
-      color: var(--text-main);
+      border-radius: 15px;
+      border: 2px solid #fde047;
+      background: linear-gradient(135deg, #fbbf24 0%, #34d399 100%);
+      color: #0f172a;
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 900;
       letter-spacing: 0.03em;
       text-decoration: none;
@@ -288,46 +271,71 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 4px 0 rgba(4, 120, 87, 0.55), 0 0 18px rgba(52, 211, 153, 0.28);
-      animation: sharePulse 2.2s ease-in-out infinite;
-      transition: transform 0.08s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
-    }
-
-    html[data-theme="light"] .x-share-btn,
-    html.light .x-share-btn {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(245, 158, 11, 0.2));
-      box-shadow: 0 4px 0 rgba(4, 120, 87, 0.35), 0 0 14px rgba(5, 150, 105, 0.18);
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      box-shadow: 0 5px 0 #047857, 0 0 24px rgba(52, 211, 153, 0.45);
+      animation: sharePulse 2s ease-in-out infinite;
+      transition: transform 0.08s ease, box-shadow 0.14s ease, filter 0.14s ease;
     }
 
     .x-share-btn:hover {
-      border-color: var(--accent-gold);
-      background: linear-gradient(135deg, rgba(52, 211, 153, 0.34), rgba(251, 191, 36, 0.34));
-      box-shadow: 0 4px 0 rgba(180, 83, 9, 0.55), 0 0 22px rgba(251, 191, 36, 0.42);
+      filter: brightness(1.06);
+      box-shadow: 0 5px 0 #047857, 0 0 30px rgba(251, 191, 36, 0.65);
     }
 
     .x-share-btn:active {
       transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(4, 120, 87, 0.55);
+      box-shadow: 0 2px 0 #047857;
     }
 
     .x-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
-      background: var(--accent-gold);
-      color: #14100c;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #fde047;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       line-height: 1;
     }
 
     @keyframes sharePulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.02); }
+      50% { transform: scale(1.025); }
+    }
+
+    /* もう一度スウィングはサブボタンとして下に配置 */
+    .retry-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 16px;
+      border: 2px solid var(--border-line);
+      border-radius: 13px;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      background: var(--bg-card);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .retry-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent-gold);
+    }
+
+    .retry-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
     }
 
     .control-bar {
@@ -482,13 +490,6 @@
       const swingPad = document.getElementById('swingPad');
       const restartMini = document.getElementById('restartMini');
 
-      if (shell && typeof shell.preventMagnifierOnHold === 'function') {
-        shell.preventMagnifierOnHold(stageBox);
-        shell.preventMagnifierOnHold(swingPad);
-        shell.preventMagnifierOnHold(retryBtn);
-        shell.preventMagnifierOnHold(xShareLink);
-      }
-
       // =========================================================================
       // ゲーム固有コメントバンク
       // =========================================================================
@@ -610,7 +611,8 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      const NORMAL_GRAVITY = 1140;
+      // 通常時の軽快な滞空感を取り戻す重力設定
+      const NORMAL_GRAVITY = 900;
       const MAX_ROPE_DIST = 315;
       const BOOST_DURATION = 3.0;
       const HORIZONTAL_BOOST_ACCEL = 760;
@@ -619,7 +621,6 @@
       const START_X = 84;
       const PX_PER_METER = 10;
 
-      // ステージ目標値：1st=300m, 2nd=700m (+400m), 3rd=1200m (+500m), Nth = prev + (200 + 100 * N)
       function getStageGoalMeters(stageNum) {
         let goal = 0;
         for (let s = 1; s <= stageNum; s++) {
@@ -690,14 +691,17 @@
         }
       }
 
-      function updateShareLink() {
+      function buildShareUrl() {
         const goalM = getStageGoalMeters(currentStage);
         const shareText = `🕸️ SWING HEROで${clearedStages}ステージクリア（最高記録：${bestClearedStages}ステージ／到達${currentMeters}m・現在ステージ${currentStage}目標${goalM}m）！全周スウィングで壁を抜け！ #POPGAMEPORTAL`;
-        const shareUrl = window.location.href;
         const url = new URL('https://x.com/intent/post');
         url.searchParams.set('text', shareText);
-        url.searchParams.set('url', shareUrl);
-        xShareLink.href = url.toString();
+        url.searchParams.set('url', window.location.href);
+        return url.toString();
+      }
+
+      function updateShareLink() {
+        xShareLink.href = buildShareUrl();
       }
 
       function triggerFlash(color, duration = 260, peak = 0.65) {
@@ -895,7 +899,6 @@
         return best;
       }
 
-      // ひもを繋いだとき、直前の慣性（速度ベクトル）をそのまま維持する
       function attachRope() {
         if (gameState !== 'playing' || hero.hookedAnchor) return;
         ensureAudio();
@@ -913,18 +916,15 @@
         const len = Math.max(46, Math.min(MAX_ROPE_DIST, Math.hypot(dx, dy)));
         const theta = Math.atan2(dx, dy);
 
-        // 接線単位ベクトル e_theta = (cos(theta), -sin(theta))
         const tx = Math.cos(theta);
         const ty = -Math.sin(theta);
 
         let omega;
         if (wasMoving) {
-          // 現在の速度ベクトルの接線成分をそのまま保存
           const vTangent = hero.vx * tx + hero.vy * ty;
           omega = vTangent / len;
         } else {
-          // 静止からの初手
-          omega = 3.35;
+          omega = 3.65;
         }
 
         hero.hookedAnchor = target;
@@ -942,10 +942,10 @@
         const len = hero.ropeLength;
         const omega = hero.angularVel;
 
-        // 現在の慣性（接線速度）をそのまま維持してリリース
+        // 軽快な放物線を描くように慣性を維持
         const vTangential = omega * len;
-        hero.vx = vTangential * Math.cos(theta);
-        hero.vy = -vTangential * Math.sin(theta);
+        hero.vx = vTangential * Math.cos(theta) * 1.06;
+        hero.vy = -vTangential * Math.sin(theta) * 1.06;
         hero.hookedAnchor = null;
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
@@ -1005,6 +1005,7 @@
         if (gameState !== 'playing') return;
         gameState = 'ended';
         hero.hookedAnchor = null;
+        swingPad.classList.remove('active');
 
         updateBestClearedStages(clearedStages);
         const evalResult = getEndEvaluation();
@@ -1116,14 +1117,13 @@
         }
       }
 
-      // 加速アイテム中は慣性力（角速度・上下速度・重力）は変えず、横軸方向の速度（vx）のみ上昇
       function stepSubMotion(subDt, isBoosted, gravity) {
         if (hero.hookedAnchor) {
           const a = hero.hookedAnchor;
           const torqueAcc = -(gravity / hero.ropeLength) * Math.sin(hero.angle);
 
           hero.angularVel += torqueAcc * subDt;
-          hero.angularVel *= Math.pow(0.9985, subDt * 60);
+          hero.angularVel *= Math.pow(0.999, subDt * 60);
           hero.angle += hero.angularVel * subDt;
 
           if (hero.angle > Math.PI * 2) hero.angle -= Math.PI * 2;
@@ -1147,7 +1147,7 @@
           hero.vx = nextVx;
           hero.vy = nextVy;
         } else {
-          const drag = Math.pow(0.9985, subDt * 60);
+          const drag = Math.pow(0.999, subDt * 60);
           hero.vx *= drag;
           if (isBoosted) {
             hero.vx = Math.min(HORIZONTAL_BOOST_TOP_VX, hero.vx + HORIZONTAL_BOOST_ACCEL * subDt);
@@ -1165,7 +1165,6 @@
             const d = Math.hypot(hero.x - item.x, hero.y - item.y);
             if (d <= item.r + 18) {
               item.collected = true;
-              // 重ね掛けせず残り時間をリセット
               hero.boostTimer = BOOST_DURATION;
               playBoostPickup();
               triggerFlash('#38bdf8', 240, 0.52);
@@ -1602,43 +1601,55 @@
       }
 
       // =========================================================================
-      // 入力イベント
+      // 入力イベント（オーバーレイ操作・X共有リンクを最優先で通す）
       // =========================================================================
       stageBox.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button, a')) return;
+        if (gameState !== 'playing') return;
+        if (e.target.closest('button, a, .overlay-banner')) return;
         e.preventDefault();
         handlePressDown();
       });
 
       window.addEventListener('pointerup', () => {
-        handlePressUp();
+        if (gameState === 'playing') handlePressUp();
       });
 
       window.addEventListener('pointercancel', () => {
-        handlePressUp();
+        if (gameState === 'playing') handlePressUp();
       });
 
       swingPad.addEventListener('pointerdown', (e) => {
+        if (gameState !== 'playing') return;
         e.preventDefault();
         handlePressDown();
       });
 
-      retryBtn.addEventListener('pointerdown', (e) => {
+      xShareLink.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        updateShareLink();
+      });
+
+      xShareLink.addEventListener('click', (e) => {
+        e.stopPropagation();
+        updateShareLink();
+      });
+
+      retryBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        e.stopPropagation();
         resetRun();
       });
 
-      restartMini.addEventListener('pointerdown', (e) => {
+      restartMini.addEventListener('click', (e) => {
         e.preventDefault();
         resetRun();
       });
 
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          if (gameState === 'ended') return;
           e.preventDefault();
-          if (gameState === 'ended') {
-            resetRun();
-          } else if (!e.repeat) {
+          if (!e.repeat) {
             handlePressDown();
           }
         }
@@ -1646,6 +1657,7 @@
 
       window.addEventListener('keyup', (e) => {
         if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          if (gameState === 'ended') return;
           e.preventDefault();
           handlePressUp();
         }
