@@ -124,7 +124,7 @@
     /* フィールドコンテナ（10x20比率） */
     .stage-frame {
       position: relative;
-      width: min(74vw, 290px);
+      width: min(76vw, 310px);
       aspect-ratio: 1 / 2;
       border-radius: 16px;
       padding: 4px;
@@ -196,7 +196,7 @@
       position: absolute;
       inset: 4px;
       border-radius: 12px;
-      background: rgba(10, 14, 24, 0.86);
+      background: rgba(10, 14, 24, 0.88);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: flex;
@@ -205,14 +205,13 @@
       justify-content: center;
       padding: 18px 14px;
       text-align: center;
-      z-index: 20;
+      z-index: 25;
       color: #f8fafc;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.2s ease;
     }
 
     .overlay.hidden {
-      opacity: 0;
-      pointer-events: none;
+      display: none;
     }
 
     .game-title {
@@ -294,6 +293,8 @@
     }
 
     .btn-primary {
+      position: relative;
+      z-index: 30;
       width: 100%;
       padding: 12px 16px;
       border: none;
@@ -313,6 +314,8 @@
     }
 
     .btn-share-x {
+      position: relative;
+      z-index: 30;
       margin-top: 8px;
       width: 100%;
       padding: 10px 14px;
@@ -337,43 +340,6 @@
     .btn-share-x:active {
       transform: scale(0.97);
     }
-
-    /* スマホ＆マウス用十字キー */
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 56px);
-      grid-template-rows: repeat(2, 46px);
-      gap: 6px;
-      margin-top: 2px;
-      touch-action: none;
-    }
-
-    .dpad-btn {
-      background: var(--bg-panel);
-      border: 1.5px solid var(--border-glow);
-      border-radius: 12px;
-      color: var(--text-main);
-      font-size: 18px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
-      touch-action: none;
-    }
-
-    .dpad-btn:active,
-    .dpad-btn.pressed {
-      background: var(--accent);
-      color: #052e16;
-      transform: scale(0.93);
-    }
-
-    .dpad-up { grid-column: 2; grid-row: 1; }
-    .dpad-left { grid-column: 1; grid-row: 2; }
-    .dpad-down { grid-column: 2; grid-row: 2; }
-    .dpad-right { grid-column: 3; grid-row: 2; }
 
     .hint-text {
       font-size: 11px;
@@ -432,34 +398,41 @@
       </div>
     </div>
 
-    <div class="dpad" id="dpad" aria-label="方向操作ボタン">
-      <button type="button" class="dpad-btn dpad-up" data-dir="UP" aria-label="上">▲</button>
-      <button type="button" class="dpad-btn dpad-left" data-dir="LEFT" aria-label="左">◀</button>
-      <button type="button" class="dpad-btn dpad-down" data-dir="DOWN" aria-label="下">▼</button>
-      <button type="button" class="dpad-btn dpad-right" data-dir="RIGHT" aria-label="右">▶</button>
-    </div>
-    <div class="hint-text">スワイプ / 矢印キー / WASD / ボタンで操作</div>
+    <div class="hint-text">スワイプ / 矢印キー / WASD で操作</div>
   </main>
 
   <script>
     (() => {
-      // 1. 共通シェル初期化
-      const shell = window.PopGameShell
-        ? window.PopGameShell.init({
+      // 1. 共通シェル初期化（存在しない/未定義でも安全にフォールバック）
+      let shell = {
+        updateStreak: () => {},
+        vibrateSuccess: () => {},
+        preventMagnifierOnHold: () => {},
+        isMuted: () => false
+      };
+
+      try {
+        if (window.PopGameShell && typeof window.PopGameShell.init === 'function') {
+          const initialized = window.PopGameShell.init({
             streakKey: 'snake_game_best_streak_v1',
             streakUnit: '点'
-          })
-        : {
-            updateStreak: () => {},
-            vibrateSuccess: () => {},
-            preventMagnifierOnHold: () => {},
-            isMuted: () => false
-          };
+          });
+          if (initialized) {
+            shell = {
+              updateStreak: typeof initialized.updateStreak === 'function' ? initialized.updateStreak.bind(initialized) : shell.updateStreak,
+              vibrateSuccess: typeof initialized.vibrateSuccess === 'function' ? initialized.vibrateSuccess.bind(initialized) : shell.vibrateSuccess,
+              preventMagnifierOnHold: typeof initialized.preventMagnifierOnHold === 'function' ? initialized.preventMagnifierOnHold.bind(initialized) : shell.preventMagnifierOnHold,
+              isMuted: typeof initialized.isMuted === 'function' ? initialized.isMuted.bind(initialized) : shell.isMuted
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('PopGameShell init fallback:', err);
+      }
 
       const COLS = 10;
       const ROWS = 20;
       const MAX_CELLS = COLS * ROWS; // 200
-      const INITIAL_LEN = 3;
 
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
@@ -480,35 +453,40 @@
       const btnStart = document.getElementById('btnStart');
       const btnRetry = document.getElementById('btnRetry');
       const btnShareX = document.getElementById('btnShareX');
-      const dpad = document.getElementById('dpad');
 
-      if (shell.preventMagnifierOnHold) {
+      try {
         shell.preventMagnifierOnHold(stageFrame);
-        shell.preventMagnifierOnHold(dpad);
-      }
+      } catch (_) {}
 
       // Web Audio API シンセサイザー
       let audioCtx = null;
-      let isMuted = shell.isMuted ? shell.isMuted() : false;
+      let isMuted = false;
+      try {
+        isMuted = Boolean(shell.isMuted());
+      } catch (_) {}
 
       window.addEventListener('pop:mutechange', (e) => {
         if (e && e.detail && typeof e.detail.muted === 'boolean') {
           isMuted = e.detail.muted;
-        } else if (shell.isMuted) {
-          isMuted = shell.isMuted();
+        } else {
+          try {
+            isMuted = Boolean(shell.isMuted());
+          } catch (_) {}
         }
       });
 
       function ensureAudio() {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              audioCtx = new AudioContextClass();
+            }
           }
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        } catch (_) {}
       }
 
       function playTone(freq, type, duration, gainVal, delay = 0, endFreq = null) {
@@ -516,21 +494,28 @@
         ensureAudio();
         if (!audioCtx) return;
 
-        const now = audioCtx.currentTime + delay;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (endFreq) {
-          osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
-        }
-        gain.gain.setValueAtTime(gainVal, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        try {
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+          }
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (_) {}
+      }
+
+      function sfxStart() {
+        playTone(392, 'triangle', 0.08, 0.1, 0, 523.25);
+        playTone(587.33, 'triangle', 0.12, 0.1, 0.06, 783.99);
       }
 
       function sfxTurn() {
@@ -559,17 +544,23 @@
       }
 
       // ゲーム状態
-      let snake = [];
+      let snake = [
+        { x: 5, y: 11 },
+        { x: 5, y: 12 },
+        { x: 5, y: 13 }
+      ];
       let dir = { x: 0, y: -1 };
       let inputQueue = [];
-      let apple = { x: 5, y: 5 };
+      let apple = { x: 5, y: 7 };
       let score = 0;
       let bestSessionScore = 0;
       let rushCount = 0;
       let lastEatTime = 0;
       let isPlaying = false;
       let lastStepTime = 0;
+      let prevFrameTime = performance.now();
       let animFrameId = null;
+      let resultTimer = null;
 
       // 演出用パーティクル・波紋・フローティングテキスト
       let particles = [];
@@ -582,11 +573,9 @@
       function triggerFlash(color, opacity = 0.35) {
         screenFlash.style.background = color;
         screenFlash.style.opacity = String(opacity);
-        requestAnimationFrame(() => {
-          setTimeout(() => {
-            screenFlash.style.opacity = '0';
-          }, 40);
-        });
+        setTimeout(() => {
+          screenFlash.style.opacity = '0';
+        }, 55);
       }
 
       function showCallout(text) {
@@ -655,7 +644,6 @@
       }
 
       function getStepInterval() {
-        // 食べるほどテンポアップ（155ms -> 最速72ms）
         return Math.max(72, 155 - score * 1.4);
       }
 
@@ -680,8 +668,12 @@
         rushDisplay.textContent = `x${Math.max(1, rushCount)}`;
       }
 
-      function initGame() {
+      function startGame() {
+        clearTimeout(resultTimer);
         ensureAudio();
+        sfxStart();
+
+        const now = performance.now();
         snake = [
           { x: 5, y: 12 },
           { x: 5, y: 13 },
@@ -691,7 +683,7 @@
         inputQueue = [];
         score = 0;
         rushCount = 0;
-        lastEatTime = performance.now();
+        lastEatTime = now;
         particles = [];
         shockwaves = [];
         floatingTexts = [];
@@ -704,14 +696,20 @@
         startOverlay.classList.add('hidden');
         resultOverlay.classList.add('hidden');
         stageFrame.classList.remove('shake');
+        liveCallout.classList.remove('show');
 
         isPlaying = true;
-        lastStepTime = performance.now();
-        if (animFrameId) cancelAnimationFrame(animFrameId);
+        lastStepTime = now;
+        prevFrameTime = now;
+
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+        }
         animFrameId = requestAnimationFrame(loop);
       }
 
       function queueDirection(newDirName) {
+        if (!isPlaying) return;
         const map = {
           UP: { x: 0, y: -1 },
           DOWN: { x: 0, y: 1 },
@@ -722,13 +720,12 @@
         if (!next) return;
 
         const ref = inputQueue.length > 0 ? inputQueue[inputQueue.length - 1] : dir;
-        // 逆走・同方向は無視
         if (ref.x + next.x === 0 && ref.y + next.y === 0) return;
         if (ref.x === next.x && ref.y === next.y) return;
 
         if (inputQueue.length < 2) {
           inputQueue.push(next);
-          if (isPlaying) sfxTurn();
+          sfxTurn();
         }
       }
 
@@ -751,10 +748,10 @@
       }
 
       function buildShareUrl(finalPts, isPerfect) {
-        const emoji = isPerfect ? '👑🐍' : finalPts >= 20 ? '🔥🐍' : '🍎🐍';
+        const emoji = isPerfect ? '👑🐍' : finalPts >= 15 ? '🔥🐍' : '🍎🐍';
         const hook = isPerfect
           ? '縦20×横10の200マスを完全制覇した！この神業を抜けるか？'
-          : finalPts >= 25
+          : finalPts >= 15
             ? `限界ギュウギュウの盤面で林檎${finalPts}個完食！脳汁止まらん`
             : `あと1マスが命取り…！林檎${finalPts}個の壁を超えられるか？`;
 
@@ -769,9 +766,10 @@
         if (score > bestSessionScore) {
           bestSessionScore = score;
         }
-        shell.updateStreak(score);
+        try {
+          shell.updateStreak(score);
+        } catch (_) {}
 
-        // 達成度が基準以上（15点以上 / 自己ベスト更新 / 完全制覇）なら祝福演出
         const isGreatResult = isPerfect || score >= 15 || isNewBest;
 
         finalScore.textContent = String(score);
@@ -780,7 +778,9 @@
 
         if (isGreatResult) {
           sfxVictory();
-          shell.vibrateSuccess(isPerfect || score >= 25);
+          try {
+            shell.vibrateSuccess(isPerfect || score >= 25);
+          } catch (_) {}
           triggerFlash('radial-gradient(circle, rgba(250,204,21,0.55), rgba(34,197,94,0.25))', 0.65);
 
           resultBadge.className = 'result-badge win';
@@ -798,7 +798,6 @@
             resultComment.textContent = `林檎${score}個をペロリ！スピードが上がった終盤でも冷静に食い繋いだナイスラン！`;
           }
 
-          // 祝福紙吹雪パーティクル
           for (let i = 0; i < 5; i++) {
             const rx = Math.floor(Math.random() * COLS);
             const ry = Math.floor(Math.random() * ROWS);
@@ -829,8 +828,11 @@
           }
         }
 
-        setTimeout(() => {
-          resultOverlay.classList.remove('hidden');
+        clearTimeout(resultTimer);
+        resultTimer = setTimeout(() => {
+          if (!isPlaying) {
+            resultOverlay.classList.remove('hidden');
+          }
         }, 260);
       }
 
@@ -842,7 +844,6 @@
         const head = snake[0];
         const nextHead = { x: head.x + dir.x, y: head.y + dir.y };
 
-        // 壁衝突判定
         if (nextHead.x < 0 || nextHead.x >= COLS || nextHead.y < 0 || nextHead.y >= ROWS) {
           spawnParticles(head.x, head.y, '#f43f5e', 24, 1.2);
           endGame('WALL');
@@ -850,8 +851,6 @@
         }
 
         const willEat = nextHead.x === apple.x && nextHead.y === apple.y;
-
-        // 自分の体との衝突判定（食べない場合は尻尾の先端が抜けるので除外）
         const checkLimit = willEat ? snake.length : snake.length - 1;
         for (let i = 0; i < checkLimit; i++) {
           if (snake[i].x === nextHead.x && snake[i].y === nextHead.y) {
@@ -874,8 +873,10 @@
           lastEatTime = now;
           headPulse = 1;
 
-          shell.updateStreak(score);
-          shell.vibrateSuccess(rushCount >= 3 || score % 10 === 0);
+          try {
+            shell.updateStreak(score);
+            shell.vibrateSuccess(rushCount >= 3 || score % 10 === 0);
+          } catch (_) {}
           sfxEat(rushCount);
 
           const isFever = rushCount >= 3;
@@ -891,7 +892,6 @@
           showCallout(getCalloutText(score, rushCount));
           updateHud();
 
-          // 全200マス制覇チェック
           if (snake.length >= MAX_CELLS) {
             endGame('PERFECT');
             return;
@@ -950,7 +950,6 @@
           document.documentElement.dataset.theme === 'light' ||
           document.documentElement.classList.contains('light');
 
-        // チェッカーボード背景
         const colA = isLight ? '#e2e8f0' : '#161d2e';
         const colB = isLight ? '#cbd5e1' : '#111726';
         for (let y = 0; y < ROWS; y++) {
@@ -960,7 +959,6 @@
           }
         }
 
-        // 林檎の描画（鼓動アニメーション＋後光）
         const pulse = 1 + Math.sin(now * 0.009) * 0.1;
         const ax = (apple.x + 0.5) * cellW;
         const ay = (apple.y + 0.5) * cellH;
@@ -974,7 +972,6 @@
         ctx.arc(ax, ay + 1, ar, 0, Math.PI * 2);
         ctx.fill();
 
-        // 林檎のハイライト＆葉っぱ
         ctx.shadowBlur = 0;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
         ctx.beginPath();
@@ -987,7 +984,6 @@
         ctx.fill();
         ctx.restore();
 
-        // ヘビの描画（尻尾から頭へ）
         for (let i = snake.length - 1; i >= 0; i--) {
           const seg = snake[i];
           const ratio = 1 - i / Math.max(1, snake.length);
@@ -999,7 +995,6 @@
           const sw = cellW - pad * 2;
           const sh = cellH - pad * 2;
 
-          // ラッシュ中は黄金〜エメラルドのグラデーション
           if (rushCount >= 3) {
             const hue = (135 + i * 8 + now * 0.15) % 360;
             ctx.fillStyle = `hsl(${hue}, 88%, ${isHead ? 60 : 50}%)`;
@@ -1018,7 +1013,6 @@
           ctx.fill();
           ctx.restore();
 
-          // 頭の目玉
           if (isHead) {
             const cx = (seg.x + 0.5) * cellW;
             const cy = (seg.y + 0.5) * cellH;
@@ -1047,7 +1041,6 @@
           }
         }
 
-        // 衝撃波
         for (const s of shockwaves) {
           ctx.save();
           ctx.strokeStyle = s.color;
@@ -1059,7 +1052,6 @@
           ctx.restore();
         }
 
-        // パーティクル
         for (const p of particles) {
           ctx.save();
           ctx.fillStyle = p.color;
@@ -1070,7 +1062,6 @@
           ctx.restore();
         }
 
-        // フローティングテキスト
         for (const f of floatingTexts) {
           ctx.save();
           ctx.font = '800 15px "JetBrains Mono", "Noto Sans JP", sans-serif';
@@ -1083,7 +1074,6 @@
           ctx.restore();
         }
 
-        // 失敗時の雨エフェクト
         if (!isPlaying && rainDrops.length > 0) {
           ctx.save();
           ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
@@ -1113,8 +1103,8 @@
       }
 
       function loop(now) {
-        const dt = Math.min(0.05, (now - (loop.prevTime || now)) / 1000);
-        loop.prevTime = now;
+        const dt = Math.min(0.05, Math.max(0.001, (now - prevFrameTime) / 1000));
+        prevFrameTime = now;
 
         if (isPlaying) {
           const interval = getStepInterval();
@@ -1144,9 +1134,11 @@
         if (keyMap[e.code]) {
           e.preventDefault();
           queueDirection(keyMap[e.code]);
-        } else if ((e.code === 'Space' || e.code === 'Enter') && !isPlaying) {
-          e.preventDefault();
-          initGame();
+        } else if (e.code === 'Space' || e.code === 'Enter') {
+          if (!isPlaying && (!startOverlay.classList.contains('hidden') || !resultOverlay.classList.contains('hidden'))) {
+            e.preventDefault();
+            startGame();
+          }
         }
       });
 
@@ -1186,28 +1178,21 @@
         { passive: true }
       );
 
-      // 十字キーボタン
-      dpad.querySelectorAll('.dpad-btn').forEach((btn) => {
-        const handlePress = (e) => {
-          e.preventDefault();
-          btn.classList.add('pressed');
-          queueDirection(btn.dataset.dir);
-          setTimeout(() => btn.classList.remove('pressed'), 110);
-        };
-        btn.addEventListener('pointerdown', handlePress);
+      btnStart.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        startGame();
       });
 
-      btnStart.addEventListener('click', initGame);
-      btnRetry.addEventListener('click', initGame);
+      btnRetry.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        startGame();
+      });
 
-      // 初期背景プレビュー描画
-      snake = [
-        { x: 5, y: 11 },
-        { x: 5, y: 12 },
-        { x: 5, y: 13 }
-      ];
-      apple = { x: 5, y: 7 };
-      draw(performance.now());
+      // 初回描画ループ開始
+      draw(prevFrameTime);
+      animFrameId = requestAnimationFrame(loop);
     })();
   </script>
 </body>
