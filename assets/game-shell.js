@@ -8,9 +8,9 @@
   'use strict';
 
   const FALLBACK_GAMES = [
-    { id: 'beer-pour', url: '../beer-pour/index.html', streakKey: 'beer_pour_best_streak_v1', streakUnit: '連' },
-    { id: 'just-slash', url: '../just-slash/index.html', streakKey: 'just_slash_best_streak_v1', streakUnit: '連' },
-    { id: 'chicken-dice', url: '../chicken-dice/index.html', streakKey: 'chicken_dice_best_streak_v1', streakUnit: '連' }
+    { id: 'beer-pour', url: '../beer-pour/index.html', streakKey: 'beer_pour_best_streak_v1', streakUnit: '連続' },
+    { id: 'just-slash', url: '../just-slash/index.html', streakKey: 'just_slash_best_streak_v1', streakUnit: '連続' },
+    { id: 'chicken-dice', url: '../chicken-dice/index.html', streakKey: 'chicken_dice_best_streak_v1', streakUnit: '円' }
   ];
 
   const THEME_KEYS = ['pop_theme', 'portal_theme', 'theme', 'color-theme'];
@@ -73,7 +73,7 @@
         id: g.id,
         url: resolveGameUrlFromShell(g.url, g.id),
         streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`,
-        streakUnit: g.streakUnit || g.unit || '連'
+        streakUnit: g.streakUnit || g.unit || '連続'
       }));
     }
     if (Array.isArray(window.PORTAL_GAMES) && window.PORTAL_GAMES.length > 0) {
@@ -81,7 +81,7 @@
         id: g.id,
         url: resolveGameUrlFromShell(g.url, g.id),
         streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`,
-        streakUnit: g.streakUnit || g.unit || '連'
+        streakUnit: g.streakUnit || g.unit || '連続'
       }));
     }
     return FALLBACK_GAMES;
@@ -179,7 +179,7 @@
       options.streakUnit ??
       options.unit ??
       (matchedGame && matchedGame.streakUnit) ??
-      '連';
+      '連続';
     const formatStreak = options.formatStreak || null;
 
     let bestRecord = 0;
