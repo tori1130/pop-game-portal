@@ -8,9 +8,9 @@
   'use strict';
 
   const FALLBACK_GAMES = [
-    { id: 'beer-pour', url: '../beer-pour/index.html', streakKey: 'beer_pour_best_streak_v1' },
-    { id: 'just-slash', url: '../just-slash/index.html', streakKey: 'just_slash_best_streak_v1' },
-    { id: 'chicken-dice', url: '../chicken-dice/index.html', streakKey: 'chicken_dice_best_streak_v1' }
+    { id: 'beer-pour', url: '../beer-pour/index.html', streakKey: 'beer_pour_best_streak_v1', streakUnit: '連' },
+    { id: 'just-slash', url: '../just-slash/index.html', streakKey: 'just_slash_best_streak_v1', streakUnit: '連' },
+    { id: 'chicken-dice', url: '../chicken-dice/index.html', streakKey: 'chicken_dice_best_streak_v1', streakUnit: '連' }
   ];
 
   const THEME_KEYS = ['pop_theme', 'portal_theme', 'theme', 'color-theme'];
@@ -72,14 +72,16 @@
       return window.PortalCatalog.getAllGames().map((g) => ({
         id: g.id,
         url: resolveGameUrlFromShell(g.url, g.id),
-        streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`
+        streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`,
+        streakUnit: g.streakUnit || g.unit || '連'
       }));
     }
     if (Array.isArray(window.PORTAL_GAMES) && window.PORTAL_GAMES.length > 0) {
       return window.PORTAL_GAMES.map((g) => ({
         id: g.id,
         url: resolveGameUrlFromShell(g.url, g.id),
-        streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`
+        streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`,
+        streakUnit: g.streakUnit || g.unit || '連'
       }));
     }
     return FALLBACK_GAMES;
@@ -178,18 +180,30 @@
     }
   }
 
+  function formatStreakValue(val, unit, formatter) {
+    if (typeof formatter === 'function') return formatter(val);
+    return `${val}${unit}`;
+  }
+
   function initShell(options = {}) {
     const games = getGamesList();
     const href = window.location.href;
     const matchedGame = games.find((g) => g.id && href.includes(`/${g.id}/`));
     const streakKey = options.streakKey || (matchedGame && matchedGame.streakKey) || 'pop_default_streak';
-    const logoUrl = getLogoUrl();
+    const streakUnit =
+      options.streakUnit ??
+      options.unit ??
+      (matchedGame && matchedGame.streakUnit) ??
+      '連';
+    const formatStreak = options.formatStreak || null;
 
     let bestStreak = 0;
     try {
-      const saved = parseInt(localStorage.getItem(streakKey) || '0', 10);
+      const saved = parseFloat(localStorage.getItem(streakKey) || '0');
       if (!isNaN(saved)) bestStreak = Math.max(0, saved);
     } catch (e) {}
+
+    const logoUrl = getLogoUrl();
 
     if (!document.querySelector('.pop-header')) {
       const header = document.createElement('header');
@@ -204,9 +218,9 @@
               <span>🔥</span>
               <span id="headerComboText" style="font-family:'JetBrains Mono',monospace;"></span>
             </div>
-            <div class="header-pill" title="連続成功記録">
+            <div class="header-pill" title="最高記録">
               <span style="color:#f59e0b;">👑</span>
-              <span id="bestStreakDisplay" style="color:var(--streak-val);font-family:'JetBrains Mono',monospace;">${bestStreak}連</span>
+              <span id="bestStreakDisplay" style="color:var(--streak-val);font-family:'JetBrains Mono',monospace;">${formatStreakValue(bestStreak, streakUnit, formatStreak)}</span>
             </div>
             <button id="btnThemeToggle" class="header-pill" type="button" title="ライト/ダーク切替">
               <span id="themeIcon">🌙</span>
@@ -267,7 +281,7 @@
         if (current > bestStreak) {
           bestStreak = current;
           const bestEl = document.getElementById('bestStreakDisplay');
-          if (bestEl) bestEl.textContent = `${bestStreak}連`;
+          if (bestEl) bestEl.textContent = formatStreakValue(bestStreak, streakUnit, formatStreak);
           try { localStorage.setItem(streakKey, String(bestStreak)); } catch (e) {}
         }
       }
