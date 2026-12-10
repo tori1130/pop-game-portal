@@ -616,13 +616,13 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // 軽すぎ・早すぎを解消した調整値（重力945・上方向許容上限 -420）
-      const NORMAL_GRAVITY = 945;
+      // ほんの少しだけ軽快にした調整値（重力925・上方向許容上限 -420）
+      const NORMAL_GRAVITY = 925;
       const CEILING_LIMIT_Y = -420;
       const MAX_ROPE_DIST = 315;
       const BOOST_DURATION = 3.0;
-      const BOOST_SPEED_SCALE = 1.2;
-      const BOOST_MAX_SPEED = 640;
+      const BOOST_SPEED_SCALE = 1.23;
+      const BOOST_MAX_SPEED = 660;
 
       const START_X = 84;
       const PX_PER_METER = 10;
@@ -676,6 +676,7 @@
       let clouds = [];
       let generatedUntilX = 0;
       let wallIdCounter = 1;
+      let lastBoostAnchorIdx = -4;
       let cameraX = 0;
 
       let particles = [];
@@ -786,17 +787,22 @@
 
           const nextX = ax + spacing + (Math.random() * 20 - 6);
           const midX = (ax + nextX) * 0.5;
-          const r = Math.random();
+          const anchorsSinceBoost = idx - lastBoostAnchorIdx;
 
-          if (r < 0.14) {
+          // 途中で加速アイテムが出なくなる不具合を防止：一定間隔で必ず加速枠を出し、通常区間でも出現させる
+          const forceBoost = !isFirst && anchorsSinceBoost >= 5;
+          const rollBoost = !isFirst && anchorsSinceBoost >= 3 && Math.random() < 0.24;
+
+          if (forceBoost || rollBoost) {
             boostItems.push({
               x: midX,
-              y: 120 + Math.random() * 120,
+              y: 112 + Math.random() * 130,
               r: 16,
               collected: false,
               phase: Math.random() * Math.PI * 2
             });
-          } else if (r < 0.58) {
+            lastBoostAnchorIdx = idx;
+          } else if (Math.random() < 0.52) {
             const fromBottom = idx % 2 === 0;
             const wallH = 66 + Math.random() * 42;
             const wy = fromBottom
@@ -852,6 +858,7 @@
         walls = [];
         boostItems = [];
         wallIdCounter = 1;
+        lastBoostAnchorIdx = -4;
         generatedUntilX = 198;
         extendWorldUpTo(START_X + getStageGoalMeters(1) * PX_PER_METER + 1200);
         cameraX = 0;
@@ -939,15 +946,15 @@
           const isBehindAnchor = dx > 8 && hero.vx > 20;
 
           if (isBehindAnchor) {
-            const minLiftTangent = Math.max(vTangent, speedMag * 0.85, 195);
+            const minLiftTangent = Math.max(vTangent, speedMag * 0.87, 205);
             omega = minLiftTangent / len;
           } else {
-            const minPreserve = Math.sign(vTangent || hero.vx || 1) * Math.min(speedMag, Math.abs(vTangent) + speedMag * 0.25);
-            const chosenTangent = Math.abs(vTangent) >= speedMag * 0.78 ? vTangent : minPreserve;
+            const minPreserve = Math.sign(vTangent || hero.vx || 1) * Math.min(speedMag * 1.02, Math.abs(vTangent) + speedMag * 0.26);
+            const chosenTangent = Math.abs(vTangent) >= speedMag * 0.78 ? vTangent * 1.02 : minPreserve;
             omega = chosenTangent / len;
           }
         } else {
-          omega = 2.85;
+          omega = 2.92;
         }
 
         hero.hookedAnchor = target;
@@ -966,8 +973,8 @@
         const omega = hero.angularVel;
 
         const vTangential = omega * len;
-        hero.vx = vTangential * Math.cos(theta) * 1.06;
-        hero.vy = -vTangential * Math.sin(theta) * 1.06;
+        hero.vx = vTangential * Math.cos(theta) * 1.08;
+        hero.vy = -vTangential * Math.sin(theta) * 1.08;
         hero.hookedAnchor = null;
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
@@ -1064,7 +1071,7 @@
         }
 
         const radius = 12;
-        const maxPostBounceSpeed = 610;
+        const maxPostBounceSpeed = 630;
 
         for (const w of walls) {
           if (Math.abs(hero.x - w.x) > w.w * 0.5 + radius + 80) continue;
@@ -1142,7 +1149,7 @@
       function stepSubMotion(subDt, isBoosted, gravity) {
         if (hero.hookedAnchor) {
           const a = hero.hookedAnchor;
-          const torqueAcc = -(gravity * 0.82 / hero.ropeLength) * Math.sin(hero.angle);
+          const torqueAcc = -(gravity * 0.81 / hero.ropeLength) * Math.sin(hero.angle);
 
           hero.angularVel += torqueAcc * subDt;
           hero.angularVel *= Math.pow(0.9999, subDt * 60);
@@ -1195,11 +1202,11 @@
               hero.boostTimer = BOOST_DURATION;
               if (hero.hookedAnchor) {
                 const maxOmega = BOOST_MAX_SPEED / hero.ropeLength;
-                hero.angularVel = Math.max(-maxOmega, Math.min(maxOmega, hero.angularVel * 1.15));
+                hero.angularVel = Math.max(-maxOmega, Math.min(maxOmega, hero.angularVel * 1.17));
               } else {
                 const spd = Math.hypot(hero.vx, hero.vy);
                 if (spd > 1) {
-                  const nextSpd = Math.min(BOOST_MAX_SPEED, spd * 1.15);
+                  const nextSpd = Math.min(BOOST_MAX_SPEED, spd * 1.17);
                   hero.vx = (hero.vx / spd) * nextSpd;
                   hero.vy = (hero.vy / spd) * nextSpd;
                 }
