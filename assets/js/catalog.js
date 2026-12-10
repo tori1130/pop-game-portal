@@ -88,6 +88,21 @@ window.PORTAL_GAMES = [
     thumbBg: '#1d160f',
     thumbFg: '#fbbf24',
     glyph: '🕸️'
+  },
+  {
+    id: 'snake-game',
+    rank: 7,
+    hot: true,
+    category: 'アクション',
+    title: 'ヘビゲーム',
+    tag: '操作 爽快',
+    description: 'エサを食べて尻尾を伸ばしながら、壁と自分の体にぶつからず限界スコアを目指そう。',
+    url: './games/snake-game/index.html',
+    streakKey: 'snake_game_best_streak_v1',
+    streakUnit: '点',
+    thumbBg: 'linear-gradient(135deg, #dcfce7 0%, #10b981 100%)',
+    thumbFg: '#064e3b',
+    glyph: '🐍'
   }
 ];
 
