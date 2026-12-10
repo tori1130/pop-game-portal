@@ -16,7 +16,16 @@
   const THEME_KEYS = ['pop_theme', 'portal_theme', 'theme', 'color-theme'];
   const MUTE_KEY = 'pop_audio_muted';
 
-  // catalog.js が未読み込みなら game-shell.js の相対位置から自動ロードする
+  function getLogoUrl() {
+    const currentScript = document.currentScript || document.querySelector('script[src*="game-shell.js"]');
+    if (currentScript && currentScript.src) {
+      try {
+        return new URL('./img/pop-logo.png', currentScript.src).href;
+      } catch (e) {}
+    }
+    return '../../assets/img/pop-logo.png';
+  }
+
   function ensureCatalogLoaded() {
     if (window.PortalCatalog || window.PORTAL_GAMES) return Promise.resolve();
     return new Promise((resolve) => {
@@ -159,7 +168,7 @@
     const pillText = document.getElementById('headerComboText');
     if (!pill || !pillText) return;
     if (typeof count === 'number' && count >= 2) {
-      pillText.textContent = `${count}連続`;
+      pillText.textContent = `${count}連勝中‼`;
       pill.classList.remove('hidden');
       pill.style.display = '';
     } else {
@@ -174,6 +183,7 @@
     const href = window.location.href;
     const matchedGame = games.find((g) => g.id && href.includes(`/${g.id}/`));
     const streakKey = options.streakKey || (matchedGame && matchedGame.streakKey) || 'pop_default_streak';
+    const logoUrl = getLogoUrl();
 
     let bestStreak = 0;
     try {
@@ -186,7 +196,9 @@
       header.className = 'pop-header';
       header.innerHTML = `
         <div class="pop-header-inner">
-          <a href="../../index.html" class="pop-brand">POP!</a>
+          <a href="../../index.html" class="pop-brand" aria-label="POP! トップへ">
+            <img src="${logoUrl}" alt="POP!" class="pop-brand-img" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<span style=&quot;font-weight:900;font-size:1.35rem;color:var(--brand-color);&quot;>POP!</span>')" />
+          </a>
           <div class="pop-header-actions">
             <div id="headerComboPill" class="hidden combo-pill" style="display:none;">
               <span>🔥</span>
