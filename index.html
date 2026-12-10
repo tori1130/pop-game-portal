@@ -5,6 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>POP!</title>
   <link rel="stylesheet" href="./assets/css/portal.css?v=4" />
+  <style>
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+    .brand-logo-img {
+      display: block;
+      height: 34px;
+      width: auto;
+      max-width: 112px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    :root[data-theme="dark"] .brand-logo-img {
+      mix-blend-mode: screen;
+    }
+    :root[data-theme="light"] .brand-logo-img {
+      background: #0b090e;
+      padding: 2px 6px;
+      border-radius: 9px;
+    }
+  </style>
   <script>
     (function () {
       const saved = localStorage.getItem('pop_theme');
@@ -17,7 +40,9 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./index.html">POP!</a>
+      <a class="brand" href="./index.html" aria-label="POP!">
+        <img src="./assets/img/pop-logo.png" alt="POP!" class="brand-logo-img" />
+      </a>
       <div class="header-actions">
         <a class="btn" href="./games.html">ゲーム一覧</a>
         <button id="themeToggle" class="btn" type="button">🌙 ダーク</button>
