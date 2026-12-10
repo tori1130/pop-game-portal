@@ -1,80 +1,16 @@
-/* ==========================================================================
-   POP! GAME PORTAL - SHARED SHELL STYLES
-   ========================================================================== */
-:root,
-:root[data-theme="dark"] {
-  --bg-base: #110d09;
-  --bg-glow: radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.14), transparent 58%);
-  --header-bg: #14100c;
-  --header-border: rgba(251, 191, 36, 0.15);
-  --brand-color: #ffffff;
-  --surface-card: #1b1510;
-  --surface-pill: #231c15;
-  --pill-border: rgba(255, 255, 255, 0.12);
-  --border-subtle: rgba(251, 191, 36, 0.18);
-  --border-card: rgba(255, 255, 255, 0.14);
-  --text-primary: #fef3c7;
-  --text-secondary: #e7e5e4;
-  --text-muted: #d6d3d1;
-  --streak-val: #34d399;
-  --combo-pill-bg: linear-gradient(90deg, rgba(245, 158, 11, 0.28), rgba(244, 63, 94, 0.28));
-  --combo-pill-border: rgba(251, 191, 36, 0.55);
-  --combo-pill-text: #fde047;
-}
-
-:root[data-theme="light"],
-html.light {
-  --bg-base: #f4f6f9;
-  --bg-glow: radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.12), transparent 60%);
-  --header-bg: #ffffff;
-  --header-border: rgba(15, 23, 42, 0.12);
-  --brand-color: #0f172a;
-  --surface-card: #ffffff;
-  --surface-pill: #f1f5f9;
-  --pill-border: #94a3b8;
-  --border-subtle: #94a3b8;
-  --border-card: #94a3b8;
-  --text-primary: #0f172a;
-  --text-secondary: #0f172a;
-  --text-muted: #1e293b;
-  --streak-val: #047857;
-  --combo-pill-bg: #fffbeb;
-  --combo-pill-border: #d97706;
-  --combo-pill-text: #92400e;
-}
-
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-html, body {
-  margin: 0;
-  padding: 0;
-  padding-top: 62px;
-  width: 100%;
-  min-height: 100vh;
-  background-color: var(--bg-base);
-  background-image: var(--bg-glow);
-  color: var(--text-primary);
-  font-family: 'M PLUS 1p', sans-serif;
-  overflow-x: hidden;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
 .pop-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   width: 100%;
+  height: 58px;
   z-index: 30;
   background: var(--header-bg);
   border-bottom: 1px solid var(--header-border);
-  padding: 10px 20px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
 }
 
 .pop-header-inner {
@@ -90,18 +26,18 @@ html, body {
 .pop-brand {
   display: inline-flex;
   align-items: center;
-  height: 36px;
+  height: 46px;
   text-decoration: none;
   flex-shrink: 0;
 }
 
 .pop-brand-img {
   display: block;
-  height: 34px;
+  height: 46px; /* 58px * 0.8 ≒ 46px */
   width: auto;
-  max-width: 112px;
+  max-width: 150px;
   object-fit: contain;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 :root[data-theme="dark"] .pop-brand-img {
@@ -111,91 +47,6 @@ html, body {
 :root[data-theme="light"] .pop-brand-img,
 html.light .pop-brand-img {
   background: #0b090e;
-  padding: 2px 6px;
-  border-radius: 9px;
-}
-
-.pop-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-pill {
-  background: var(--surface-pill);
-  border: 1px solid var(--pill-border);
-  color: var(--text-primary);
-  border-radius: 999px;
-  padding: 7px 12px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.1s ease;
-}
-
-.header-pill:active {
-  transform: scale(0.96);
-}
-
-.combo-pill {
-  background: var(--combo-pill-bg);
-  border: 1.5px solid var(--combo-pill-border);
-  color: var(--combo-pill-text);
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 0.75rem;
-  font-weight: 900;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  line-height: 1;
-}
-
-.ad-slot-spacer {
-  width: 100%;
-  height: 56px;
-  flex-shrink: 0;
-}
-
-@keyframes nextGamePulse {
-  0%, 100% {
-    box-shadow: 0 10px 26px rgba(245, 158, 11, 0.45), 0 0 0 0 rgba(251, 191, 36, 0.45);
-  }
-  50% {
-    box-shadow: 0 12px 32px rgba(245, 158, 11, 0.65), 0 0 0 7px rgba(251, 191, 36, 0);
-  }
-}
-
-.next-game-fab {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 40;
-  background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #ea580c 100%);
-  border: 2px solid #fffbeb;
-  color: #180f05;
-  border-radius: 999px;
-  padding: 13px 22px;
-  font-size: 0.98rem;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  animation: nextGamePulse 2.2s infinite;
-  transition: transform 0.12s ease, filter 0.15s ease;
-}
-
-.next-game-fab:hover {
-  transform: translateY(-2px) scale(1.04);
-  filter: brightness(1.06);
-}
-
-.next-game-fab:active {
-  transform: scale(0.95);
+  padding: 3px 8px;
+  border-radius: 10px;
 }
