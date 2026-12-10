@@ -97,7 +97,7 @@ window.PortalCatalog = {
       ...g,
       url: g.url || `./games/${g.id}/index.html`,
       streakKey: g.streakKey || `${g.id.replace(/[^a-zA-Z0-9]/g, '_')}_best_streak_v1`,
-      streakUnit: g.streakUnit || g.unit || '連'
+      streakUnit: g.streakUnit || g.unit || '連続'
     }));
   },
   getSortedGames() {
