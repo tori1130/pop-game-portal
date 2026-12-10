@@ -367,8 +367,8 @@
         <div class="hud-val mono" id="scoreVal">0</div>
       </div>
       <div class="hud-card">
-        <div class="hud-label">STREAK</div>
-        <div class="hud-val emerald mono" id="streakVal">0</div>
+        <div class="hud-label">BEST</div>
+        <div class="hud-val emerald mono" id="bestVal">0m</div>
       </div>
     </div>
 
@@ -417,7 +417,7 @@
 
       const distVal = document.getElementById('distVal');
       const scoreVal = document.getElementById('scoreVal');
-      const streakVal = document.getElementById('streakVal');
+      const bestVal = document.getElementById('bestVal');
       const statusText = document.getElementById('statusText');
       const speedText = document.getElementById('speedText');
 
@@ -501,7 +501,7 @@
       }
 
       // =========================================================================
-      // Web Audio API サウンド（ミュート連動・連勝で音程上昇）
+      // Web Audio API サウンド（ミュート連動）
       // =========================================================================
       let audioCtx = null;
       let isMuted = shell && typeof shell.isMuted === 'function' ? shell.isMuted() : false;
@@ -542,13 +542,11 @@
       }
 
       function playHookAttach() {
-        const pitchShift = 1 + Math.min(0.28, streakCount * 0.04);
-        playTone(460 * pitchShift, 'triangle', 0.08, 0.17, 0, 960 * pitchShift);
+        playTone(460, 'triangle', 0.08, 0.17, 0, 960);
       }
 
       function playReleaseLaunch(speed) {
-        const pitchShift = 1 + Math.min(0.25, streakCount * 0.035);
-        const f = (400 + Math.min(620, speed * 0.72)) * pitchShift;
+        const f = 400 + Math.min(620, speed * 0.72);
         playTone(f, 'sine', 0.12, 0.18, 0, f * 1.5);
       }
 
@@ -562,12 +560,11 @@
         playTone(930, 'sine', 0.16, 0.24, 0.06, 1480);
       }
 
-      function playPraiseFanfare(combo) {
-        const semitoneFactor = Math.pow(2, Math.min(7, Math.max(0, combo - 1)) / 12);
-        playTone(587.33 * semitoneFactor, 'triangle', 0.14, 0.22, 0);
-        playTone(739.99 * semitoneFactor, 'triangle', 0.16, 0.22, 0.07);
-        playTone(880.0 * semitoneFactor, 'triangle', 0.2, 0.24, 0.14);
-        playTone(1174.66 * semitoneFactor, 'sine', 0.36, 0.26, 0.21);
+      function playPraiseFanfare() {
+        playTone(587.33, 'triangle', 0.14, 0.22, 0);
+        playTone(739.99, 'triangle', 0.16, 0.22, 0.07);
+        playTone(880.0, 'triangle', 0.2, 0.24, 0.14);
+        playTone(1174.66, 'sine', 0.36, 0.26, 0.21);
       }
 
       function playFailBuzzer() {
@@ -601,7 +598,6 @@
       let score = 0;
       let maxMeters = 0;
       let bestMeters = Number(localStorage.getItem(BEST_DIST_KEY) || 0);
-      let streakCount = 0;
       let gameState = 'playing'; // 'playing' | 'ended'
       let started = false;
       let lastMilestoneMeters = 0;
@@ -806,7 +802,7 @@
 
         distVal.textContent = '0m';
         scoreVal.textContent = '0';
-        streakVal.textContent = `${streakCount}`;
+        bestVal.textContent = `${bestMeters}m`;
         speedText.textContent = '1.0x';
         statusText.innerHTML = 'スタート台で静止中！タップでひもを繋ごう';
       }
@@ -970,17 +966,13 @@
         const evalResult = getRunEvaluation(maxMeters, score, isNewBest);
 
         if (evalResult.qualified) {
-          streakCount += 1;
-          shell.updateStreak(streakCount);
           if (typeof shell.vibrateSuccess === 'function') {
-            shell.vibrateSuccess(evalResult.isGod || streakCount >= 3);
+            shell.vibrateSuccess(evalResult.isGod);
           }
-          playPraiseFanfare(streakCount);
+          playPraiseFanfare();
           triggerFlash(evalResult.isGod ? '#fbbf24' : '#34d399', 360, 0.72);
           spawnBurst(width * 0.5, height * 0.42, '#fbbf24', 65, Math.max(width, height) * 0.75);
         } else {
-          streakCount = 0;
-          shell.updateStreak(0);
           spawnFailRain();
           playFailBuzzer();
           triggerFlash('#f43f5e', 300, 0.72);
@@ -989,7 +981,7 @@
           gameContainer.classList.add('shake');
         }
 
-        streakVal.textContent = `${streakCount}`;
+        bestVal.textContent = `${bestMeters}m`;
         stampText.className = evalResult.stampClass;
         stampText.textContent = evalResult.stampLabel;
         overlayScore.textContent = `${maxMeters}m / SCORE ${score}`;
@@ -1163,6 +1155,12 @@
             score += gainedMeters * 10;
             distVal.textContent = `${maxMeters}m`;
             scoreVal.textContent = `${score}`;
+
+            if (maxMeters > bestMeters) {
+              bestMeters = maxMeters;
+              localStorage.setItem(BEST_DIST_KEY, String(bestMeters));
+              bestVal.textContent = `${bestMeters}m`;
+            }
 
             const milestone = Math.floor(maxMeters / 100) * 100;
             if (milestone >= 300 && milestone > lastMilestoneMeters) {
@@ -1580,8 +1578,6 @@
 
       restartMini.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        streakCount = 0;
-        shell.updateStreak(0);
         resetRun();
       });
 
