@@ -105,6 +105,7 @@ html, body {
   max-width: 150px;
   object-fit: contain;
   border-radius: 10px;
+  mix-blend-mode: multiply;
 }
 
 :root[data-theme="dark"] .pop-brand-img {
@@ -113,9 +114,10 @@ html, body {
 
 :root[data-theme="light"] .pop-brand-img,
 html.light .pop-brand-img {
-  background: #0b090e;
-  padding: 3px 8px;
-  border-radius: 10px;
+  mix-blend-mode: multiply;
+  background: transparent;
+  padding: 0;
+  border-radius: 8px;
 }
 
 .pop-header-actions {
