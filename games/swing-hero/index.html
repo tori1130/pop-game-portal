@@ -436,9 +436,9 @@
         <div class="overlay-score mono" id="overlayScore">STAGE 1 / 0m</div>
         <div class="overlay-comment" id="overlayComment">ひもを繋ぐか離すか、どっちつかずで沈んだな。</div>
         <div class="overlay-actions">
-          <a class="x-share-btn" id="xShareLink" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">
+          <a class="x-share-btn" id="xShareLink" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer">
             <span class="x-badge">𝕏</span>
-            <span>この記録をXで自慢する！</span>
+            <span>Xで自慢する</span>
           </a>
           <button type="button" class="retry-btn" id="retryBtn">もう一度スウィング (Space)</button>
         </div>
@@ -507,11 +507,11 @@
       const PRAISE_COMMENTS = {
         god: [
           'ステージ5以上は異次元の制空権！上空旋回も慣性も完全に手懐けた神スウィング！',
-          '高ステージ突破の超人軌道！加速ブーストの重さもものともしない！'
+          '高ステージ突破の超人軌道！横加速と全周スウィングを乗りこなす！'
         ],
         great: [
           'ステージ3以上クリアは立派すぎる！振子の慣性と壁バウンドの読みが冴えてる！',
-          '複数ステージ制覇達成！ゴールラインを射抜くリリース感覚がキレてる！'
+          '複数ステージ制覇達成！伸び続けるゴールラインを射抜くリリース感覚がキレてる！'
         ]
       };
 
@@ -610,18 +610,22 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // 通常重力を引き上げ（1140）、加速アイテム中は慣性力1.45倍・重力1.45倍
       const NORMAL_GRAVITY = 1140;
-      const BOOST_INERTIA_SCALE = 1.45;
-      const BOOST_GRAVITY_SCALE = 1.45;
       const MAX_ROPE_DIST = 315;
-      const BOOST_DURATION = 3.2;
+      const BOOST_DURATION = 3.0;
+      const HORIZONTAL_BOOST_ACCEL = 760;
+      const HORIZONTAL_BOOST_TOP_VX = 680;
 
       const START_X = 84;
       const PX_PER_METER = 10;
 
+      // ステージ目標値：1st=300m, 2nd=700m (+400m), 3rd=1200m (+500m), Nth = prev + (200 + 100 * N)
       function getStageGoalMeters(stageNum) {
-        return 300 + (stageNum - 1) * 100;
+        let goal = 0;
+        for (let s = 1; s <= stageNum; s++) {
+          goal += 200 + s * 100;
+        }
+        return goal;
       }
 
       let currentStage = 1;
@@ -688,9 +692,11 @@
 
       function updateShareLink() {
         const goalM = getStageGoalMeters(currentStage);
-        const text = `🕸️ SWING HEROで${clearedStages}ステージクリア（最高記録：${bestClearedStages}ステージ／到達${currentMeters}m・目標${goalM}m）！全周スウィングで壁を抜け！ #POPGAMEPORTAL`;
-        const url = new URL('https://twitter.com/intent/tweet');
-        url.searchParams.set('text', text);
+        const shareText = `🕸️ SWING HEROで${clearedStages}ステージクリア（最高記録：${bestClearedStages}ステージ／到達${currentMeters}m・現在ステージ${currentStage}目標${goalM}m）！全周スウィングで壁を抜け！ #POPGAMEPORTAL`;
+        const shareUrl = window.location.href;
+        const url = new URL('https://x.com/intent/post');
+        url.searchParams.set('text', shareText);
+        url.searchParams.set('url', shareUrl);
         xShareLink.href = url.toString();
       }
 
@@ -861,11 +867,12 @@
         clearedStages += 1;
         updateBestClearedStages(clearedStages);
         currentStage += 1;
+        const nextGoal = getStageGoalMeters(currentStage);
         stageVal.textContent = `${currentStage}`;
-        goalVal.textContent = `${getStageGoalMeters(currentStage)}m`;
-        stageClearBannerText = `STAGE ${clearedStages} CLEAR! → STAGE ${currentStage}`;
+        goalVal.textContent = `${nextGoal}m`;
+        stageClearBannerText = `STAGE ${clearedStages} CLEAR! → GOAL ${nextGoal}m`;
         stageClearBannerTimer = 1.45;
-        extendWorldUpTo(START_X + getStageGoalMeters(currentStage) * PX_PER_METER + 1200);
+        extendWorldUpTo(START_X + nextGoal * PX_PER_METER + 1200);
         playStageClearFanfare();
         triggerFlash('#34d399', 300, 0.55);
         spawnBurst(hero.x, hero.y, '#34d399', 34, 120);
@@ -888,13 +895,14 @@
         return best;
       }
 
+      // ひもを繋いだとき、直前の慣性（速度ベクトル）をそのまま維持する
       function attachRope() {
         if (gameState !== 'playing' || hero.hookedAnchor) return;
         ensureAudio();
         const target = findNearestAnchor();
         if (!target) return;
 
-        const wasMoving = started && Math.hypot(hero.vx, hero.vy) > 35;
+        const wasMoving = started && Math.hypot(hero.vx, hero.vy) > 25;
         started = true;
         if (platform.visible) {
           platform.visible = false;
@@ -905,18 +913,18 @@
         const len = Math.max(46, Math.min(MAX_ROPE_DIST, Math.hypot(dx, dy)));
         const theta = Math.atan2(dx, dy);
 
+        // 接線単位ベクトル e_theta = (cos(theta), -sin(theta))
         const tx = Math.cos(theta);
         const ty = -Math.sin(theta);
 
         let omega;
         if (wasMoving) {
-          const rawTangentSpeed = hero.vx * tx + hero.vy * ty;
-          const forwardSign = hero.vx >= -5 ? 1 : -1;
-          const speedMag = Math.hypot(hero.vx, hero.vy);
-          const preservedSpeed = Math.max(Math.abs(rawTangentSpeed), speedMag * 0.92, 340);
-          omega = (preservedSpeed * forwardSign) / len;
+          // 現在の速度ベクトルの接線成分をそのまま保存
+          const vTangent = hero.vx * tx + hero.vy * ty;
+          omega = vTangent / len;
         } else {
-          omega = 3.55;
+          // 静止からの初手
+          omega = 3.35;
         }
 
         hero.hookedAnchor = target;
@@ -934,9 +942,10 @@
         const len = hero.ropeLength;
         const omega = hero.angularVel;
 
+        // 現在の慣性（接線速度）をそのまま維持してリリース
         const vTangential = omega * len;
-        hero.vx = vTangential * Math.cos(theta) * 1.12;
-        hero.vy = -vTangential * Math.sin(theta) * 1.12;
+        hero.vx = vTangential * Math.cos(theta);
+        hero.vy = -vTangential * Math.sin(theta);
         hero.hookedAnchor = null;
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
@@ -1026,7 +1035,6 @@
         overlayBanner.classList.add('show');
       }
 
-      // 高速移動時の壁すり抜けを防ぐため、1フレームをサブステップ分割して衝突判定
       function resolveWallBounces(dt) {
         if (hero.wallContactCooldown > 0) {
           hero.wallContactCooldown = Math.max(0, hero.wallContactCooldown - dt);
@@ -1065,7 +1073,6 @@
               }
               hero.wallContactCooldown = 0.75;
 
-              // 連続ヒットで反発率を 1.1 -> 0.75 -> 0.4 -> 0.1 -> 0 と減衰
               const restitution = Math.max(0, 1.1 - hero.wallHitStreak * 0.35);
 
               const vTangentX = hero.vx - vn * nx;
@@ -1109,14 +1116,15 @@
         }
       }
 
-      function stepSubMotion(subDt, isBoosted, inertiaScale, gravity) {
+      // 加速アイテム中は慣性力（角速度・上下速度・重力）は変えず、横軸方向の速度（vx）のみ上昇
+      function stepSubMotion(subDt, isBoosted, gravity) {
         if (hero.hookedAnchor) {
           const a = hero.hookedAnchor;
           const torqueAcc = -(gravity / hero.ropeLength) * Math.sin(hero.angle);
 
           hero.angularVel += torqueAcc * subDt;
           hero.angularVel *= Math.pow(0.9985, subDt * 60);
-          hero.angle += hero.angularVel * inertiaScale * subDt;
+          hero.angle += hero.angularVel * subDt;
 
           if (hero.angle > Math.PI * 2) hero.angle -= Math.PI * 2;
           if (hero.angle < -Math.PI * 2) hero.angle += Math.PI * 2;
@@ -1124,12 +1132,26 @@
           hero.x = a.x + Math.sin(hero.angle) * hero.ropeLength;
           hero.y = a.y + Math.cos(hero.angle) * hero.ropeLength;
 
-          const vTangential = hero.angularVel * hero.ropeLength * inertiaScale;
-          hero.vx = vTangential * Math.cos(hero.angle);
-          hero.vy = -vTangential * Math.sin(hero.angle);
+          const vTangential = hero.angularVel * hero.ropeLength;
+          let nextVx = vTangential * Math.cos(hero.angle);
+          const nextVy = -vTangential * Math.sin(hero.angle);
+
+          if (isBoosted) {
+            nextVx = Math.min(HORIZONTAL_BOOST_TOP_VX, nextVx + HORIZONTAL_BOOST_ACCEL * subDt);
+            const tx = Math.cos(hero.angle);
+            if (Math.abs(tx) > 0.15) {
+              hero.angularVel = nextVx / (hero.ropeLength * tx);
+            }
+          }
+
+          hero.vx = nextVx;
+          hero.vy = nextVy;
         } else {
           const drag = Math.pow(0.9985, subDt * 60);
-          hero.vx = hero.vx * Math.pow(inertiaScale, subDt * 3.2) * drag;
+          hero.vx *= drag;
+          if (isBoosted) {
+            hero.vx = Math.min(HORIZONTAL_BOOST_TOP_VX, hero.vx + HORIZONTAL_BOOST_ACCEL * subDt);
+          }
           hero.vy = (hero.vy + gravity * subDt) * drag;
           hero.x += hero.vx * subDt;
           hero.y += hero.vy * subDt;
@@ -1143,12 +1165,8 @@
             const d = Math.hypot(hero.x - item.x, hero.y - item.y);
             if (d <= item.r + 18) {
               item.collected = true;
+              // 重ね掛けせず残り時間をリセット
               hero.boostTimer = BOOST_DURATION;
-              hero.vx *= BOOST_INERTIA_SCALE;
-              hero.vy *= BOOST_INERTIA_SCALE;
-              if (hero.hookedAnchor) {
-                hero.angularVel *= BOOST_INERTIA_SCALE;
-              }
               playBoostPickup();
               triggerFlash('#38bdf8', 240, 0.52);
               spawnBurst(item.x, item.y, '#38bdf8', 22, 105);
@@ -1160,15 +1178,14 @@
       function updatePhysics(dt) {
         const tNow = performance.now() * 0.001;
         const isBoosted = hero.boostTimer > 0;
-        const inertiaScale = isBoosted ? BOOST_INERTIA_SCALE : 1.0;
-        const gravity = NORMAL_GRAVITY * (isBoosted ? BOOST_GRAVITY_SCALE : 1.0);
+        const gravity = NORMAL_GRAVITY;
 
         if (stageClearBannerTimer > 0) {
           stageClearBannerTimer = Math.max(0, stageClearBannerTimer - dt);
         }
 
         for (const cl of clouds) {
-          cl.x -= cl.speed * inertiaScale * dt;
+          cl.x -= cl.speed * dt;
           if (cl.x + cl.w < cameraX - 80) {
             cl.x = cameraX + width + 80 + Math.random() * 140;
           }
@@ -1190,15 +1207,14 @@
           }
 
           const speedMag = Math.hypot(hero.vx, hero.vy);
-          hero.posePhase += dt * inertiaScale * Math.min(24, speedMag * 0.025);
+          hero.posePhase += dt * Math.min(24, speedMag * 0.025);
 
-          // 移動距離に応じてサブステップ数を増やし、壁（幅22px）のすり抜けを防止
           const stepDist = speedMag * dt;
           const steps = Math.max(1, Math.min(12, Math.ceil(stepDist / 6)));
           const subDt = dt / steps;
 
           for (let s = 0; s < steps; s++) {
-            stepSubMotion(subDt, isBoosted, inertiaScale, gravity);
+            stepSubMotion(subDt, isBoosted, gravity);
             if (hero.y > height + 36 || hero.y < -85) break;
           }
 
@@ -1232,7 +1248,7 @@
         }
 
         for (let i = hero.trail.length - 1; i >= 0; i--) {
-          hero.trail[i].life -= dt * inertiaScale * 2.1;
+          hero.trail[i].life -= dt * 2.1;
           if (hero.trail[i].life <= 0) hero.trail.splice(i, 1);
         }
 
