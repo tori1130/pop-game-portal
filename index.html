@@ -9,23 +9,25 @@
     .brand {
       display: inline-flex;
       align-items: center;
+      height: 46px;
       text-decoration: none;
+      flex-shrink: 0;
     }
     .brand-logo-img {
       display: block;
-      height: 34px;
+      height: 46px;
       width: auto;
-      max-width: 112px;
+      max-width: 150px;
       object-fit: contain;
-      border-radius: 8px;
+      border-radius: 10px;
     }
     :root[data-theme="dark"] .brand-logo-img {
       mix-blend-mode: screen;
     }
     :root[data-theme="light"] .brand-logo-img {
       background: #0b090e;
-      padding: 2px 6px;
-      border-radius: 9px;
+      padding: 3px 8px;
+      border-radius: 10px;
     }
   </style>
   <script>
