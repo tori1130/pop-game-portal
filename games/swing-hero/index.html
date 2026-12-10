@@ -605,8 +605,8 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // 通常時の軽快な動き（重力920・減速をほぼなくし慣性で少し上がってから落ちる軌道）
-      const NORMAL_GRAVITY = 920;
+      // 重力をもう一段階軽くし、滞空と弧の軽快さをアップ
+      const NORMAL_GRAVITY = 830;
       const MAX_ROPE_DIST = 315;
       const BOOST_DURATION = 3.0;
       const BOOST_SPEED_SCALE = 1.25;
@@ -900,8 +900,6 @@
         return best;
       }
 
-      // 後ろ向き（自分より左）のアンカーに繋いでも慣性が打ち消されず、
-      // 一度少し上がってから落ちてくるアーチを描けるよう角速度と初速を保持・補完
       function attachRope() {
         if (gameState !== 'playing' || hero.hookedAnchor) return;
         ensureAudio();
@@ -919,24 +917,19 @@
         const len = Math.max(46, Math.min(MAX_ROPE_DIST, Math.hypot(dx, dy)));
         const theta = Math.atan2(dx, dy);
 
-        // 振り子上の接線単位ベクトル: (cos(theta), -sin(theta))
         const tx = Math.cos(theta);
         const ty = -Math.sin(theta);
 
         let omega;
         if (wasMoving) {
-          // 後ろ向き（target.x < hero.x, dx > 0）へ繋ぎつつ右向き慣性(vx > 0)がある場合、
-          // 接線内積が小さくなっても進行方向の勢いを殺さないように下限・リフトを確保
           const vTangent = hero.vx * tx + hero.vy * ty;
           const speedMag = Math.hypot(hero.vx, hero.vy);
           const isBehindAnchor = dx > 8 && hero.vx > 20;
 
           if (isBehindAnchor) {
-            // 後ろ側アンカーへ繋ぐと振り子角度がプラス側になり、omega > 0 で右上方へ持ち上がる
             const minLiftTangent = Math.max(vTangent, speedMag * 0.85, 195);
             omega = minLiftTangent / len;
           } else {
-            // 順手側アンカーでも極端な減速が起きないよう元の速さの85%を下回らないようにする
             const minPreserve = Math.sign(vTangent || hero.vx || 1) * Math.min(speedMag, Math.abs(vTangent) + speedMag * 0.25);
             const chosenTangent = Math.abs(vTangent) >= speedMag * 0.75 ? vTangent : minPreserve;
             omega = chosenTangent / len;
@@ -1134,11 +1127,9 @@
         }
       }
 
-      // 減速判定をほぼなくし、一度勢いで少し上がってから重力で落ちる滑らかな弧を描く
       function stepSubMotion(subDt, isBoosted, gravity) {
         if (hero.hookedAnchor) {
           const a = hero.hookedAnchor;
-          // 振り子トルクの効きをやや抑えめにし、慣性で上がってから落ちる弧を自然に作る
           const torqueAcc = -(gravity * 0.78 / hero.ropeLength) * Math.sin(hero.angle);
 
           hero.angularVel += torqueAcc * subDt;
@@ -1659,14 +1650,14 @@
         handlePressDown();
       });
 
+      xShareLink.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        updateShareLink();
+      });
+
       xShareLink.addEventListener('click', (e) => {
         e.stopPropagation();
-        const shareUrl = buildShareUrl();
-        xShareLink.href = shareUrl;
-        const opened = window.open(shareUrl, '_blank', 'noopener,noreferrer');
-        if (opened) {
-          e.preventDefault();
-        }
+        updateShareLink();
       });
 
       retryBtn.addEventListener('click', (e) => {
