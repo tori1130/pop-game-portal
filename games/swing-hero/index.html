@@ -616,7 +616,6 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // 加速しやすく、時々一回転（360度ループ）が決まる調整値
       const NORMAL_GRAVITY = 915;
       const CEILING_LIMIT_Y = -420;
       const MAX_ROPE_DIST = 315;
@@ -705,8 +704,7 @@
       }
 
       function buildShareUrl() {
-        const goalM = getStageGoalMeters(currentStage);
-        const shareText = `🕸️ SWING HEROで${clearedStages}ステージクリア（最高記録：${bestClearedStages}ステージ／到達${currentMeters}m・現在ステージ${currentStage}目標${goalM}m）！全周スウィングで壁を抜け！ #POPGAMEPORTAL`.trim();
+        const shareText = `🕸️ SWING HEROで${clearedStages}ステージクリア（到達${currentMeters}m）！\n一度ハマると止まらない全周スウィングの爽快感、君はどこまで飛べる！？ #POPjp`;
         const url = new URL('https://x.com/intent/post');
         url.searchParams.set('text', shareText);
         url.searchParams.set('url', window.location.href);
@@ -945,7 +943,6 @@
           const isBehindAnchor = dx > 8 && hero.vx > 20;
 
           if (isBehindAnchor) {
-            // アンカーの後ろ側から繋いだとき、勢いが乗っていればそのまま上方向へ一回転しやすい
             const minLiftTangent = Math.max(vTangent * 1.04, speedMag * 0.92, 225);
             omega = minLiftTangent / len;
           } else {
@@ -1149,11 +1146,9 @@
       function stepSubMotion(subDt, isBoosted, gravity) {
         if (hero.hookedAnchor) {
           const a = hero.hookedAnchor;
-          // 振子トルクを少し強めて加速が乗りやすくし、勢いが乗れば一回転（360度ループ）しやすいバランスに
           const torqueAcc = -(gravity * 0.88 / hero.ropeLength) * Math.sin(hero.angle);
 
           hero.angularVel += torqueAcc * subDt;
-          // 回転エネルギーの減衰をほぼゼロにし、勢いよく振ればそのまま頂点を越えて一回転可能
           hero.angularVel *= Math.pow(0.99998, subDt * 60);
           hero.angle += hero.angularVel * subDt;
 
