@@ -27,7 +27,8 @@
       --wall-stroke: #fb7185;
     }
 
-    html[data-theme="light"] {
+    html[data-theme="light"],
+    html.light {
       --bg-base: #f4efe6;
       --bg-panel: #ece3d2;
       --bg-card: #fffdf9;
@@ -106,7 +107,8 @@
       box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
     }
 
-    html[data-theme="light"] .hud-card {
+    html[data-theme="light"] .hud-card,
+    html.light .hud-card {
       box-shadow: 0 4px 0 rgba(120, 53, 15, 0.12);
     }
 
@@ -146,7 +148,8 @@
       box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), inset 0 0 24px rgba(251, 191, 36, 0.05);
     }
 
-    html[data-theme="light"] .stage-box {
+    html[data-theme="light"] .stage-box,
+    html.light .stage-box {
       box-shadow: 0 6px 0 rgba(120, 53, 15, 0.15);
     }
 
@@ -160,7 +163,7 @@
       position: absolute;
       inset: 12px;
       border-radius: 16px;
-      background: rgba(17, 13, 9, 0.88);
+      background: rgba(17, 13, 9, 0.9);
       backdrop-filter: blur(5px);
       display: none;
       flex-direction: column;
@@ -172,8 +175,9 @@
       z-index: 6;
     }
 
-    html[data-theme="light"] .overlay-banner {
-      background: rgba(255, 253, 249, 0.94);
+    html[data-theme="light"] .overlay-banner,
+    html.light .overlay-banner {
+      background: rgba(255, 253, 249, 0.95);
     }
 
     .overlay-banner.show {
@@ -236,13 +240,21 @@
       line-height: 1.45;
     }
 
-    .retry-btn {
+    .overlay-actions {
       margin-top: 4px;
-      padding: 11px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .retry-btn {
+      padding: 11px 20px;
       border: none;
       border-radius: 14px;
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       color: #14100c;
       background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
@@ -254,6 +266,32 @@
     .retry-btn:active {
       transform: translateY(3px);
       box-shadow: 0 1px 0 #b45309;
+    }
+
+    .x-share-btn {
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border-line);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+
+    .x-share-btn:hover {
+      border-color: var(--accent-gold);
+    }
+
+    .x-share-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
     }
 
     .control-bar {
@@ -283,7 +321,8 @@
       transition: transform 0.08s ease, background 0.12s ease;
     }
 
-    html[data-theme="light"] .swing-pad {
+    html[data-theme="light"] .swing-pad,
+    html.light .swing-pad {
       box-shadow: 0 4px 0 rgba(120, 53, 15, 0.15);
     }
 
@@ -314,25 +353,6 @@
       box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
     }
 
-    .status-strip {
-      width: 100%;
-      background: var(--bg-card);
-      border: 2px solid var(--border-line);
-      border-radius: 15px;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 800;
-      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
-    }
-
-    .status-strip span.gold { color: var(--accent-gold); }
-    .status-strip span.emerald { color: var(--accent-emerald); }
-    .status-strip span.danger { color: var(--accent-danger); }
-
     .shake {
       animation: shakeIt 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
@@ -359,16 +379,16 @@
   <main class="game-container" id="gameContainer">
     <div class="hud-row">
       <div class="hud-card">
+        <div class="hud-label">STAGE</div>
+        <div class="hud-val gold mono" id="stageVal">1</div>
+      </div>
+      <div class="hud-card">
         <div class="hud-label">DISTANCE</div>
-        <div class="hud-val gold mono" id="distVal">0m</div>
+        <div class="hud-val mono" id="distVal">0m</div>
       </div>
       <div class="hud-card">
-        <div class="hud-label">SCORE</div>
-        <div class="hud-val mono" id="scoreVal">0</div>
-      </div>
-      <div class="hud-card">
-        <div class="hud-label">BEST</div>
-        <div class="hud-val emerald mono" id="bestVal">0m</div>
+        <div class="hud-label">GOAL</div>
+        <div class="hud-val emerald mono" id="goalVal">300m</div>
       </div>
     </div>
 
@@ -377,9 +397,12 @@
 
       <div class="overlay-banner" id="overlayBanner">
         <div class="stamp fail" id="stampText">GAME OVER</div>
-        <div class="overlay-score mono" id="overlayScore">0m / SCORE 0</div>
+        <div class="overlay-score mono" id="overlayScore">STAGE 1 / 0m</div>
         <div class="overlay-comment" id="overlayComment">ひもを繋ぐか離すか、どっちつかずで沈んだな。</div>
-        <button type="button" class="retry-btn" id="retryBtn">もう一度スウィング (Space)</button>
+        <div class="overlay-actions">
+          <button type="button" class="retry-btn" id="retryBtn">もう一度スウィング (Space)</button>
+          <a class="x-share-btn" id="xShareLink" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">Xで自慢する</a>
+        </div>
       </div>
     </div>
 
@@ -389,24 +412,16 @@
       </button>
       <button type="button" class="restart-mini" id="restartMini">リスタート</button>
     </div>
-
-    <div class="status-strip">
-      <span id="statusText">スタート台で静止中！タップでひもを繋ごう</span>
-      <span class="gold mono" id="speedText">1.0x</span>
-    </div>
   </main>
 
   <script>
     (() => {
       const GAME_ID = 'swing-hero';
       const STREAK_KEY = `${GAME_ID}_best_streak_v1`;
-      const BEST_DIST_KEY = `${GAME_ID}_best_meters_v1`;
-      const PRAISE_METERS = 300;
-      const PRAISE_SCORE = 4000;
 
       const shell = window.PopGameShell.init({
         streakKey: STREAK_KEY,
-        unit: 'm'
+        streakUnit: 'ステージ'
       });
 
       const stageBox = document.getElementById('stageBox');
@@ -415,17 +430,16 @@
       const gameContainer = document.getElementById('gameContainer');
       const flashOverlay = document.getElementById('flashOverlay');
 
+      const stageVal = document.getElementById('stageVal');
       const distVal = document.getElementById('distVal');
-      const scoreVal = document.getElementById('scoreVal');
-      const bestVal = document.getElementById('bestVal');
-      const statusText = document.getElementById('statusText');
-      const speedText = document.getElementById('speedText');
+      const goalVal = document.getElementById('goalVal');
 
       const overlayBanner = document.getElementById('overlayBanner');
       const stampText = document.getElementById('stampText');
       const overlayScore = document.getElementById('overlayScore');
       const overlayComment = document.getElementById('overlayComment');
       const retryBtn = document.getElementById('retryBtn');
+      const xShareLink = document.getElementById('xShareLink');
       const swingPad = document.getElementById('swingPad');
       const restartMini = document.getElementById('restartMini');
 
@@ -436,63 +450,34 @@
       }
 
       // =========================================================================
-      // ゲーム固有コメントバンク（単調禁止・状況/数値/モチーフ連動）
+      // ゲーム固有コメントバンク
       // =========================================================================
-      const HOOK_CONNECT_COMMENTS = [
-        'アンカーに噛みついた！弧を描いて慣性を溜めろ！',
-        'ナイスキャッチ！振子の最下点から一気に跳ね上げろ！',
-        'ひもピン張り！赤壁が迫る前にリリース角を作れ！',
-        '軸を掴んだ！振り子の遠心力をそのまま推進力に変えろ！'
-      ];
-
-      const HOOK_RELEASE_COMMENTS = [
-        'リリース一閃！放物線に乗って次アンカーへ射出！',
-        'ひもを切った！慣性そのまま空中滑空で壁を抜け！',
-        'ナイス切り離し！勢いを殺さず次の回転軸を狙え！',
-        '放てスウィング！空中で姿勢を崩さず次の一手を繋げ！'
-      ];
-
-      const OUT_OF_RANGE_COMMENTS = [
-        '<span class="danger">アンカー圏外！</span> ひもが届く距離まで近づいてから押せ！',
-        '<span class="danger">空振りフック！</span> 次の回転軸が射程に入るのを待て！',
-        '<span class="danger">距離不足！</span> 今の位置じゃひもがアンカーに届かないぞ！'
-      ];
-
-      const WALL_BOUNCE_COMMENTS = [
-        '赤壁に2倍バウンド！同じ壁に連続ヒットすると反発率が落ちるぞ！',
-        '壁キック炸裂！勢いを活かしてそのまま前へ押し切れ！',
-        '壁で跳ね返った！連続でぶつかると2→1.5→1→0.5と反発が減衰！'
+      const STAGE_CLEAR_COMMENTS = [
+        'ステージ突破！次のゴールラインも一気にかっさらえ！',
+        'ゴールゲート通過！慣性を切らさず次の100mへ突入だ！',
+        'ナイスクリア！上空旋回も壁抜けも完璧に噛み合ったぞ！'
       ];
 
       const ROAST_BY_REASON = {
         fall: [
           'ひもを離すのが遅すぎ！谷底へ真っ逆さまのダイブだぞ！',
           'アンカーを掴み損ねたな！重力に負けて奈落行き！',
-          '放物線が下向きすぎ！もう少し手前でひもを離して浮力を稼げ！',
-          '振子の勢いを殺しすぎ！そのまま真下に落ちるだけだ！'
+          '放物線が下向きすぎ！もう少し手前でひもを離して浮力を稼げ！'
         ],
         ceiling: [
-          '離すタイミングが早すぎ！成層圏へ射出して天井突き抜け！',
-          'ひもを握りしめて振り上げすぎ！上空の限界ラインを突破したぞ！',
-          '遠心力が上向きに尖りすぎ！天井抜ける前にリリースしろ！'
-        ],
-        manual: [
-          '途中でリスタート！300mの壁を越えるまで諦めるなよ！'
+          '離すタイミングが早すぎ！上空の限界ラインを突き抜けたぞ！',
+          '旋回が上へ飛びすぎた！天井を抜ける前にひもを放せ！'
         ]
       };
 
       const PRAISE_COMMENTS = {
-        legend: [
-          '600m突破はもはや曲芸！赤壁も慣性も完全手懐けた神スウィング！',
-          '600m超えの超人軌道！1.5倍ブーストすら乗りこなす異次元の制空権！'
-        ],
-        ultra: [
-          '450mオーバー！振子の角度とリリース呼吸が完璧すぎる！',
-          '450m到達！壁バウンドの減衰すら計算に入ってるような滑空だ！'
+        god: [
+          'ステージ5以上は異次元の制空権！上空旋回も慣性も完全に手懐けた神スウィング！',
+          '高ステージ突破の超人軌道！加速ブーストの重さもものともしない！'
         ],
         great: [
-          '300mライン突破！慣性を切らさないスウィングが綺麗に決まった！',
-          '300m超え達成！赤壁をすり抜ける弧の描き方が最高にキレてる！'
+          'ステージ3以上クリアは立派すぎる！振子の慣性と壁バウンドの読みが冴えてる！',
+          '複数ステージ制覇達成！ゴールラインを射抜くリリース感覚がキレてる！'
         ]
       };
 
@@ -501,7 +486,7 @@
       }
 
       // =========================================================================
-      // Web Audio API サウンド（ミュート連動）
+      // Web Audio API サウンド
       // =========================================================================
       let audioCtx = null;
       let isMuted = shell && typeof shell.isMuted === 'function' ? shell.isMuted() : false;
@@ -516,7 +501,7 @@
           if (AC) audioCtx = new AC();
         }
         if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume();
+          audioCtx.resume().catch(() => {});
         }
       }
 
@@ -550,9 +535,9 @@
         playTone(f, 'sine', 0.12, 0.18, 0, f * 1.5);
       }
 
-      function playWallBounce(mult) {
-        const pitch = 140 + mult * 70;
-        playTone(pitch, 'square', 0.09, mult > 0 ? 0.16 : 0.1, 0, pitch * 0.6);
+      function playWallBounce(factor) {
+        const pitch = 130 + factor * 75;
+        playTone(pitch, 'square', 0.08, factor > 0 ? 0.15 : 0.09, 0, pitch * 0.65);
       }
 
       function playBoostPickup() {
@@ -560,11 +545,11 @@
         playTone(930, 'sine', 0.16, 0.24, 0.06, 1480);
       }
 
-      function playPraiseFanfare() {
-        playTone(587.33, 'triangle', 0.14, 0.22, 0);
-        playTone(739.99, 'triangle', 0.16, 0.22, 0.07);
-        playTone(880.0, 'triangle', 0.2, 0.24, 0.14);
-        playTone(1174.66, 'sine', 0.36, 0.26, 0.21);
+      function playStageClearFanfare() {
+        playTone(587.33, 'triangle', 0.13, 0.22, 0);
+        playTone(739.99, 'triangle', 0.15, 0.22, 0.07);
+        playTone(880.0, 'triangle', 0.18, 0.24, 0.14);
+        playTone(1174.66, 'sine', 0.34, 0.26, 0.21);
       }
 
       function playFailBuzzer() {
@@ -573,7 +558,7 @@
       }
 
       // =========================================================================
-      // 物理・ゲームループ
+      // 物理・ステージ定数
       // =========================================================================
       let width = 440;
       let height = 416;
@@ -591,16 +576,28 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      const BASE_GRAVITY = 1080;
-      const MAX_ROPE_DIST = 310;
+      // 通常時の重力を軽量化（820）、加速アイテム取得時は慣性力1.45倍＆重力1.45倍
+      const NORMAL_GRAVITY = 820;
+      const BOOST_INERTIA_SCALE = 1.45;
+      const BOOST_GRAVITY_SCALE = 1.45;
+      const MAX_ROPE_DIST = 315;
       const BOOST_DURATION = 3.2;
 
-      let score = 0;
-      let maxMeters = 0;
-      let bestMeters = Number(localStorage.getItem(BEST_DIST_KEY) || 0);
+      const START_X = 84;
+      const PX_PER_METER = 10;
+
+      function getStageGoalMeters(stageNum) {
+        return 300 + (stageNum - 1) * 100;
+      }
+
+      let currentStage = 1;
+      let clearedStages = 0;
+      let bestClearedStages = 0;
+      let currentMeters = 0;
       let gameState = 'playing'; // 'playing' | 'ended'
       let started = false;
-      let lastMilestoneMeters = 0;
+      let stageClearBannerTimer = 0;
+      let stageClearBannerText = '';
 
       let platform = {
         x: 34,
@@ -612,7 +609,7 @@
       };
 
       let hero = {
-        x: 84,
+        x: START_X,
         y: 254,
         vx: 0,
         vy: 0,
@@ -642,7 +639,25 @@
       let lastTime = performance.now();
 
       function isLightTheme() {
-        return document.documentElement.getAttribute('data-theme') === 'light';
+        return document.documentElement.dataset.theme === 'light' ||
+          document.documentElement.classList.contains('light');
+      }
+
+      function updateBestClearedStages(cleared) {
+        if (cleared > bestClearedStages) {
+          bestClearedStages = cleared;
+          if (shell && typeof shell.updateStreak === 'function') {
+            shell.updateStreak(bestClearedStages);
+          }
+        }
+      }
+
+      function updateShareLink() {
+        const goalM = getStageGoalMeters(currentStage);
+        const text = `SWING HEROで${clearedStages}ステージクリア（最高：${bestClearedStages}ステージ／到達${currentMeters}m／現在ステージ${currentStage}・目標${goalM}m）！ #POPGAMEPORTAL`;
+        const url = new URL('https://twitter.com/intent/tweet');
+        url.searchParams.set('text', text);
+        xShareLink.href = url.toString();
       }
 
       function triggerFlash(color, duration = 260, peak = 0.65) {
@@ -675,7 +690,7 @@
             size: 4 + Math.random() * 4,
             color,
             alpha: 1,
-            gravity: 380,
+            gravity: NORMAL_GRAVITY * 0.55,
             rot: Math.random() * Math.PI * 2,
             spin: 10
           });
@@ -700,7 +715,7 @@
           const idx = anchors.length;
           const isFirst = idx === 0;
           const ax = isFirst ? 198 : generatedUntilX;
-          const ay = isFirst ? 126 : 62 + Math.random() * 116;
+          const ay = isFirst ? 148 : 88 + Math.random() * 110;
           const moving = !isFirst && idx % 4 === 2;
 
           anchors.push({
@@ -717,17 +732,17 @@
           const midX = (ax + nextX) * 0.5;
           const r = Math.random();
 
-          if (r < 0.12) {
+          if (r < 0.14) {
             boostItems.push({
               x: midX,
-              y: 120 + Math.random() * 125,
+              y: 120 + Math.random() * 120,
               r: 16,
               collected: false,
               phase: Math.random() * Math.PI * 2
             });
           } else if (r < 0.58) {
             const fromBottom = idx % 2 === 0;
-            const wallH = 68 + Math.random() * 44;
+            const wallH = 66 + Math.random() * 42;
             const wy = fromBottom
               ? height - 18 - wallH * 0.5
               : 24 + wallH * 0.5;
@@ -745,11 +760,13 @@
       }
 
       function resetRun() {
-        score = 0;
-        maxMeters = 0;
-        lastMilestoneMeters = 0;
+        currentStage = 1;
+        clearedStages = 0;
+        currentMeters = 0;
         gameState = 'playing';
         started = false;
+        stageClearBannerTimer = 0;
+        stageClearBannerText = '';
         rainDrops = [];
         particles = [];
         shockwaves = [];
@@ -780,11 +797,11 @@
         boostItems = [];
         wallIdCounter = 1;
         generatedUntilX = 198;
-        extendWorldUpTo(3200);
+        extendWorldUpTo(START_X + getStageGoalMeters(1) * PX_PER_METER + 1200);
         cameraX = 0;
 
         hero = {
-          x: 84,
+          x: START_X,
           y: platform.y - 14,
           vx: 0,
           vy: 0,
@@ -800,11 +817,25 @@
           wallContactCooldown: 0
         };
 
+        stageVal.textContent = `${currentStage}`;
         distVal.textContent = '0m';
-        scoreVal.textContent = '0';
-        bestVal.textContent = `${bestMeters}m`;
-        speedText.textContent = '1.0x';
-        statusText.innerHTML = 'スタート台で静止中！タップでひもを繋ごう';
+        goalVal.textContent = `${getStageGoalMeters(currentStage)}m`;
+        updateShareLink();
+      }
+
+      function advanceToNextStage() {
+        clearedStages += 1;
+        updateBestClearedStages(clearedStages);
+        currentStage += 1;
+        stageVal.textContent = `${currentStage}`;
+        goalVal.textContent = `${getStageGoalMeters(currentStage)}m`;
+        stageClearBannerText = `STAGE ${clearedStages} CLEAR! → STAGE ${currentStage}`;
+        stageClearBannerTimer = 1.45;
+        extendWorldUpTo(START_X + getStageGoalMeters(currentStage) * PX_PER_METER + 1200);
+        playStageClearFanfare();
+        triggerFlash('#34d399', 300, 0.55);
+        spawnBurst(hero.x, hero.y, '#34d399', 34, 120);
+        updateShareLink();
       }
 
       function findNearestAnchor() {
@@ -823,13 +854,12 @@
         return best;
       }
 
+      // 全周回転対応：ひも接続角度の制限をなくし、上側へも回り込めるようにする
       function attachRope() {
         if (gameState !== 'playing' || hero.hookedAnchor) return;
+        ensureAudio();
         const target = findNearestAnchor();
-        if (!target) {
-          statusText.innerHTML = pickRandom(OUT_OF_RANGE_COMMENTS);
-          return;
-        }
+        if (!target) return;
 
         const wasMoving = started && Math.hypot(hero.vx, hero.vy) > 35;
         started = true;
@@ -837,11 +867,13 @@
           platform.visible = false;
         }
 
+        // hero は anchor の (sin(theta), cos(theta)) * len 位置にある（theta=0 が真下、Math.PI が真上）
         const dx = hero.x - target.x;
         const dy = hero.y - target.y;
-        const len = Math.max(52, Math.min(MAX_ROPE_DIST, Math.hypot(dx, dy)));
+        const len = Math.max(46, Math.min(MAX_ROPE_DIST, Math.hypot(dx, dy)));
         const theta = Math.atan2(dx, dy);
 
+        // d(x,y)/d(theta) = (len * cos(theta), -len * sin(theta))
         const tx = Math.cos(theta);
         const ty = -Math.sin(theta);
 
@@ -850,16 +882,11 @@
           const rawTangentSpeed = hero.vx * tx + hero.vy * ty;
           const forwardSign = hero.vx >= -5 ? 1 : -1;
           const speedMag = Math.hypot(hero.vx, hero.vy);
-
-          let preservedSpeed;
-          if (Math.sign(rawTangentSpeed || forwardSign) === forwardSign) {
-            preservedSpeed = Math.max(Math.abs(rawTangentSpeed), speedMag * 0.9) * forwardSign;
-          } else {
-            preservedSpeed = Math.max(speedMag * 0.85, 280) * forwardSign;
-          }
-          omega = preservedSpeed / len;
+          const preservedSpeed = Math.max(Math.abs(rawTangentSpeed), speedMag * 0.92, 320);
+          omega = (preservedSpeed * forwardSign) / len;
         } else {
-          omega = theta < 0.25 ? 2.75 : -2.4;
+          // 静止からの初手も上側まで回り込みやすい角速度を付与
+          omega = 3.25;
         }
 
         hero.hookedAnchor = target;
@@ -868,26 +895,21 @@
         hero.angularVel = omega;
 
         playHookAttach();
-        statusText.innerHTML = hero.boostTimer > 0
-          ? `<span class="gold">⚡ 1.5倍ブースト中！</span> ${pickRandom(HOOK_CONNECT_COMMENTS)}`
-          : `<span class="gold">ひも接続中</span> — ${pickRandom(HOOK_CONNECT_COMMENTS)}`;
       }
 
       function releaseRope() {
         if (gameState !== 'playing' || !hero.hookedAnchor) return;
+        ensureAudio();
         const theta = hero.angle;
         const len = hero.ropeLength;
         const omega = hero.angularVel;
 
         const vTangential = omega * len;
-        hero.vx = vTangential * Math.cos(theta) * 1.15;
-        hero.vy = -vTangential * Math.sin(theta) * 1.15;
+        hero.vx = vTangential * Math.cos(theta) * 1.12;
+        hero.vy = -vTangential * Math.sin(theta) * 1.12;
         hero.hookedAnchor = null;
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
-        statusText.innerHTML = hero.boostTimer > 0
-          ? `<span class="gold">⚡ 1.5倍フライト中！</span> ${pickRandom(HOOK_RELEASE_COMMENTS)}`
-          : `<span class="emerald">空中飛行中</span> — ${pickRandom(HOOK_RELEASE_COMMENTS)}`;
       }
 
       function handlePressDown() {
@@ -903,73 +925,57 @@
         }
       }
 
-      function getRunEvaluation(meters, pts, isNewBest) {
-        const qualified = meters >= PRAISE_METERS || pts >= PRAISE_SCORE || (isNewBest && meters >= 150);
-
-        if (!qualified) {
-          if (meters >= 150 || pts >= 1500) {
-            return {
-              qualified: false,
-              isGod: false,
-              stampClass: 'stamp fail',
-              stampLabel: 'あと一歩！',
-              comment: `${meters}mでストップ！300mのラインまであと少し、ひもの切り時を磨け！`
-            };
-          }
-          return {
-            qualified: false,
-            isGod: false,
-            stampClass: 'stamp fail',
-            stampLabel: 'GAME OVER',
-            comment: `${meters}mで沈没！目測とリリース角がバラバラだぞ！`
-          };
-        }
-
-        if (meters >= 600 || pts >= 12000) {
+      function getEndEvaluation() {
+        if (clearedStages >= 5) {
           return {
             qualified: true,
             isGod: true,
             stampClass: 'stamp god',
             stampLabel: 'LEGENDARY!!',
-            comment: pickRandom(PRAISE_COMMENTS.legend)
+            comment: pickRandom(PRAISE_COMMENTS.god)
           };
         }
-        if (meters >= 450 || pts >= 7500) {
+        if (clearedStages >= 3) {
           return {
             qualified: true,
             isGod: true,
             stampClass: 'stamp god',
             stampLabel: 'ULTRA SKILL!!',
-            comment: pickRandom(PRAISE_COMMENTS.ultra)
+            comment: pickRandom(PRAISE_COMMENTS.great)
+          };
+        }
+        if (clearedStages >= 1) {
+          return {
+            qualified: true,
+            isGod: false,
+            stampClass: 'stamp praise',
+            stampLabel: `${clearedStages}ステージ突破！`,
+            comment: `${clearedStages}ステージクリア達成！次のゴールラインも狙える位置にいるぞ！`
           };
         }
         return {
-          qualified: true,
+          qualified: false,
           isGod: false,
-          stampClass: 'stamp praise',
-          stampLabel: isNewBest ? 'NEW BEST!!' : 'GREAT RUN!!',
-          comment: pickRandom(PRAISE_COMMENTS.great)
+          stampClass: 'stamp fail',
+          stampLabel: 'GAME OVER',
+          comment: '1ステージ目（300m）のゴールに届かず沈没！ひもの繋ぎ時と離し時を見極めろ！'
         };
       }
 
-      function triggerGameOver(reasonKey, reasonText) {
+      function triggerGameOver(reasonKey) {
         if (gameState !== 'playing') return;
         gameState = 'ended';
         hero.hookedAnchor = null;
 
-        const isNewBest = maxMeters > bestMeters;
-        if (isNewBest) {
-          bestMeters = maxMeters;
-          localStorage.setItem(BEST_DIST_KEY, String(bestMeters));
-        }
-
-        const evalResult = getRunEvaluation(maxMeters, score, isNewBest);
+        updateBestClearedStages(clearedStages);
+        const evalResult = getEndEvaluation();
+        updateShareLink();
 
         if (evalResult.qualified) {
           if (typeof shell.vibrateSuccess === 'function') {
             shell.vibrateSuccess(evalResult.isGod);
           }
-          playPraiseFanfare();
+          playStageClearFanfare();
           triggerFlash(evalResult.isGod ? '#fbbf24' : '#34d399', 360, 0.72);
           spawnBurst(width * 0.5, height * 0.42, '#fbbf24', 65, Math.max(width, height) * 0.75);
         } else {
@@ -981,25 +987,22 @@
           gameContainer.classList.add('shake');
         }
 
-        bestVal.textContent = `${bestMeters}m`;
         stampText.className = evalResult.stampClass;
         stampText.textContent = evalResult.stampLabel;
-        overlayScore.textContent = `${maxMeters}m / SCORE ${score}`;
+        overlayScore.textContent = `CLEAR ${clearedStages} STAGE / ${currentMeters}m`;
         overlayComment.textContent = evalResult.comment;
-
-        const roastLine = pickRandom(ROAST_BY_REASON[reasonKey] || ROAST_BY_REASON.fall);
-        statusText.innerHTML = evalResult.qualified
-          ? `<span class="emerald">${reasonText}</span>`
-          : `<span class="danger">${roastLine}</span>`;
         overlayBanner.classList.add('show');
       }
 
-      function resolveWallBounces(simDt) {
+      // 壁にぶつかるたびに加速しないよう速度上限を設け、同じ壁に連続ヒットすると反発率を減衰
+      function resolveWallBounces(dt) {
         if (hero.wallContactCooldown > 0) {
-          hero.wallContactCooldown = Math.max(0, hero.wallContactCooldown - simDt);
+          hero.wallContactCooldown = Math.max(0, hero.wallContactCooldown - dt);
         }
 
         const radius = 12;
+        const maxPostBounceSpeed = 760;
+
         for (const w of walls) {
           const halfW = w.w * 0.5;
           const halfH = w.h * 0.5;
@@ -1026,17 +1029,27 @@
                 hero.lastWallId = w.id;
                 hero.wallHitStreak = 0;
               }
-              hero.wallContactCooldown = 0.65;
+              hero.wallContactCooldown = 0.75;
 
-              const bounceFactor = Math.max(0, 2.0 - hero.wallHitStreak * 0.5);
+              // 連続ヒットで反発率を 1.15 -> 0.8 -> 0.45 -> 0.15 -> 0 と減衰
+              const restitution = Math.max(0, 1.15 - hero.wallHitStreak * 0.35);
 
               const vTangentX = hero.vx - vn * nx;
               const vTangentY = hero.vy - vn * ny;
-              const vNormalReflectedX = -vn * nx * bounceFactor;
-              const vNormalReflectedY = -vn * ny * bounceFactor;
+              const vNormalReflectedX = -vn * nx * restitution;
+              const vNormalReflectedY = -vn * ny * restitution;
 
-              hero.vx = vTangentX + vNormalReflectedX;
-              hero.vy = vTangentY + vNormalReflectedY;
+              let nextVx = vTangentX * 0.94 + vNormalReflectedX;
+              let nextVy = vTangentY * 0.94 + vNormalReflectedY;
+              const nextSpeed = Math.hypot(nextVx, nextVy);
+              if (nextSpeed > maxPostBounceSpeed) {
+                const scale = maxPostBounceSpeed / nextSpeed;
+                nextVx *= scale;
+                nextVy *= scale;
+              }
+
+              hero.vx = nextVx;
+              hero.vy = nextVy;
 
               if (hero.hookedAnchor) {
                 const a = hero.hookedAnchor;
@@ -1049,34 +1062,39 @@
                 hero.angularVel = tSpeed / len;
               }
 
-              playWallBounce(bounceFactor);
-              statusText.innerHTML = `<span class="gold">${pickRandom(WALL_BOUNCE_COMMENTS)}</span>（反発 ${bounceFactor}倍）`;
+              playWallBounce(restitution);
               spawnBurst(
                 closestX,
                 closestY,
-                bounceFactor > 0 ? (isLightTheme() ? '#be123c' : '#fb7185') : '#94a3b8',
-                bounceFactor > 0 ? 14 : 7,
-                bounceFactor > 0 ? 65 : 35
+                restitution > 0 ? (isLightTheme() ? '#be123c' : '#fb7185') : '#94a3b8',
+                restitution > 0 ? 12 : 6,
+                restitution > 0 ? 55 : 30
               );
             }
           }
         }
       }
 
+      // 加速アイテム中は「慣性力」だけ1.45倍にし、「重力」も1.45倍に強める
       function updatePhysics(dt) {
         const tNow = performance.now() * 0.001;
-        const simScale = hero.boostTimer > 0 ? 1.5 : 1.0;
-        const simDt = dt * simScale;
+        const isBoosted = hero.boostTimer > 0;
+        const inertiaScale = isBoosted ? BOOST_INERTIA_SCALE : 1.0;
+        const gravity = NORMAL_GRAVITY * (isBoosted ? BOOST_GRAVITY_SCALE : 1.0);
+
+        if (stageClearBannerTimer > 0) {
+          stageClearBannerTimer = Math.max(0, stageClearBannerTimer - dt);
+        }
 
         for (const cl of clouds) {
-          cl.x -= cl.speed * simDt;
+          cl.x -= cl.speed * inertiaScale * dt;
           if (cl.x + cl.w < cameraX - 80) {
             cl.x = cameraX + width + 80 + Math.random() * 140;
           }
         }
 
         if (!platform.visible && platform.fade > 0) {
-          platform.fade = Math.max(0, platform.fade - simDt * 5);
+          platform.fade = Math.max(0, platform.fade - dt * 5);
         }
 
         for (const a of anchors) {
@@ -1089,48 +1107,38 @@
           if (hero.boostTimer > 0) {
             hero.boostTimer = Math.max(0, hero.boostTimer - dt);
           }
-          speedText.textContent = hero.boostTimer > 0 ? '1.5x ⚡' : '1.0x';
 
           const speedMag = Math.hypot(hero.vx, hero.vy);
-          hero.posePhase += simDt * Math.min(24, speedMag * 0.025);
+          hero.posePhase += dt * inertiaScale * Math.min(24, speedMag * 0.025);
 
           if (hero.hookedAnchor) {
             const a = hero.hookedAnchor;
-            const apexBoost = 1.0 + Math.pow(Math.min(1, Math.abs(hero.angle) / 1.45), 1.4) * 1.25;
-            const torqueAcc = -(BASE_GRAVITY / hero.ropeLength) * Math.sin(hero.angle) * apexBoost;
+            const torqueAcc = -(gravity / hero.ropeLength) * Math.sin(hero.angle);
 
-            hero.angularVel += torqueAcc * simDt;
-            hero.angularVel *= Math.pow(0.9975, simDt * 60);
-            hero.angle += hero.angularVel * simDt;
+            hero.angularVel += torqueAcc * dt;
+            hero.angularVel *= Math.pow(0.9985, dt * 60);
+            hero.angle += hero.angularVel * inertiaScale * dt;
 
-            if (hero.angle > 1.52) {
-              hero.angle = 1.52;
-              if (hero.angularVel > 0) {
-                hero.angularVel *= -0.65;
-              }
-            } else if (hero.angle < -1.52) {
-              hero.angle = -1.52;
-              if (hero.angularVel < 0) {
-                hero.angularVel *= -0.65;
-              }
-            }
+            // 角度は正規化しつつ全周回転を許可
+            if (hero.angle > Math.PI * 2) hero.angle -= Math.PI * 2;
+            if (hero.angle < -Math.PI * 2) hero.angle += Math.PI * 2;
 
             hero.x = a.x + Math.sin(hero.angle) * hero.ropeLength;
             hero.y = a.y + Math.cos(hero.angle) * hero.ropeLength;
 
-            const vTangential = hero.angularVel * hero.ropeLength;
+            const vTangential = hero.angularVel * hero.ropeLength * inertiaScale;
             hero.vx = vTangential * Math.cos(hero.angle);
             hero.vy = -vTangential * Math.sin(hero.angle);
           } else {
-            const drag = Math.pow(0.998, simDt * 60);
-            hero.vx *= drag;
-            hero.vy = (hero.vy + BASE_GRAVITY * simDt) * drag;
-            hero.x += hero.vx * simDt;
-            hero.y += hero.vy * simDt;
+            const drag = Math.pow(0.9985, dt * 60);
+            hero.vx = hero.vx * Math.pow(inertiaScale, dt * 3.2) * drag;
+            hero.vy = (hero.vy + gravity * dt) * drag;
+            hero.x += hero.vx * dt;
+            hero.y += hero.vy * dt;
             hero.angle = Math.atan2(hero.vx, Math.max(80, -hero.vy)) * 0.35;
           }
 
-          resolveWallBounces(simDt);
+          resolveWallBounces(dt);
 
           for (const item of boostItems) {
             if (!item.collected) {
@@ -1138,41 +1146,24 @@
               if (d <= item.r + 18) {
                 item.collected = true;
                 hero.boostTimer = BOOST_DURATION;
-                score += 250;
-                scoreVal.textContent = `${score}`;
+                hero.vx *= BOOST_INERTIA_SCALE;
+                hero.vy *= BOOST_INERTIA_SCALE;
+                if (hero.hookedAnchor) {
+                  hero.angularVel *= BOOST_INERTIA_SCALE;
+                }
                 playBoostPickup();
                 triggerFlash('#38bdf8', 240, 0.52);
                 spawnBurst(item.x, item.y, '#38bdf8', 22, 105);
-                statusText.innerHTML = `<span class="gold">⚡ 1.5倍加速アイテム取得！</span> 物理演算も視界も1.5倍速！`;
               }
             }
           }
 
-          const curMeters = Math.max(0, Math.floor((hero.x - 84) / 10));
-          if (curMeters > maxMeters) {
-            const gainedMeters = curMeters - maxMeters;
-            maxMeters = curMeters;
-            score += gainedMeters * 10;
-            distVal.textContent = `${maxMeters}m`;
-            scoreVal.textContent = `${score}`;
+          currentMeters = Math.max(0, Math.floor((hero.x - START_X) / PX_PER_METER));
+          distVal.textContent = `${currentMeters}m`;
 
-            if (maxMeters > bestMeters) {
-              bestMeters = maxMeters;
-              localStorage.setItem(BEST_DIST_KEY, String(bestMeters));
-              bestVal.textContent = `${bestMeters}m`;
-            }
-
-            const milestone = Math.floor(maxMeters / 100) * 100;
-            if (milestone >= 300 && milestone > lastMilestoneMeters) {
-              lastMilestoneMeters = milestone;
-              if (milestone >= 600) {
-                statusText.innerHTML = `<span class="emerald">★ ${milestone}m到達！神業スウィング炸裂中！</span>`;
-              } else if (milestone >= 450) {
-                statusText.innerHTML = `<span class="emerald">★ ${milestone}m突破！天才的な慣性コントロール！</span>`;
-              } else {
-                statusText.innerHTML = `<span class="emerald">★ ${milestone}m突破！高評価ライン到達、このまま伸ばせ！</span>`;
-              }
-            }
+          const goalMeters = getStageGoalMeters(currentStage);
+          if (currentMeters >= goalMeters) {
+            advanceToNextStage();
           }
 
           extendWorldUpTo(hero.x + 2400);
@@ -1180,24 +1171,24 @@
           hero.trail.push({
             x: hero.x,
             y: hero.y,
-            boost: hero.boostTimer > 0,
+            boost: isBoosted,
             life: 1
           });
           if (hero.trail.length > 40) hero.trail.shift();
 
-          const leadRatio = hero.boostTimer > 0 ? 0.2 : 0.24;
+          const leadRatio = isBoosted ? 0.2 : 0.24;
           const targetCam = Math.max(0, hero.x - width * leadRatio);
-          cameraX += (targetCam - cameraX) * Math.min(1, simDt * 10);
+          cameraX += (targetCam - cameraX) * Math.min(1, dt * 10);
 
           if (hero.y > height + 36) {
-            triggerGameOver('fall', '奈落へ落下！');
+            triggerGameOver('fall');
           } else if (hero.y < -85) {
-            triggerGameOver('ceiling', '上空限界を突破！');
+            triggerGameOver('ceiling');
           }
         }
 
         for (let i = hero.trail.length - 1; i >= 0; i--) {
-          hero.trail[i].life -= simDt * 2.1;
+          hero.trail[i].life -= dt * inertiaScale * 2.1;
           if (hero.trail[i].life <= 0) hero.trail.splice(i, 1);
         }
 
@@ -1239,15 +1230,6 @@
           ctx.lineWidth = 2.6;
           ctx.beginPath();
           ctx.arc(0, -2, 23 + Math.sin(phase * 1.8) * 3, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.moveTo(-40, -13);
-          ctx.lineTo(-12, -13);
-          ctx.moveTo(-46, -1);
-          ctx.lineTo(-13, -1);
-          ctx.moveTo(-38, 11);
-          ctx.lineTo(-11, 11);
           ctx.stroke();
         }
 
@@ -1381,12 +1363,26 @@
           ctx.restore();
         }
 
-        ctx.font = '800 11px "JetBrains Mono", monospace';
-        ctx.fillStyle = isLightTheme() ? 'rgba(120, 53, 15, 0.45)' : 'rgba(251, 191, 36, 0.35)';
-        for (let m = 100; m <= maxMeters + 400; m += 100) {
-          const mx = 84 + m * 10;
-          if (mx < cameraX - 40 || mx > cameraX + width + 40) continue;
-          ctx.fillText(`${m}m`, mx - 12, 20);
+        // 各ステージのゴールラインを描画
+        ctx.font = '900 11px "JetBrains Mono", monospace';
+        for (let s = 1; s <= currentStage + 1; s++) {
+          const gMeters = getStageGoalMeters(s);
+          const gx = START_X + gMeters * PX_PER_METER;
+          if (gx < cameraX - 40 || gx > cameraX + width + 40) continue;
+
+          ctx.save();
+          ctx.strokeStyle = emeraldColor;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.moveTo(gx, 14);
+          ctx.lineTo(gx, height - 18);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = emeraldColor;
+          ctx.fillText(`ST.${s} GOAL (${gMeters}m)`, gx + 6, 26);
+          ctx.restore();
         }
 
         for (const w of walls) {
@@ -1491,21 +1487,18 @@
 
         ctx.restore();
 
-        if (hero.boostTimer > 0 && gameState === 'playing') {
+        if (stageClearBannerTimer > 0 && gameState === 'playing') {
           ctx.save();
-          ctx.strokeStyle = isLightTheme() ? 'rgba(2, 132, 199, 0.32)' : 'rgba(56, 189, 248, 0.32)';
-          ctx.lineWidth = 2.2;
-          const cx = width * 0.5;
-          const cy = height * 0.5;
-          for (let i = 0; i < 18; i++) {
-            const ang = (i / 18) * Math.PI * 2 + now * 0.022;
-            const rInner = Math.min(width, height) * 0.34 + Math.sin(now * 0.025 + i) * 14;
-            const rOuter = Math.max(width, height) * 0.74;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(ang) * rInner, cy + Math.sin(ang) * rInner);
-            ctx.lineTo(cx + Math.cos(ang) * rOuter, cy + Math.sin(ang) * rOuter);
-            ctx.stroke();
-          }
+          ctx.globalAlpha = Math.min(1, stageClearBannerTimer * 1.4);
+          ctx.fillStyle = isLightTheme() ? 'rgba(4, 120, 87, 0.92)' : 'rgba(16, 185, 129, 0.92)';
+          ctx.beginPath();
+          ctx.roundRect(width * 0.5 - 150, 44, 300, 34, 12);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 13px "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(stageClearBannerText, width * 0.5, 61);
           ctx.restore();
         }
 
@@ -1553,7 +1546,7 @@
       // 入力イベント
       // =========================================================================
       stageBox.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button, a')) return;
         e.preventDefault();
         handlePressDown();
       });
