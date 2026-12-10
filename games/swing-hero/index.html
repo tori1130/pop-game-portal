@@ -163,13 +163,13 @@
       position: absolute;
       inset: 12px;
       border-radius: 16px;
-      background: rgba(17, 13, 9, 0.93);
+      background: rgba(17, 13, 9, 0.92);
       backdrop-filter: blur(6px);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 10px;
       padding: 16px;
       text-align: center;
       z-index: 20;
@@ -191,7 +191,7 @@
     }
 
     .stamp {
-      font-size: 23px;
+      font-size: 24px;
       font-weight: 900;
       padding: 6px 18px;
       border-radius: 14px;
@@ -233,7 +233,7 @@
     }
 
     .overlay-comment {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--accent-gold);
       max-width: 360px;
@@ -241,9 +241,9 @@
     }
 
     .overlay-actions {
-      margin-top: 2px;
+      margin-top: 4px;
       width: 100%;
-      max-width: 336px;
+      max-width: 340px;
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -253,17 +253,16 @@
       pointer-events: auto;
     }
 
-    /* 「Xで自慢する」を最上段＆高コントラストの主役ボタンに強化 */
     .x-share-btn {
       width: 100%;
-      min-height: 52px;
+      min-height: 50px;
       padding: 12px 18px;
-      border-radius: 15px;
+      border-radius: 14px;
       border: 2px solid #fde047;
-      background: linear-gradient(135deg, #fbbf24 0%, #34d399 100%);
-      color: #0f172a;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(251, 191, 36, 0.34));
+      color: var(--text-main);
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       letter-spacing: 0.03em;
       text-decoration: none;
@@ -274,68 +273,63 @@
       cursor: pointer;
       pointer-events: auto;
       touch-action: manipulation;
-      box-shadow: 0 5px 0 #047857, 0 0 24px rgba(52, 211, 153, 0.45);
-      animation: sharePulse 2s ease-in-out infinite;
-      transition: transform 0.08s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 4px 0 rgba(4, 120, 87, 0.65), 0 0 20px rgba(52, 211, 153, 0.35);
+      animation: sharePulse 2.2s ease-in-out infinite;
+      transition: transform 0.08s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
     }
 
     .x-share-btn:hover {
-      filter: brightness(1.06);
-      box-shadow: 0 5px 0 #047857, 0 0 30px rgba(251, 191, 36, 0.65);
+      border-color: var(--accent-emerald);
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.45), rgba(251, 191, 36, 0.42));
+      box-shadow: 0 4px 0 rgba(180, 83, 9, 0.6), 0 0 24px rgba(251, 191, 36, 0.48);
     }
 
     .x-share-btn:active {
       transform: translateY(3px);
-      box-shadow: 0 2px 0 #047857;
+      box-shadow: 0 1px 0 rgba(4, 120, 87, 0.65);
     }
 
     .x-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
-      background: #0f172a;
-      color: #fde047;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--accent-gold);
+      color: #14100c;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       line-height: 1;
     }
 
     @keyframes sharePulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.025); }
+      50% { transform: scale(1.02); }
     }
 
-    /* もう一度スウィングはサブボタンとして下に配置 */
     .retry-btn {
       width: 100%;
-      min-height: 42px;
-      padding: 9px 16px;
-      border: 2px solid var(--border-line);
-      border-radius: 13px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 14px;
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--text-sub);
-      background: var(--bg-card);
-      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #14100c;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      box-shadow: 0 4px 0 #b45309, 0 6px 16px rgba(245, 158, 11, 0.35);
       cursor: pointer;
       pointer-events: auto;
       touch-action: manipulation;
-      transition: transform 0.08s ease, color 0.12s ease, border-color 0.12s ease;
-    }
-
-    .retry-btn:hover {
-      color: var(--text-main);
-      border-color: var(--accent-gold);
+      transition: transform 0.08s ease;
     }
 
     .retry-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #b45309;
     }
 
     .control-bar {
@@ -611,16 +605,17 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // 通常時の軽快な滞空感を取り戻す重力設定
-      const NORMAL_GRAVITY = 900;
+      // 2個前のコードと同じ通常重力（1140）をベースにしつつ、初期速度＆途中減速を調整
+      const NORMAL_GRAVITY = 1140;
       const MAX_ROPE_DIST = 315;
       const BOOST_DURATION = 3.0;
-      const HORIZONTAL_BOOST_ACCEL = 760;
-      const HORIZONTAL_BOOST_TOP_VX = 680;
+      const HORIZONTAL_BOOST_ACCEL = 420;
+      const HORIZONTAL_BOOST_TOP_VX = 520;
 
       const START_X = 84;
       const PX_PER_METER = 10;
 
+      // 1st=300m, 2nd=700m (+400m), 3rd=1200m (+500m)...
       function getStageGoalMeters(stageNum) {
         let goal = 0;
         for (let s = 1; s <= stageNum; s++) {
@@ -899,6 +894,7 @@
         return best;
       }
 
+      // 初期スタート速度が速すぎないよう落ち着かせつつ、直前の慣性を維持
       function attachRope() {
         if (gameState !== 'playing' || hero.hookedAnchor) return;
         ensureAudio();
@@ -924,7 +920,8 @@
           const vTangent = hero.vx * tx + hero.vy * ty;
           omega = vTangent / len;
         } else {
-          omega = 3.65;
+          // 初期スタートは速すぎない角速度に設定
+          omega = 2.45;
         }
 
         hero.hookedAnchor = target;
@@ -942,10 +939,9 @@
         const len = hero.ropeLength;
         const omega = hero.angularVel;
 
-        // 軽快な放物線を描くように慣性を維持
         const vTangential = omega * len;
-        hero.vx = vTangential * Math.cos(theta) * 1.06;
-        hero.vy = -vTangential * Math.sin(theta) * 1.06;
+        hero.vx = vTangential * Math.cos(theta) * 1.03;
+        hero.vy = -vTangential * Math.sin(theta) * 1.03;
         hero.hookedAnchor = null;
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
@@ -1036,13 +1032,14 @@
         overlayBanner.classList.add('show');
       }
 
+      // サブステップ分割による壁すり抜け防止 ＋ 途中減速を抑えた接線維持
       function resolveWallBounces(dt) {
         if (hero.wallContactCooldown > 0) {
           hero.wallContactCooldown = Math.max(0, hero.wallContactCooldown - dt);
         }
 
         const radius = 12;
-        const maxPostBounceSpeed = 720;
+        const maxPostBounceSpeed = 540;
 
         for (const w of walls) {
           if (Math.abs(hero.x - w.x) > w.w * 0.5 + radius + 80) continue;
@@ -1074,15 +1071,15 @@
               }
               hero.wallContactCooldown = 0.75;
 
-              const restitution = Math.max(0, 1.1 - hero.wallHitStreak * 0.35);
+              const restitution = Math.max(0, 1.05 - hero.wallHitStreak * 0.35);
 
               const vTangentX = hero.vx - vn * nx;
               const vTangentY = hero.vy - vn * ny;
               const vNormalReflectedX = -vn * nx * restitution;
               const vNormalReflectedY = -vn * ny * restitution;
 
-              let nextVx = vTangentX * 0.92 + vNormalReflectedX;
-              let nextVy = vTangentY * 0.92 + vNormalReflectedY;
+              let nextVx = vTangentX * 0.97 + vNormalReflectedX;
+              let nextVy = vTangentY * 0.97 + vNormalReflectedY;
               const nextSpeed = Math.hypot(nextVx, nextVy);
               if (nextSpeed > maxPostBounceSpeed) {
                 const scale = maxPostBounceSpeed / nextSpeed;
@@ -1117,13 +1114,14 @@
         }
       }
 
+      // 加速アイテム中は慣性力・重力は変えず、横軸方向の速度（vx）のみ上昇（再取得は残り時間リセット）
       function stepSubMotion(subDt, isBoosted, gravity) {
         if (hero.hookedAnchor) {
           const a = hero.hookedAnchor;
           const torqueAcc = -(gravity / hero.ropeLength) * Math.sin(hero.angle);
 
           hero.angularVel += torqueAcc * subDt;
-          hero.angularVel *= Math.pow(0.999, subDt * 60);
+          hero.angularVel *= Math.pow(0.9995, subDt * 60);
           hero.angle += hero.angularVel * subDt;
 
           if (hero.angle > Math.PI * 2) hero.angle -= Math.PI * 2;
@@ -1147,7 +1145,7 @@
           hero.vx = nextVx;
           hero.vy = nextVy;
         } else {
-          const drag = Math.pow(0.999, subDt * 60);
+          const drag = Math.pow(0.9995, subDt * 60);
           hero.vx *= drag;
           if (isBoosted) {
             hero.vx = Math.min(HORIZONTAL_BOOST_TOP_VX, hero.vx + HORIZONTAL_BOOST_ACCEL * subDt);
@@ -1601,7 +1599,7 @@
       }
 
       // =========================================================================
-      // 入力イベント（オーバーレイ操作・X共有リンクを最優先で通す）
+      // 入力イベント
       // =========================================================================
       stageBox.addEventListener('pointerdown', (e) => {
         if (gameState !== 'playing') return;
@@ -1624,14 +1622,14 @@
         handlePressDown();
       });
 
-      xShareLink.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-        updateShareLink();
-      });
-
       xShareLink.addEventListener('click', (e) => {
         e.stopPropagation();
-        updateShareLink();
+        const shareUrl = buildShareUrl();
+        xShareLink.href = shareUrl;
+        const opened = window.open(shareUrl, '_blank', 'noopener,noreferrer');
+        if (opened) {
+          e.preventDefault();
+        }
       });
 
       retryBtn.addEventListener('click', (e) => {
