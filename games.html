@@ -1,137 +1,23 @@
-<!DOCTYPE html>
-<html lang="ja" data-theme="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ゲーム一覧 | POP!</title>
-  <link rel="stylesheet" href="./assets/css/portal.css?v=4" />
-  <style>
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      text-decoration: none;
-    }
-    .brand-logo-img {
-      display: block;
-      height: 34px;
-      width: auto;
-      max-width: 112px;
-      object-fit: contain;
-      border-radius: 8px;
-    }
-    :root[data-theme="dark"] .brand-logo-img {
-      mix-blend-mode: screen;
-    }
-    :root[data-theme="light"] .brand-logo-img {
-      background: #0b090e;
-      padding: 2px 6px;
-      border-radius: 9px;
-    }
-  </style>
-  <script>
-    (function () {
-      const saved = localStorage.getItem('pop_theme');
-      if (saved === 'dark' || saved === 'light') {
-        document.documentElement.setAttribute('data-theme', saved);
-      }
-    })();
-  </script>
-</head>
-<body>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="./index.html" aria-label="POP!">
-        <img src="./assets/img/pop-logo.png" alt="POP!" class="brand-logo-img" />
-      </a>
-      <div class="header-actions">
-        <a class="btn" href="./index.html">トップへ</a>
-        <button id="themeToggle" class="btn" type="button">🌙 ダーク</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <section aria-label="ゲーム一覧">
-      <div class="section-head">
-        <h1>ゲーム一覧</h1>
-        <label class="search-box">
-          <span>🔍</span>
-          <input id="searchInput" type="search" placeholder="ゲーム名・ジャンルで検索..." autocomplete="off" />
-        </label>
-      </div>
-      <div id="gameGrid" class="game-grid"></div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <span>© POP!</span>
-      <div class="footer-links">
-        <a href="./privacy.html">プライバシーポリシー</a>
-        <a href="./about.html">運営者情報・お問い合わせ</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="./assets/js/catalog.js?v=4"></script>
-  <script>
-    const themeBtn = document.getElementById('themeToggle');
-    function syncThemeButton() {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      themeBtn.textContent = isDark ? '☀️ ライト' : '🌙 ダーク';
-    }
-    themeBtn.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme');
-      const next = current === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('pop_theme', next);
-      syncThemeButton();
-    });
-    syncThemeButton();
-
-    const games = window.PortalCatalog.getSortedGames();
-    const gameGrid = document.getElementById('gameGrid');
-    const searchInput = document.getElementById('searchInput');
-
-    function renderGames(keyword = '') {
-      const q = keyword.trim().toLowerCase();
-      const filtered = q
-        ? games.filter((g) =>
-            g.title.toLowerCase().includes(q) ||
-            g.tag.toLowerCase().includes(q) ||
-            (g.category || '').toLowerCase().includes(q) ||
-            g.description.toLowerCase().includes(q)
-          )
-        : games;
-
-      if (!filtered.length) {
-        gameGrid.innerHTML = '<p style="color:var(--muted);">該当するゲームが見つからないぞ。</p>';
-        return;
-      }
-
-      gameGrid.innerHTML = filtered.map((g) => {
-        const badge = window.PortalCatalog.getRankBadge(g);
-        return `
-          <article class="game-card">
-            <a href="${g.url}" class="thumb-box" style="background:${g.thumbBg};color:${g.thumbFg};">
-              <span class="rank-badge badge-${badge.type}">${badge.text}</span>
-              <span>${g.glyph}</span>
-            </a>
-            <div class="card-body">
-              <div>
-                <div class="card-tag">${g.tag}</div>
-                <h2 class="card-title">${g.title}</h2>
-                <p class="card-desc">${g.description}</p>
-              </div>
-              <a class="card-open-btn" href="${g.url}">遊ぶ</a>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    searchInput.addEventListener('input', (e) => renderGames(e.target.value));
-    renderGames('');
-  </script>
-</body>
-</html>
+.brand {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.brand-logo-img {
+  display: block;
+  height: 46px;
+  width: auto;
+  max-width: 150px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+:root[data-theme="dark"] .brand-logo-img {
+  mix-blend-mode: screen;
+}
+:root[data-theme="light"] .brand-logo-img {
+  background: #0b090e;
+  padding: 3px 8px;
+  border-radius: 10px;
+}
