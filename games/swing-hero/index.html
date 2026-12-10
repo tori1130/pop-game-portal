@@ -605,11 +605,11 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // 通常時の軽快な動き（重力980・軽やかな慣性とリリース）
-      const NORMAL_GRAVITY = 980;
+      // 通常時の軽快な動き（重力920・減速をほぼなくし慣性で少し上がってから落ちる軌道）
+      const NORMAL_GRAVITY = 920;
       const MAX_ROPE_DIST = 315;
       const BOOST_DURATION = 3.0;
-      const BOOST_SPEED_SCALE = 1.32;
+      const BOOST_SPEED_SCALE = 1.25;
       const BOOST_MAX_SPEED = 660;
 
       const START_X = 84;
@@ -900,13 +900,15 @@
         return best;
       }
 
+      // 後ろ向き（自分より左）のアンカーに繋いでも慣性が打ち消されず、
+      // 一度少し上がってから落ちてくるアーチを描けるよう角速度と初速を保持・補完
       function attachRope() {
         if (gameState !== 'playing' || hero.hookedAnchor) return;
         ensureAudio();
         const target = findNearestAnchor();
         if (!target) return;
 
-        const wasMoving = started && Math.hypot(hero.vx, hero.vy) > 25;
+        const wasMoving = started && Math.hypot(hero.vx, hero.vy) > 20;
         started = true;
         if (platform.visible) {
           platform.visible = false;
@@ -917,15 +919,30 @@
         const len = Math.max(46, Math.min(MAX_ROPE_DIST, Math.hypot(dx, dy)));
         const theta = Math.atan2(dx, dy);
 
+        // 振り子上の接線単位ベクトル: (cos(theta), -sin(theta))
         const tx = Math.cos(theta);
         const ty = -Math.sin(theta);
 
         let omega;
         if (wasMoving) {
+          // 後ろ向き（target.x < hero.x, dx > 0）へ繋ぎつつ右向き慣性(vx > 0)がある場合、
+          // 接線内積が小さくなっても進行方向の勢いを殺さないように下限・リフトを確保
           const vTangent = hero.vx * tx + hero.vy * ty;
-          omega = vTangent / len;
+          const speedMag = Math.hypot(hero.vx, hero.vy);
+          const isBehindAnchor = dx > 8 && hero.vx > 20;
+
+          if (isBehindAnchor) {
+            // 後ろ側アンカーへ繋ぐと振り子角度がプラス側になり、omega > 0 で右上方へ持ち上がる
+            const minLiftTangent = Math.max(vTangent, speedMag * 0.85, 195);
+            omega = minLiftTangent / len;
+          } else {
+            // 順手側アンカーでも極端な減速が起きないよう元の速さの85%を下回らないようにする
+            const minPreserve = Math.sign(vTangent || hero.vx || 1) * Math.min(speedMag, Math.abs(vTangent) + speedMag * 0.25);
+            const chosenTangent = Math.abs(vTangent) >= speedMag * 0.75 ? vTangent : minPreserve;
+            omega = chosenTangent / len;
+          }
         } else {
-          omega = 2.85;
+          omega = 2.95;
         }
 
         hero.hookedAnchor = target;
@@ -944,8 +961,8 @@
         const omega = hero.angularVel;
 
         const vTangential = omega * len;
-        hero.vx = vTangential * Math.cos(theta) * 1.07;
-        hero.vy = -vTangential * Math.sin(theta) * 1.07;
+        hero.vx = vTangential * Math.cos(theta) * 1.08;
+        hero.vy = -vTangential * Math.sin(theta) * 1.08;
         hero.hookedAnchor = null;
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
@@ -1081,8 +1098,8 @@
               const vNormalReflectedX = -vn * nx * restitution;
               const vNormalReflectedY = -vn * ny * restitution;
 
-              let nextVx = vTangentX * 0.97 + vNormalReflectedX;
-              let nextVy = vTangentY * 0.97 + vNormalReflectedY;
+              let nextVx = vTangentX * 0.99 + vNormalReflectedX;
+              let nextVy = vTangentY * 0.99 + vNormalReflectedY;
               const nextSpeed = Math.hypot(nextVx, nextVy);
               if (nextSpeed > maxPostBounceSpeed) {
                 const scale = maxPostBounceSpeed / nextSpeed;
@@ -1117,14 +1134,15 @@
         }
       }
 
-      // 加速アイテムは進行方向（現在の速度ベクトル方向）を強制変更せず、速度（スカラー速さ）のみを引き上げる
+      // 減速判定をほぼなくし、一度勢いで少し上がってから重力で落ちる滑らかな弧を描く
       function stepSubMotion(subDt, isBoosted, gravity) {
         if (hero.hookedAnchor) {
           const a = hero.hookedAnchor;
-          const torqueAcc = -(gravity / hero.ropeLength) * Math.sin(hero.angle);
+          // 振り子トルクの効きをやや抑えめにし、慣性で上がってから落ちる弧を自然に作る
+          const torqueAcc = -(gravity * 0.78 / hero.ropeLength) * Math.sin(hero.angle);
 
           hero.angularVel += torqueAcc * subDt;
-          hero.angularVel *= Math.pow(0.9995, subDt * 60);
+          hero.angularVel *= Math.pow(0.9999, subDt * 60);
           hero.angle += hero.angularVel * subDt;
 
           if (hero.angle > Math.PI * 2) hero.angle -= Math.PI * 2;
@@ -1145,7 +1163,7 @@
           hero.vx = vTangential * Math.cos(hero.angle);
           hero.vy = -vTangential * Math.sin(hero.angle);
         } else {
-          const drag = Math.pow(0.9995, subDt * 60);
+          const drag = Math.pow(0.9999, subDt * 60);
           hero.vx *= drag;
           hero.vy = (hero.vy + gravity * subDt) * drag;
 
@@ -1171,9 +1189,7 @@
             const d = Math.hypot(hero.x - item.x, hero.y - item.y);
             if (d <= item.r + 18) {
               item.collected = true;
-              // 加速中に再取得しても重ね掛けせず残り時間をリセット
               hero.boostTimer = BOOST_DURATION;
-              // 現在の速度方向は保ったまま速さのみ引き上げ
               if (hero.hookedAnchor) {
                 const maxOmega = BOOST_MAX_SPEED / hero.ropeLength;
                 hero.angularVel = Math.max(-maxOmega, Math.min(maxOmega, hero.angularVel * 1.18));
