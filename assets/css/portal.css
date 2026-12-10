@@ -90,7 +90,7 @@ input {
 
 .brand-logo-img {
   display: block;
-  height: 76px; /* ヘッダー高さ(約96px) × 0.8 ≒ 76px */
+  height: 96px;
   width: auto;
   max-width: 240px;
   object-fit: contain;
