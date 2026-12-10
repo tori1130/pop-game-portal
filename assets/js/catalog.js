@@ -75,20 +75,20 @@ window.PORTAL_GAMES = [
     glyph: '🔢'
   },
   {
-  id: 'swing-hero',
-  rank: 6,
-  hot: true,
-  category: 'action',
-  title: 'SWING HERO',
-  tag: '全周スウィング',
-  description: '1ステージ目300m、以降は+100mずつゴールが伸びるステージ制アクション。ひもを繋いで全周回転と慣性を操れ！',
-  url: './games/swing-hero/index.html',
-  streakKey: 'swing-hero_best_streak_v1',
-  streakUnit: 'ステージ',
-  thumbBg: '#1d160f',
-  thumbFg: '#fbbf24',
-  glyph: '🕸️'
-}
+    id: 'swing-hero',
+    rank: 6,
+    hot: true,
+    category: 'action',
+    title: 'SWING HERO',
+    tag: '全周スウィング',
+    description: '1ステージ目300m、以降は+100mずつゴールが伸びるステージ制アクション。ひもを繋いで全周回転と慣性を操れ！',
+    url: './games/swing-hero/index.html',
+    streakKey: 'swing-hero_best_streak_v1',
+    streakUnit: 'ステージ',
+    thumbBg: '#1d160f',
+    thumbFg: '#fbbf24',
+    glyph: '🕸️'
+  }
 ];
 
 window.PortalCatalog = {
