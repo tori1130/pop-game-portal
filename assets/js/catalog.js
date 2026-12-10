@@ -9,6 +9,7 @@ window.PORTAL_GAMES = [
     description: '泡が引いたあとの液面を目標ライン手前 -5.0%〜0.0% に止めよう。',
     url: './games/beer-pour/index.html',
     streakKey: 'beer_pour_best_streak_v1',
+    streakUnit: '連続',
     thumbBg: 'linear-gradient(135deg, #fef3c7 0%, #f59e0b 100%)',
     thumbFg: '#451a03',
     glyph: '🍺'
@@ -23,6 +24,7 @@ window.PORTAL_GAMES = [
     description: '赤いゾーンに入った瞬間に一刀両断。連続成功で倍率が伸びる。',
     url: './games/just-slash/index.html',
     streakKey: 'just_slash_best_streak_v1',
+    streakUnit: '連続',
     thumbBg: 'linear-gradient(135deg, #ffe4e6 0%, #f43f5e 100%)',
     thumbFg: '#4c0519',
     glyph: '⚔️'
@@ -36,12 +38,13 @@ window.PORTAL_GAMES = [
     tag: '目標値〜-3を狙う3Dチキンレース・ダイス',
     description: '持ち金100からスタート！3Dダイスを振り、目標値〜-3の範囲で止めろ。ぴったり勝利で超高配当＆連続ゾロ目ボーナス！',
     url: './games/chicken-dice/index.html',
-    streakKey: 'chicken-dice_best_streak_v1',
+    streakKey: 'chicken_dice_best_streak_v1',
+    streakUnit: '円',
     thumbBg: '#1a140e',
     thumbFg: '#fbbf24',
     glyph: '🎲'
   },
-　{
+  {
     id: 'animal-slide-5x5',
     rank: 4,
     hot: true,
@@ -50,7 +53,8 @@ window.PORTAL_GAMES = [
     tag: 'パズル',
     description: 'ピースを揃えると1枚の動物イラスト（またはUPした1枚の絵）が完成する5×5スライドパズル！',
     url: './games/animal-slide-5x5/index.html',
-    streakKey: 'animal-slide-5x5_best_streak_v1',
+    streakKey: 'animal_slide_5x5_best_streak_v1',
+    streakUnit: '秒',
     thumbBg: '#1a140e',
     thumbFg: '#fbbf24',
     glyph: '🐾'
@@ -65,6 +69,7 @@ window.PORTAL_GAMES = [
     description: '上下左右スライド・矢印・WASDで同じ数字を合体！数字が増えるほどタイルが濃く染まる4×4パズル。',
     url: './games/2048puzzle/index.html',
     streakKey: '2048puzzle_best_streak_v1',
+    streakUnit: '点',
     thumbBg: '#1a140e',
     thumbFg: '#fbbf24',
     glyph: '🔢'
@@ -78,11 +83,12 @@ window.PORTAL_GAMES = [
     tag: '最寄りの回転軸にひもを絡ませ振子スウィング＆大ジャンプ！',
     description: '押している間は最寄りの回転軸にひもを絡ませて振子スウィング！離した瞬間の勢いで飛び、ゴールゲートやボーナスリングを突破しろ！',
     url: './games/swing-hero/index.html',
-    streakKey: 'swing-hero_best_streak_v1',
+    streakKey: 'swing_hero_best_streak_v1',
+    streakUnit: 'm',
     thumbBg: '#14100c',
     thumbFg: '#fbbf24',
     glyph: '🕸️'
-  },
+  }
 ];
 
 window.PortalCatalog = {
@@ -90,7 +96,8 @@ window.PortalCatalog = {
     return (window.PORTAL_GAMES || []).map((g) => ({
       ...g,
       url: g.url || `./games/${g.id}/index.html`,
-      streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`
+      streakKey: g.streakKey || `${g.id.replace(/[^a-zA-Z0-9]/g, '_')}_best_streak_v1`,
+      streakUnit: g.streakUnit || g.unit || '連'
     }));
   },
   getSortedGames() {
