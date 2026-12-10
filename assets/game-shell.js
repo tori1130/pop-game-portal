@@ -165,21 +165,6 @@
     } catch (e) {}
   }
 
-  function syncComboPill(count) {
-    const pill = document.getElementById('headerComboPill');
-    const pillText = document.getElementById('headerComboText');
-    if (!pill || !pillText) return;
-    if (typeof count === 'number' && count >= 2) {
-      pillText.textContent = `${count}連勝中‼`;
-      pill.classList.remove('hidden');
-      pill.style.display = '';
-    } else {
-      pillText.textContent = '';
-      pill.classList.add('hidden');
-      pill.style.display = 'none';
-    }
-  }
-
   function formatStreakValue(val, unit, formatter) {
     if (typeof formatter === 'function') return formatter(val);
     return `${val}${unit}`;
@@ -197,10 +182,10 @@
       '連';
     const formatStreak = options.formatStreak || null;
 
-    let bestStreak = 0;
+    let bestRecord = 0;
     try {
       const saved = parseFloat(localStorage.getItem(streakKey) || '0');
-      if (!isNaN(saved)) bestStreak = Math.max(0, saved);
+      if (!isNaN(saved)) bestRecord = Math.max(0, saved);
     } catch (e) {}
 
     const logoUrl = getLogoUrl();
@@ -214,13 +199,9 @@
             <img src="${logoUrl}" alt="POP!" class="pop-brand-img" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<span style=&quot;font-weight:900;font-size:1.35rem;color:var(--brand-color);&quot;>POP!</span>')" />
           </a>
           <div class="pop-header-actions">
-            <div id="headerComboPill" class="hidden combo-pill" style="display:none;">
-              <span>🔥</span>
-              <span id="headerComboText" style="font-family:'JetBrains Mono',monospace;"></span>
-            </div>
             <div class="header-pill" title="最高記録">
               <span style="color:#f59e0b;">👑</span>
-              <span id="bestStreakDisplay" style="color:var(--streak-val);font-family:'JetBrains Mono',monospace;">${formatStreakValue(bestStreak, streakUnit, formatStreak)}</span>
+              <span id="bestStreakDisplay" style="color:var(--streak-val);font-family:'JetBrains Mono',monospace;">${formatStreakValue(bestRecord, streakUnit, formatStreak)}</span>
             </div>
             <button id="btnThemeToggle" class="header-pill" type="button" title="ライト/ダーク切替">
               <span id="themeIcon">🌙</span>
@@ -234,8 +215,6 @@
       `;
       document.body.prepend(header);
     }
-
-    syncComboPill(0);
 
     if (!document.querySelector('.ad-slot-spacer')) {
       const spacer = document.createElement('div');
@@ -271,18 +250,22 @@
       goToNextRandomGame();
     });
 
+    function renderBestDisplay() {
+      const bestEl = document.getElementById('bestStreakDisplay');
+      if (bestEl) bestEl.textContent = formatStreakValue(bestRecord, streakUnit, formatStreak);
+    }
+
     return {
       isMuted: getStoredMuted,
       vibrateSuccess,
       preventMagnifierOnHold,
-      updateStreak(comboCount) {
-        const current = Number(comboCount) || 0;
-        syncComboPill(current);
-        if (current > bestStreak) {
-          bestStreak = current;
-          const bestEl = document.getElementById('bestStreakDisplay');
-          if (bestEl) bestEl.textContent = formatStreakValue(bestStreak, streakUnit, formatStreak);
-          try { localStorage.setItem(streakKey, String(bestStreak)); } catch (e) {}
+      updateStreak(value) {
+        const current = Number(value);
+        if (isNaN(current) || current < 0) return;
+        if (current > bestRecord) {
+          bestRecord = current;
+          renderBestDisplay();
+          try { localStorage.setItem(streakKey, String(bestRecord)); } catch (e) {}
         }
       }
     };
