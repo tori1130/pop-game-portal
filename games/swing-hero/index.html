@@ -421,8 +421,8 @@
         <div class="hud-val gold mono" id="stageVal">1</div>
       </div>
       <div class="hud-card">
-        <div class="hud-label">DISTANCE</div>
-        <div class="hud-val mono" id="distVal">0m</div>
+        <div class="hud-label">REMAINING</div>
+        <div class="hud-val mono" id="remainVal">300m</div>
       </div>
       <div class="hud-card">
         <div class="hud-label">GOAL</div>
@@ -472,7 +472,7 @@
       const flashOverlay = document.getElementById('flashOverlay');
 
       const stageVal = document.getElementById('stageVal');
-      const distVal = document.getElementById('distVal');
+      const remainVal = document.getElementById('remainVal');
       const goalVal = document.getElementById('goalVal');
 
       const overlayBanner = document.getElementById('overlayBanner');
@@ -502,7 +502,7 @@
       const PRAISE_COMMENTS = {
         god: [
           'ステージ5以上は異次元の制空権！上空旋回も慣性も完全に手懐けた神スウィング！',
-          '高ステージ突破の超人軌道！横加速と全周スウィングを乗りこなす！'
+          '高ステージ突破の超人軌道！スピードブーストと全周スウィングを乗りこなす！'
         ],
         great: [
           'ステージ3以上クリアは立派すぎる！振子の慣性と壁バウンドの読みが冴えてる！',
@@ -605,17 +605,16 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // 2個前のコードと同じ通常重力（1140）をベースにしつつ、初期速度＆途中減速を調整
-      const NORMAL_GRAVITY = 1140;
+      // 通常時の軽快な動き（重力980・軽やかな慣性とリリース）
+      const NORMAL_GRAVITY = 980;
       const MAX_ROPE_DIST = 315;
       const BOOST_DURATION = 3.0;
-      const HORIZONTAL_BOOST_ACCEL = 420;
-      const HORIZONTAL_BOOST_TOP_VX = 520;
+      const BOOST_SPEED_SCALE = 1.32;
+      const BOOST_MAX_SPEED = 660;
 
       const START_X = 84;
       const PX_PER_METER = 10;
 
-      // 1st=300m, 2nd=700m (+400m), 3rd=1200m (+500m)...
       function getStageGoalMeters(stageNum) {
         let goal = 0;
         for (let s = 1; s <= stageNum; s++) {
@@ -675,6 +674,12 @@
       function isLightTheme() {
         return document.documentElement.dataset.theme === 'light' ||
           document.documentElement.classList.contains('light');
+      }
+
+      function updateHudMeters() {
+        const goalMeters = getStageGoalMeters(currentStage);
+        const remainingMeters = Math.max(0, goalMeters - currentMeters);
+        remainVal.textContent = `${remainingMeters}m`;
       }
 
       function updateBestClearedStages(cleared) {
@@ -857,8 +862,8 @@
         };
 
         stageVal.textContent = `${currentStage}`;
-        distVal.textContent = '0m';
         goalVal.textContent = `${getStageGoalMeters(currentStage)}m`;
+        updateHudMeters();
         updateShareLink();
       }
 
@@ -869,6 +874,7 @@
         const nextGoal = getStageGoalMeters(currentStage);
         stageVal.textContent = `${currentStage}`;
         goalVal.textContent = `${nextGoal}m`;
+        updateHudMeters();
         stageClearBannerText = `STAGE ${clearedStages} CLEAR! → GOAL ${nextGoal}m`;
         stageClearBannerTimer = 1.45;
         extendWorldUpTo(START_X + nextGoal * PX_PER_METER + 1200);
@@ -894,7 +900,6 @@
         return best;
       }
 
-      // 初期スタート速度が速すぎないよう落ち着かせつつ、直前の慣性を維持
       function attachRope() {
         if (gameState !== 'playing' || hero.hookedAnchor) return;
         ensureAudio();
@@ -920,8 +925,7 @@
           const vTangent = hero.vx * tx + hero.vy * ty;
           omega = vTangent / len;
         } else {
-          // 初期スタートは速すぎない角速度に設定
-          omega = 2.45;
+          omega = 2.85;
         }
 
         hero.hookedAnchor = target;
@@ -940,8 +944,8 @@
         const omega = hero.angularVel;
 
         const vTangential = omega * len;
-        hero.vx = vTangential * Math.cos(theta) * 1.03;
-        hero.vy = -vTangential * Math.sin(theta) * 1.03;
+        hero.vx = vTangential * Math.cos(theta) * 1.07;
+        hero.vy = -vTangential * Math.sin(theta) * 1.07;
         hero.hookedAnchor = null;
 
         playReleaseLaunch(Math.hypot(hero.vx, hero.vy));
@@ -1032,14 +1036,13 @@
         overlayBanner.classList.add('show');
       }
 
-      // サブステップ分割による壁すり抜け防止 ＋ 途中減速を抑えた接線維持
       function resolveWallBounces(dt) {
         if (hero.wallContactCooldown > 0) {
           hero.wallContactCooldown = Math.max(0, hero.wallContactCooldown - dt);
         }
 
         const radius = 12;
-        const maxPostBounceSpeed = 540;
+        const maxPostBounceSpeed = 620;
 
         for (const w of walls) {
           if (Math.abs(hero.x - w.x) > w.w * 0.5 + radius + 80) continue;
@@ -1114,7 +1117,7 @@
         }
       }
 
-      // 加速アイテム中は慣性力・重力は変えず、横軸方向の速度（vx）のみ上昇（再取得は残り時間リセット）
+      // 加速アイテムは進行方向（現在の速度ベクトル方向）を強制変更せず、速度（スカラー速さ）のみを引き上げる
       function stepSubMotion(subDt, isBoosted, gravity) {
         if (hero.hookedAnchor) {
           const a = hero.hookedAnchor;
@@ -1130,27 +1133,32 @@
           hero.x = a.x + Math.sin(hero.angle) * hero.ropeLength;
           hero.y = a.y + Math.cos(hero.angle) * hero.ropeLength;
 
-          const vTangential = hero.angularVel * hero.ropeLength;
-          let nextVx = vTangential * Math.cos(hero.angle);
-          const nextVy = -vTangential * Math.sin(hero.angle);
-
+          let vTangential = hero.angularVel * hero.ropeLength;
           if (isBoosted) {
-            nextVx = Math.min(HORIZONTAL_BOOST_TOP_VX, nextVx + HORIZONTAL_BOOST_ACCEL * subDt);
-            const tx = Math.cos(hero.angle);
-            if (Math.abs(tx) > 0.15) {
-              hero.angularVel = nextVx / (hero.ropeLength * tx);
-            }
+            const absSpeed = Math.abs(vTangential);
+            const boostedAbsSpeed = Math.min(BOOST_MAX_SPEED, absSpeed * Math.pow(BOOST_SPEED_SCALE, subDt * 2.5));
+            const sign = vTangential >= 0 ? 1 : -1;
+            vTangential = boostedAbsSpeed * sign;
+            hero.angularVel = vTangential / hero.ropeLength;
           }
 
-          hero.vx = nextVx;
-          hero.vy = nextVy;
+          hero.vx = vTangential * Math.cos(hero.angle);
+          hero.vy = -vTangential * Math.sin(hero.angle);
         } else {
           const drag = Math.pow(0.9995, subDt * 60);
           hero.vx *= drag;
-          if (isBoosted) {
-            hero.vx = Math.min(HORIZONTAL_BOOST_TOP_VX, hero.vx + HORIZONTAL_BOOST_ACCEL * subDt);
-          }
           hero.vy = (hero.vy + gravity * subDt) * drag;
+
+          if (isBoosted) {
+            const curSpeed = Math.hypot(hero.vx, hero.vy);
+            if (curSpeed > 1) {
+              const targetSpeed = Math.min(BOOST_MAX_SPEED, curSpeed * Math.pow(BOOST_SPEED_SCALE, subDt * 2.5));
+              const ratio = targetSpeed / curSpeed;
+              hero.vx *= ratio;
+              hero.vy *= ratio;
+            }
+          }
+
           hero.x += hero.vx * subDt;
           hero.y += hero.vy * subDt;
           hero.angle = Math.atan2(hero.vx, Math.max(80, -hero.vy)) * 0.35;
@@ -1163,7 +1171,20 @@
             const d = Math.hypot(hero.x - item.x, hero.y - item.y);
             if (d <= item.r + 18) {
               item.collected = true;
+              // 加速中に再取得しても重ね掛けせず残り時間をリセット
               hero.boostTimer = BOOST_DURATION;
+              // 現在の速度方向は保ったまま速さのみ引き上げ
+              if (hero.hookedAnchor) {
+                const maxOmega = BOOST_MAX_SPEED / hero.ropeLength;
+                hero.angularVel = Math.max(-maxOmega, Math.min(maxOmega, hero.angularVel * 1.18));
+              } else {
+                const spd = Math.hypot(hero.vx, hero.vy);
+                if (spd > 1) {
+                  const nextSpd = Math.min(BOOST_MAX_SPEED, spd * 1.18);
+                  hero.vx = (hero.vx / spd) * nextSpd;
+                  hero.vy = (hero.vy / spd) * nextSpd;
+                }
+              }
               playBoostPickup();
               triggerFlash('#38bdf8', 240, 0.52);
               spawnBurst(item.x, item.y, '#38bdf8', 22, 105);
@@ -1216,7 +1237,7 @@
           }
 
           currentMeters = Math.max(0, Math.floor((hero.x - START_X) / PX_PER_METER));
-          distVal.textContent = `${currentMeters}m`;
+          updateHudMeters();
 
           const goalMeters = getStageGoalMeters(currentStage);
           if (currentMeters >= goalMeters) {
