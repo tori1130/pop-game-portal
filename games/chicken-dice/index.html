@@ -1235,6 +1235,11 @@
       let comboCount = 0;
       let roundPhase = 'playing'; // 'playing' | 'rolling' | 'settled' | 'bankrupt'
 
+      window.addEventListener('pop:records-synced', () => {
+        peakBank = Math.max(peakBank, loadPeakBank());
+        peakBankVal.textContent = `${peakBank}円`;
+      });
+
       let particles = [];
       let shockwaves = [];
       let rainDrops = [];
