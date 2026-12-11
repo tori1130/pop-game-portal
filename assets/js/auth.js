@@ -2,7 +2,6 @@
   const state = {
     session: null,
     user: null,
-    mode: 'login', // 'login' | 'signup'
     submitting: false,
     initialized: false,
   };
@@ -11,8 +10,11 @@
     return window.popSupabase || null;
   }
 
-  function getTopRedirectUrl() {
-    return new URL('./index.html', window.location.href).href;
+  function getRedirectUrl() {
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.hash = '';
+    cleanUrl.search = '';
+    return new URL('./index.html', cleanUrl.href).href;
   }
 
   function escapeHtml(str) {
@@ -28,31 +30,16 @@
     if (!error) return '認証処理中に不明なエラーが発生しました。';
     const msg = (error.message || '').toLowerCase();
 
-    if (msg.includes('invalid login credentials')) {
-      return 'メールアドレスまたはパスワードが正しくありません。';
-    }
-    if (msg.includes('email not confirmed')) {
-      return 'メールアドレスの確認が完了していません。受信トレイの確認リンクを開いてください。';
-    }
-    if (msg.includes('user already registered') || msg.includes('already been registered')) {
-      return 'このメールアドレスは既に登録されています。ログインをお試しください。';
-    }
-    if (msg.includes('password should be at least')) {
-      return 'パスワードは8文字以上で入力してください。';
-    }
-    if (msg.includes('unable to validate email address') || msg.includes('invalid format')) {
-      return 'メールアドレスの形式が正しくありません。';
+    if (msg.includes('provider is not enabled')) {
+      return 'Googleログインが現在有効になっていません。管理者設定を確認してください。';
     }
     if (msg.includes('rate limit') || msg.includes('too many requests')) {
       return 'リクエストが集中しています。しばらく時間をおいて再度お試しください。';
     }
-    if (msg.includes('provider is not enabled')) {
-      return 'Googleログインが現在有効になっていません。管理者設定を確認してください。';
-    }
     if (msg.includes('network') || msg.includes('failed to fetch')) {
       return '通信エラーが発生しました。ネットワーク接続を確認してください。';
     }
-    return error.message || '認証処理に失敗しました。';
+    return error.message || 'Googleログインに失敗しました。';
   }
 
   function getDisplayName(user) {
@@ -78,33 +65,12 @@
           <button type="button" id="popAuthCloseBtn" class="auth-modal-close" aria-label="閉じる">✕</button>
         </div>
 
-        <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab is-active" data-auth-tab="login" role="tab" aria-selected="true">ログイン</button>
-          <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">新規登録</button>
-        </div>
-
         <div id="popAuthFeedback" class="auth-feedback" role="alert" hidden></div>
 
         <button type="button" id="popGoogleLoginBtn" class="auth-google-btn">
           <span class="auth-google-icon" aria-hidden="true">G</span>
-          <span>Googleで続ける</span>
+          <span>Googleでログイン</span>
         </button>
-
-        <div class="auth-divider"><span>またはメールアドレスで</span></div>
-
-        <form id="popAuthForm" class="auth-form" novalidate>
-          <label class="auth-field">
-            <span>メールアドレス</span>
-            <input id="popAuthEmail" type="email" name="email" autocomplete="email" placeholder="you@example.com" required />
-          </label>
-
-          <label class="auth-field">
-            <span>パスワード</span>
-            <input id="popAuthPassword" type="password" name="password" autocomplete="current-password" placeholder="8文字以上" minlength="8" required />
-          </label>
-
-          <button type="submit" id="popAuthSubmitBtn" class="auth-submit-btn">ログインする</button>
-        </form>
 
         <p class="auth-note">未ログインでもすべてのゲームをそのままプレイできます。</p>
       </div>
@@ -127,15 +93,7 @@
       }
     });
 
-    wrapper.querySelectorAll('[data-auth-tab]').forEach((tabBtn) => {
-      tabBtn.addEventListener('click', () => {
-        if (state.submitting) return;
-        setMode(tabBtn.getAttribute('data-auth-tab'));
-      });
-    });
-
     document.getElementById('popGoogleLoginBtn').addEventListener('click', handleGoogleLogin);
-    document.getElementById('popAuthForm').addEventListener('submit', handleEmailSubmit);
   }
 
   function setFeedback(type, message) {
@@ -154,64 +112,29 @@
 
   function setSubmitting(isSubmitting) {
     state.submitting = isSubmitting;
-    const submitBtn = document.getElementById('popAuthSubmitBtn');
     const googleBtn = document.getElementById('popGoogleLoginBtn');
-    const emailInput = document.getElementById('popAuthEmail');
-    const passwordInput = document.getElementById('popAuthPassword');
     const closeBtn = document.getElementById('popAuthCloseBtn');
 
-    if (submitBtn) {
-      submitBtn.disabled = isSubmitting;
-      submitBtn.textContent = isSubmitting
-        ? '処理中...'
-        : state.mode === 'signup'
-          ? '新規登録する'
-          : 'ログインする';
+    if (googleBtn) {
+      googleBtn.disabled = isSubmitting;
+      googleBtn.innerHTML = isSubmitting
+        ? '<span class="auth-google-icon" aria-hidden="true">G</span><span>リダイレクト中...</span>'
+        : '<span class="auth-google-icon" aria-hidden="true">G</span><span>Googleでログイン</span>';
     }
-    if (googleBtn) googleBtn.disabled = isSubmitting;
-    if (emailInput) emailInput.disabled = isSubmitting;
-    if (passwordInput) passwordInput.disabled = isSubmitting;
     if (closeBtn) closeBtn.disabled = isSubmitting;
   }
 
-  function setMode(mode) {
-    state.mode = mode === 'signup' ? 'signup' : 'login';
-    setFeedback('', '');
-
-    const titleEl = document.getElementById('popAuthModalTitle');
-    const submitBtn = document.getElementById('popAuthSubmitBtn');
-    const passwordInput = document.getElementById('popAuthPassword');
-
-    if (titleEl) {
-      titleEl.textContent = state.mode === 'signup' ? '新規登録' : 'ログイン';
-    }
-    if (submitBtn) {
-      submitBtn.textContent = state.mode === 'signup' ? '新規登録する' : 'ログインする';
-    }
-    if (passwordInput) {
-      passwordInput.setAttribute(
-        'autocomplete',
-        state.mode === 'signup' ? 'new-password' : 'current-password'
-      );
-    }
-
-    document.querySelectorAll('[data-auth-tab]').forEach((btn) => {
-      const active = btn.getAttribute('data-auth-tab') === state.mode;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-  }
-
-  function openModal(mode = 'login') {
+  function openModal() {
     ensureModal();
-    setMode(mode);
+    setFeedback('', '');
+    setSubmitting(false);
     const modal = document.getElementById('popAuthModal');
     if (!modal) return;
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
-    const emailInput = document.getElementById('popAuthEmail');
-    if (emailInput) {
-      setTimeout(() => emailInput.focus(), 30);
+    const googleBtn = document.getElementById('popGoogleLoginBtn');
+    if (googleBtn) {
+      setTimeout(() => googleBtn.focus(), 30);
     }
   }
 
@@ -247,103 +170,8 @@
       `;
       const openBtn = document.getElementById('popOpenLoginBtn');
       if (openBtn) {
-        openBtn.addEventListener('click', () => openModal('login'));
+        openBtn.addEventListener('click', () => openModal());
       }
-    }
-  }
-
-  function isIndexPage() {
-    const path = window.location.pathname;
-    return path.endsWith('/') || path.endsWith('/index.html') || path === 'index.html';
-  }
-
-  function redirectToTopIfNeeded() {
-    if (!isIndexPage()) {
-      window.location.href = getTopRedirectUrl();
-    }
-  }
-
-  async function handleEmailSubmit(e) {
-    e.preventDefault();
-    if (state.submitting) return;
-
-    const client = getClient();
-    if (!client) {
-      setFeedback('error', window.POP_SUPABASE_INIT_ERROR || '認証クライアントが初期化されていません。');
-      return;
-    }
-
-    const emailInput = document.getElementById('popAuthEmail');
-    const passwordInput = document.getElementById('popAuthPassword');
-    const email = (emailInput ? emailInput.value : '').trim();
-    const password = passwordInput ? passwordInput.value : '';
-
-    if (!email) {
-      setFeedback('error', 'メールアドレスを入力してください。');
-      return;
-    }
-    if (!password || password.length < 8) {
-      setFeedback('error', 'パスワードは8文字以上で入力してください。');
-      return;
-    }
-
-    setFeedback('', '');
-    setSubmitting(true);
-
-    try {
-      if (state.mode === 'signup') {
-        const { data, error } = await client.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: getTopRedirectUrl(),
-          },
-        });
-
-        if (error) {
-          setFeedback('error', mapAuthError(error));
-          return;
-        }
-
-        if (data && data.user && !data.session) {
-          setFeedback(
-            'success',
-            '確認メールを送信しました。メール内のリンクをクリックして登録を完了してください。'
-          );
-          if (passwordInput) passwordInput.value = '';
-          return;
-        }
-
-        if (data && data.session) {
-          state.session = data.session;
-          state.user = data.session.user;
-          renderHeaderAuth();
-          closeModal();
-          redirectToTopIfNeeded();
-        }
-      } else {
-        const { data, error } = await client.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (error) {
-          setFeedback('error', mapAuthError(error));
-          return;
-        }
-
-        if (data && data.session) {
-          state.session = data.session;
-          state.user = data.session.user;
-          renderHeaderAuth();
-          closeModal();
-          redirectToTopIfNeeded();
-        }
-      }
-    } catch (err) {
-      setFeedback('error', mapAuthError(err));
-    } finally {
-      setSubmitting(false);
     }
   }
 
@@ -363,7 +191,7 @@
       const { error } = await client.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: getTopRedirectUrl(),
+          redirectTo: getRedirectUrl(),
         },
       });
 
