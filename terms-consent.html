@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>利用規約への同意 | POP!</title>
+  <link rel="stylesheet" href="./assets/css/portal.css?v=6" />
+  <style>
+    .consent-wrap{max-width:620px;margin:48px auto;padding:24px}
+    .consent-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:var(--shadow,0 8px 28px rgba(0,0,0,.08))}
+    .consent-card p{color:var(--muted);line-height:1.8}
+    .consent-check{display:flex;gap:10px;align-items:flex-start;margin:22px 0;line-height:1.7}
+    .consent-check input{margin-top:5px;width:18px;height:18px;flex:0 0 auto}
+    .consent-submit{width:100%;padding:13px;border:0;border-radius:10px;background:var(--brand-color,#2563eb);color:white;font-weight:700;cursor:pointer}
+    .consent-submit:disabled{opacity:.45;cursor:not-allowed}
+    #consentStatus{margin-top:14px;min-height:1.5em;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html" aria-label="POP!"><img src="./assets/img/pop-logo.png" alt="POP!" class="brand-logo-img" /></a>
+    </div>
+  </header>
+  <main class="container consent-wrap">
+    <section class="consent-card">
+      <h1>ご利用前に確認してください</h1>
+      <p>POP! のアカウント機能を利用するには、利用規約とプライバシーポリシーへの同意が必要です。内容を確認してください。</p>
+      <p><a href="./terms.html" target="_blank" rel="noopener">利用規約を読む</a><br />
+      <a href="./privacy.html" target="_blank" rel="noopener">プライバシーポリシーを読む</a></p>
+      <label class="consent-check">
+        <input id="termsAgree" type="checkbox" />
+        <span>利用規約およびプライバシーポリシーを確認し、同意します。</span>
+      </label>
+      <button id="acceptTermsBtn" class="consent-submit" type="button" disabled>同意して利用を開始</button>
+      <p id="consentStatus" role="status" aria-live="polite">ログイン状態を確認しています...</p>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./assets/js/supabase-config.js?v=1"></script>
+  <script>
+    (() => {
+      'use strict';
+      const checkbox = document.getElementById('termsAgree');
+      const button = document.getElementById('acceptTermsBtn');
+      const status = document.getElementById('consentStatus');
+      const params = new URLSearchParams(location.search);
+      const rawNext = params.get('next') || './index.html';
+      const nextUrl = (() => {
+        try {
+          const url = new URL(rawNext, location.origin);
+          return url.origin === location.origin ? url.href : new URL('./index.html', location.origin).href;
+        } catch (_) {
+          return new URL('./index.html', location.origin).href;
+        }
+      })();
+      let client = null;
+      let currentUser = null;
+      let busy = false;
+
+      checkbox.addEventListener('change', () => { button.disabled = !checkbox.checked || busy; });
+
+      async function boot() {
+        client = window.popSupabase;
+        if (!client) {
+          status.textContent = window.POP_SUPABASE_INIT_ERROR || '認証を初期化できませんでした。ページを再読み込みしてください。';
+          return;
+        }
+        const { data, error } = await client.auth.getSession();
+        if (error || !data?.session?.user) {
+          location.replace('./index.html');
+          return;
+        }
+        currentUser = data.session.user;
+        const { data: terms, error: termsError } = await client.rpc('get_my_terms_status');
+        if (termsError) {
+          status.textContent = '同意状態を確認できませんでした。時間をおいて再読み込みしてください。';
+          console.error('[POP! Terms]', termsError);
+          return;
+        }
+        if (!terms?.required || terms?.accepted) {
+          location.replace(nextUrl);
+          return;
+        }
+        status.textContent = '利用規約とプライバシーポリシーを確認してください。';
+      }
+
+      button.addEventListener('click', async () => {
+        if (!checkbox.checked || busy || !currentUser) return;
+        busy = true;
+        button.disabled = true;
+        button.textContent = '保存中...';
+        status.textContent = '同意を保存しています...';
+        try {
+          const { data, error } = await client.rpc('accept_my_terms');
+          if (error || data !== true) throw error || new Error('同意を保存できませんでした。');
+          location.replace(nextUrl);
+        } catch (error) {
+          console.error('[POP! Terms]', error);
+          status.textContent = '保存に失敗しました。通信状態を確認して、もう一度お試しください。';
+          busy = false;
+          button.disabled = !checkbox.checked;
+          button.textContent = '同意して利用を開始';
+        }
+      });
+
+      boot().catch((error) => {
+        console.error('[POP! Terms]', error);
+        status.textContent = 'エラーが発生しました。ページを再読み込みしてください。';
+      });
+    })();
+  </script>
+</body>
+</html>

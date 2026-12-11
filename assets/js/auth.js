@@ -7,6 +7,7 @@
   };
 
   let initPromise = null;
+  let termsCheckPromise = null;
 
   function getClient() {
     return window.popSupabase || null;
@@ -224,6 +225,33 @@
     }
   }
 
+  async function enforceTerms(session) {
+    if (!session || !session.user) return;
+    if (window.location.pathname.endsWith('/terms-consent.html')) return;
+    if (termsCheckPromise) return termsCheckPromise;
+
+    termsCheckPromise = (async () => {
+      const client = getClient();
+      if (!client) return;
+      try {
+        const { data, error } = await client.rpc('get_my_terms_status');
+        if (error) throw error;
+        if (data && data.required && !data.accepted) {
+          const next = window.location.pathname + window.location.search;
+          const target = new URL('/terms-consent.html', window.location.origin);
+          target.searchParams.set('next', next);
+          window.location.replace(target.href);
+        }
+      } catch (err) {
+        console.error('[POP! Terms] 同意状態の確認に失敗しました:', err);
+      }
+    })().finally(() => {
+      termsCheckPromise = null;
+    });
+
+    return termsCheckPromise;
+  }
+
   function init() {
     if (initPromise) return initPromise;
 
@@ -244,6 +272,7 @@
           state.user = data.session.user;
           renderHeaderAuth();
           cleanOAuthHashIfNeeded();
+          await enforceTerms(data.session);
         }
       } catch (err) {
         console.error('[POP! Auth] セッション取得エラー:', err);
@@ -257,6 +286,11 @@
         if (event === 'SIGNED_IN') {
           cleanOAuthHashIfNeeded();
           closeModal();
+        }
+        if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED')) {
+          // Supabase の認証イベントコールバック内で RPC を直接呼ばない。
+          // 認証ロックとの競合を避けるため、コールバック終了後に確認する。
+          window.setTimeout(() => enforceTerms(session), 0);
         }
       });
     })();
