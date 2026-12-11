@@ -600,6 +600,16 @@
       if (bestDistance !== null) {
         bestRecordText.textContent = `ベスト記録: ${bestDistance.toFixed(2)}m`;
       }
+      window.addEventListener('pop:records-synced', () => {
+        try {
+          const syncedBest = Number(localStorage.getItem(BEST_DISTANCE_KEY));
+          if (Number.isFinite(syncedBest) && syncedBest > 0 &&
+              (bestDistance === null || syncedBest < bestDistance)) {
+            bestDistance = syncedBest;
+            bestRecordText.textContent = `ベスト記録: ${bestDistance.toFixed(2)}m`;
+          }
+        } catch (_) {}
+      });
 
       const MAX_DIST_M = 12.0;
       const OK_THRESHOLD_M = 2.00;
