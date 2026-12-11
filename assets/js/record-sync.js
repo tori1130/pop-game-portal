@@ -18,6 +18,8 @@
     { game_id: 'swing-hero', record_key: 'swing-hero_best_streak_v1', storage_key: 'swing-hero_best_streak_v1', better: 'max' }
   ];
   const BY_STORAGE_KEY = new Map(RECORDS.map((r) => [r.storage_key, r]));
+  const RECORD_SYNC_SCRIPT_URL = document.currentScript?.src ||
+    new URL('/assets/js/record-sync.js', window.location.origin).href;
   let client = null;
   let syncing = false;
   let syncQueued = false;
@@ -115,7 +117,7 @@
 
   async function initialize() {
     try {
-      const scriptUrl = new URL('./supabase-config.js', document.currentScript?.src || window.location.href).href;
+      const scriptUrl = new URL('./supabase-config.js', RECORD_SYNC_SCRIPT_URL).href;
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
         await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
       }
