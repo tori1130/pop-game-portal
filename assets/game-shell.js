@@ -277,6 +277,10 @@
       updateStreak(value) {
         const current = Number(value);
         if (isNaN(current) || current < 0) return;
+        try {
+          const stored = Number(localStorage.getItem(streakKey));
+          if (Number.isFinite(stored) && stored > bestRecord) bestRecord = stored;
+        } catch (e) {}
         if (current > bestRecord) {
           bestRecord = current;
           renderBestDisplay();
