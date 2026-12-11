@@ -13,20 +13,6 @@
       }
     })();
   </script>
-  <style>
-    .mypage-flat-card {
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      padding-left: 0 !important;
-      padding-right: 0 !important;
-    }
-    .mypage-flat-block {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border, rgba(148, 163, 184, 0.25));
-    }
-  </style>
 </head>
 <body>
   <header class="site-header">
@@ -38,20 +24,20 @@
         <a class="btn" href="./index.html">トップへ</a>
         <a class="btn" href="./games.html">ゲーム一覧</a>
         <div id="authHeaderSlot" class="auth-header-slot"></div>
-        <button id="themeToggle" class="btn" type="button">☀️ ライト</button>
+        <button id="themeToggle" class="btn" type="button">🌙 ダーク</button>
       </div>
     </div>
   </header>
 
   <main class="container mypage-main">
-    <div class="mypage-flat-card">
+    <div class="mypage-card">
       <h1 class="mypage-title">マイページ</h1>
       <p class="mypage-sub">プロフィール設定（ユーザー名・アイコン・コメント）を管理できます。</p>
     </div>
 
     <div id="statusBanner" class="mypage-status is-info" role="status">認証状態を確認中...</div>
 
-    <div id="loggedOutCard" class="mypage-flat-card" hidden>
+    <div id="loggedOutCard" class="mypage-card" hidden>
       <h2 class="mypage-section-title">ログインが必要です</h2>
       <p class="mypage-sub" style="margin-bottom:14px;">
         プロフィールを閲覧・編集するにはGoogleログインしてください。
@@ -59,16 +45,9 @@
       <button id="mypageLoginBtn" class="btn btn-primary" type="button">Googleでログイン</button>
     </div>
 
-    <div id="loggedInNotice" class="mypage-flat-card" hidden>
-      <p class="mypage-sub" style="margin-bottom:14px;">
-        ログイン中のためマイページは表示していません。
-      </p>
-      <button id="mypageLogoutBtn" class="btn btn-danger" type="button">ログアウト</button>
-    </div>
-
     <div id="editorArea" hidden>
       <!-- アイコン変更 -->
-      <section class="mypage-flat-block" aria-label="アイコンの変更">
+      <section class="mypage-card" aria-label="アイコンの変更">
         <h2 class="mypage-section-title">アイコンの変更</h2>
         <div class="mypage-avatar-row">
           <img id="avatarPreview" class="mypage-avatar-img" alt="プロフィールアイコン" />
@@ -86,7 +65,7 @@
       </section>
 
       <!-- ユーザー名・コメント変更 -->
-      <section class="mypage-flat-block" aria-label="プロフィール編集">
+      <section class="mypage-card" aria-label="プロフィール編集">
         <h2 class="mypage-section-title">プロフィール情報</h2>
         <form id="profileForm">
           <div class="mypage-field">
@@ -125,6 +104,12 @@
             <button id="clearBioBtn" class="btn" type="button">コメントを削除</button>
           </div>
         </form>
+      </section>
+
+      <!-- ログアウト -->
+      <section class="mypage-card" aria-label="ログアウト">
+        <h2 class="mypage-section-title">アカウント操作</h2>
+        <button id="mypageLogoutBtn" class="btn btn-danger" type="button">ログアウト</button>
       </section>
     </div>
   </main>
@@ -245,7 +230,7 @@
       const themeBtn = document.getElementById('themeToggle');
       function syncThemeButton() {
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        themeBtn.textContent = isDark ? '🌙 ダーク' : '☀️ ライト';
+        themeBtn.textContent = isDark ? '☀️ ライト' : '🌙 ダーク';
       }
       themeBtn.addEventListener('click', () => {
         const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -257,7 +242,6 @@
 
       const statusBanner = document.getElementById('statusBanner');
       const loggedOutCard = document.getElementById('loggedOutCard');
-      const loggedInNotice = document.getElementById('loggedInNotice');
       const editorArea = document.getElementById('editorArea');
       const avatarPreview = document.getElementById('avatarPreview');
       const avatarFileInput = document.getElementById('avatarFileInput');
@@ -312,7 +296,6 @@
         currentAvatarUrl = DEFAULT_AVATAR;
         setBusy(false);
         editorArea.hidden = true;
-        loggedInNotice.hidden = true;
         loggedOutCard.hidden = false;
         usernameInput.value = '';
         bioInput.value = '';
@@ -322,13 +305,55 @@
         setStatus('info', message);
       }
 
-      function hideMypageForLoggedIn(user) {
+      async function loadProfile(user) {
         currentUser = user;
-        setBusy(false);
-        editorArea.hidden = true;
         loggedOutCard.hidden = true;
-        loggedInNotice.hidden = false;
-        setStatus('info', 'ログイン中のためマイページは非表示です。');
+        editorArea.hidden = false;
+        setBusy(true);
+        setStatus('info', 'プロフィールを読み込み中...');
+
+        const client = window.popSupabase;
+        if (!client) {
+          setStatus('error', window.POP_SUPABASE_INIT_ERROR || 'Supabaseクライアントが初期化されていません。');
+          setBusy(false);
+          return;
+        }
+
+        try {
+          const { data, error } = await client
+            .from('profiles')
+            .select('id, username, avatar_url, bio')
+            .eq('id', user.id)
+            .maybeSingle();
+
+          if (error) {
+            setStatus('error', 'プロフィールの読み込みに失敗しました。');
+            setBusy(false);
+            return;
+          }
+
+          if (!data || !data.username) {
+            setStatus('error', 'プロフィールデータがまだ作成されていません。再ログインするか管理者にお問い合わせください。');
+            setBusy(false);
+            return;
+          }
+
+          savedUsername = data.username;
+          const bio = typeof data.bio === 'string' ? data.bio : '';
+          const avatarUrl = data.avatar_url ? data.avatar_url : DEFAULT_AVATAR;
+
+          currentAvatarUrl = avatarUrl;
+          currentUsernameLabel.textContent = savedUsername;
+          usernameInput.value = savedUsername;
+          bioInput.value = bio;
+          avatarPreview.src = currentAvatarUrl;
+          updateCounters();
+          setStatus('info', '変更内容を入力して保存してください。');
+        } catch (err) {
+          setStatus('error', '通信エラーが発生しました。');
+        } finally {
+          setBusy(false);
+        }
       }
 
       profileForm.addEventListener('submit', async (e) => {
@@ -591,7 +616,7 @@
         if (!user) {
           lockEditorForLoggedOut();
         } else {
-          hideMypageForLoggedIn(user);
+          await loadProfile(user);
         }
 
         if (window.popSupabase && window.popSupabase.auth) {
@@ -599,7 +624,7 @@
             if (!session || !session.user) {
               lockEditorForLoggedOut();
             } else if (!currentUser || currentUser.id !== session.user.id) {
-              hideMypageForLoggedIn(session.user);
+              loadProfile(session.user);
             }
           });
         }
@@ -610,3 +635,4 @@
   </script>
 </body>
 </html>
+ログイン時はタブの「マイページ」を表示させたくない。あとライトどだーくの表示を逆にしたい（現在のモードを表示する）。マイページまわりの枠はいらない。アカウント操作もいらない、ログアウトだけで良い。
