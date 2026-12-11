@@ -77,8 +77,16 @@
     .form-status {
       margin-top: 12px;
       min-height: 1.4em;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--muted);
+    }
+    .form-status.is-success {
+      color: #10b981;
+      font-weight: 700;
+    }
+    .form-status.is-error {
+      color: #f43f5e;
+      font-weight: 700;
     }
   </style>
 </head>
@@ -98,18 +106,21 @@
     </p>
 
     <section class="contact-card" aria-labelledby="contactHeading">
-      <h2 id="contactHeading">お問い合わせ・バグ報告・ゲーム要望</h2>
+      <h2 id="contactHeading">匿名ご意見・バグ報告・ゲーム要望</h2>
       <p class="contact-lead">
-        不具合の報告、遊んでみたいミニゲームのアイデア、その他ご連絡はこちらからどうぞ。
+        メールアドレスや名前の入力は不要です。ボタンを押すだけで運営にそのまま届きます。
       </p>
 
       <form id="contactForm">
+        <input type="hidden" name="access_key" value="b429c105-d659-4545-b256-03aee19f4a59" />
+        <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off" />
+
         <div class="form-row">
           <label class="form-label" for="inquiryCategory">種別</label>
           <select class="form-control" id="inquiryCategory" name="category">
-            <option value="お問い合わせ">お問い合わせ</option>
-            <option value="バグ報告">バグ報告</option>
             <option value="ゲームの要望">ゲームの要望</option>
+            <option value="バグ報告">バグ報告</option>
+            <option value="お問い合わせ">お問い合わせ</option>
             <option value="その他">その他</option>
           </select>
         </div>
@@ -126,30 +137,18 @@
         </div>
 
         <div class="form-row">
-          <label class="form-label" for="inquiryReplyTo">返信先メールアドレス（任意）</label>
-          <input
-            class="form-control"
-            id="inquiryReplyTo"
-            name="replyTo"
-            type="email"
-            placeholder="返信が必要な場合のみ入力"
-          />
-        </div>
-
-        <div class="form-row">
           <label class="form-label" for="inquiryMessage">内容</label>
           <textarea
             class="form-control"
             id="inquiryMessage"
             name="message"
             required
-            placeholder="バグの手順や端末・ブラウザ、欲しいゲームのルール、お問い合わせ内容などを書いてください。"
+            placeholder="バグの手順、遊んでみたいゲームのルール、感想などを気軽にどうぞ！"
           ></textarea>
         </div>
 
         <div class="form-actions">
-          <button type="submit" class="btn">メールアプリで送信</button>
-          <button type="button" id="btnCopyInquiry" class="btn">内容をコピー</button>
+          <button type="submit" id="btnSubmitInquiry" class="btn">匿名で送信する</button>
         </div>
 
         <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
@@ -162,58 +161,62 @@
       const form = document.getElementById('contactForm');
       const categoryEl = document.getElementById('inquiryCategory');
       const gameEl = document.getElementById('inquiryGame');
-      const replyEl = document.getElementById('inquiryReplyTo');
       const messageEl = document.getElementById('inquiryMessage');
-      const copyBtn = document.getElementById('btnCopyInquiry');
+      const submitBtn = document.getElementById('btnSubmitInquiry');
       const statusEl = document.getElementById('formStatus');
 
-      function buildPayload() {
-        const category = categoryEl.value;
-        const game = gameEl.value.trim();
-        const replyTo = replyEl.value.trim();
-        const message = messageEl.value.trim();
-        const subject = `[POP! ${category}]${game ? ' ' + game : ''}`;
-        const lines = [
-          `種別: ${category}`,
-          `対象ゲーム: ${game || '指定なし'}`,
-          `返信先: ${replyTo || '未入力'}`,
-          `画面幅 / UA: ${window.innerWidth}x${window.innerHeight} / ${navigator.userAgent}`,
-          '',
-          '--- 内容 ---',
-          message
-        ];
-        return { subject, body: lines.join('\n') };
-      }
-
-      form.addEventListener('submit', function (e) {
+      form.addEventListener('submit', async function (e) {
         e.preventDefault();
-        const { subject, body } = buildPayload();
-        if (!messageEl.value.trim()) {
+        const message = messageEl.value.trim();
+        if (!message) {
+          statusEl.className = 'form-status is-error';
           statusEl.textContent = '内容を入力してください。';
           messageEl.focus();
           return;
         }
-        const mailtoUrl =
-          'mailto:popgame1019@gmail.com' +
-          '?subject=' + encodeURIComponent(subject) +
-          '&body=' + encodeURIComponent(body);
-        window.location.href = mailtoUrl;
-        statusEl.textContent = 'メールアプリを開きました。送信されない場合は「内容をコピー」から popgame1019@gmail.com へお送りください。';
-      });
 
-      copyBtn.addEventListener('click', async function () {
-        if (!messageEl.value.trim()) {
-          statusEl.textContent = 'コピーする内容を入力してください。';
-          messageEl.focus();
-          return;
-        }
-        const { subject, body } = buildPayload();
-        const fullText = `件名: ${subject}\n\n${body}`;
+        const accessKey = form.querySelector('input[name="access_key"]').value;
+        submitBtn.disabled = true;
+        submitBtn.textContent = '送信中...';
+        statusEl.className = 'form-status';
+        statusEl.textContent = '';
+
+        const category = categoryEl.value;
+        const game = gameEl.value.trim();
+        const payload = {
+          access_key: accessKey,
+          subject: `[POP! 匿名メッセージ / ${category}]${game ? ' ' + game : ''}`,
+          from_name: 'POP! 匿名フォーム',
+          category: category,
+          game: game || '指定なし',
+          message: message,
+          env: `${window.innerWidth}x${window.innerHeight} / ${navigator.userAgent}`
+        };
+
         try {
-          await navigator.clipboard.writeText(fullText);
-          statusEl.textContent = 'クリップボードにコピーしました。popgame1019@gmail.com 宛てに貼り付けて送信できます。';
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          if (res.ok && data.success) {
+            statusEl.className = 'form-status is-success';
+            statusEl.textContent = '送信しました！ご意見・ご報告ありがとうございます。';
+            form.reset();
+          } else {
+            throw new Error(data.message || '送信エラー');
+          }
         } catch (err) {
-          statusEl.textContent = '自動コピーに失敗しました。テキストを手動で選択してコピーしてください。';
+          statusEl.className = 'form-status is-error';
+          statusEl.textContent = '送信に失敗しました。時間をおいて再度お試しください。';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '匿名で送信する';
         }
       });
     })();
