@@ -288,7 +288,9 @@
           closeModal();
         }
         if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED')) {
-          enforceTerms(session);
+          // Supabase の認証イベントコールバック内で RPC を直接呼ばない。
+          // 認証ロックとの競合を避けるため、コールバック終了後に確認する。
+          window.setTimeout(() => enforceTerms(session), 0);
         }
       });
     })();
