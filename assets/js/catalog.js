@@ -95,7 +95,7 @@ window.PORTAL_GAMES = [
     hot: true,
     category: 'アクション',
     title: 'ヘビゲーム',
-    tag: '操作 爽快',
+    tag: 'アクション',
     description: 'エサを食べて尻尾を伸ばしながら、壁と自分の体にぶつからず限界スコアを目指そう。',
     url: './games/snake-game/index.html',
     streakKey: 'snake_game_best_streak_v1',
