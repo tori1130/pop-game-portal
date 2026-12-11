@@ -13,26 +13,54 @@ CREATE TABLE IF NOT EXISTS public.player_game_records (
 
 ALTER TABLE public.player_game_records ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS player_game_records_select_own ON public.player_game_records;
-CREATE POLICY player_game_records_select_own
-  ON public.player_game_records FOR SELECT TO authenticated
-  USING (auth.uid() = user_id);
+DO $policies$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'player_game_records'
+      AND policyname = 'player_game_records_select_own'
+  ) THEN
+    CREATE POLICY player_game_records_select_own
+      ON public.player_game_records FOR SELECT TO authenticated
+      USING (auth.uid() = user_id);
+  END IF;
 
-DROP POLICY IF EXISTS player_game_records_insert_own ON public.player_game_records;
-CREATE POLICY player_game_records_insert_own
-  ON public.player_game_records FOR INSERT TO authenticated
-  WITH CHECK (auth.uid() = user_id);
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'player_game_records'
+      AND policyname = 'player_game_records_insert_own'
+  ) THEN
+    CREATE POLICY player_game_records_insert_own
+      ON public.player_game_records FOR INSERT TO authenticated
+      WITH CHECK (auth.uid() = user_id);
+  END IF;
 
-DROP POLICY IF EXISTS player_game_records_update_own ON public.player_game_records;
-CREATE POLICY player_game_records_update_own
-  ON public.player_game_records FOR UPDATE TO authenticated
-  USING (auth.uid() = user_id)
-  WITH CHECK (auth.uid() = user_id);
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'player_game_records'
+      AND policyname = 'player_game_records_update_own'
+  ) THEN
+    CREATE POLICY player_game_records_update_own
+      ON public.player_game_records FOR UPDATE TO authenticated
+      USING (auth.uid() = user_id)
+      WITH CHECK (auth.uid() = user_id);
+  END IF;
 
-DROP POLICY IF EXISTS player_game_records_delete_own ON public.player_game_records;
-CREATE POLICY player_game_records_delete_own
-  ON public.player_game_records FOR DELETE TO authenticated
-  USING (auth.uid() = user_id);
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'player_game_records'
+      AND policyname = 'player_game_records_delete_own'
+  ) THEN
+    CREATE POLICY player_game_records_delete_own
+      ON public.player_game_records FOR DELETE TO authenticated
+      USING (auth.uid() = user_id);
+  END IF;
+END;
+$policies$;
 
 REVOKE ALL ON TABLE public.player_game_records FROM anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.player_game_records TO authenticated;
