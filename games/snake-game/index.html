@@ -15,7 +15,7 @@
       --bg-base: #0b0e17;
       --bg-panel: #141927;
       --bg-grid-a: #161d2e;
-      --bg-grid-b: #121827;
+      --bg-grid-b: #111726;
       --border-glow: rgba(74, 222, 128, 0.35);
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
@@ -76,16 +76,16 @@
       position: relative;
     }
 
-    /* HUD */
+    /* HUD（2列：食べた林檎 / 全長） */
     .hud-bar {
       width: 100%;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
       background: var(--bg-panel);
       border: 1px solid var(--border-glow);
       border-radius: 14px;
-      padding: 8px 12px;
+      padding: 8px 14px;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
     }
 
@@ -116,16 +116,11 @@
       color: var(--accent);
     }
 
-    .hud-value.fever {
-      color: var(--gold-color);
-      text-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
-    }
-
-    /* フィールドコンテナ（10x20比率） */
+    /* フィールドコンテナ（15x15 正方形） */
     .stage-frame {
       position: relative;
-      width: min(76vw, 310px);
-      aspect-ratio: 1 / 2;
+      width: min(86vw, 360px);
+      aspect-ratio: 1 / 1;
       border-radius: 16px;
       padding: 4px;
       background: linear-gradient(135deg, var(--accent), #38bdf8, var(--gold-color));
@@ -168,10 +163,10 @@
     /* ライブ実況バナー */
     .live-callout {
       position: absolute;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%) scale(0.8);
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       color: #fde047;
       border: 1.5px solid #facc15;
       padding: 4px 12px;
@@ -203,19 +198,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px 14px;
+      padding: 18px 16px;
       text-align: center;
-      z-index: 25;
+      z-index: 30;
       color: #f8fafc;
-      transition: opacity 0.2s ease;
+      touch-action: manipulation;
     }
 
     .overlay.hidden {
-      display: none;
+      display: none !important;
+      pointer-events: none !important;
     }
 
     .game-title {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 900;
       margin: 0 0 6px;
       background: linear-gradient(90deg, #4ade80, #fde047);
@@ -232,11 +228,11 @@
     }
 
     .result-badge {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       letter-spacing: 0.05em;
     }
 
@@ -253,20 +249,20 @@
     }
 
     .result-score-box {
-      margin: 4px 0 10px;
+      margin: 2px 0 8px;
     }
 
     .result-score-num {
       font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
-      font-size: 42px;
+      font-size: 40px;
       font-weight: 800;
       line-height: 1;
       color: #4ade80;
     }
 
     .result-score-unit {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       margin-left: 2px;
       color: #e2e8f0;
@@ -281,22 +277,22 @@
     }
 
     .result-roast {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 900;
       line-height: 1.5;
       color: #fef08a;
       background: rgba(255, 255, 255, 0.07);
       border-radius: 10px;
-      padding: 10px 12px;
-      margin: 6px 0 14px;
+      padding: 9px 12px;
+      margin: 4px 0 12px;
       width: 100%;
     }
 
     .btn-primary {
       position: relative;
-      z-index: 30;
+      z-index: 35;
       width: 100%;
-      padding: 12px 16px;
+      padding: 13px 16px;
       border: none;
       border-radius: 12px;
       background: linear-gradient(135deg, #22c55e, #16a34a);
@@ -305,6 +301,7 @@
       font-size: 15px;
       font-weight: 900;
       cursor: pointer;
+      touch-action: manipulation;
       box-shadow: 0 6px 20px rgba(34, 197, 94, 0.45);
       transition: transform 0.1s ease, filter 0.15s ease;
     }
@@ -315,7 +312,7 @@
 
     .btn-share-x {
       position: relative;
-      z-index: 30;
+      z-index: 35;
       margin-top: 8px;
       width: 100%;
       padding: 10px 14px;
@@ -330,6 +327,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      touch-action: manipulation;
       transition: transform 0.1s ease, background 0.15s ease;
     }
 
@@ -358,26 +356,22 @@
         <span id="scoreDisplay" class="hud-value accent">0</span>
       </div>
       <div class="hud-item">
-        <span class="hud-label">全長 / 200</span>
+        <span class="hud-label">全長 / 225</span>
         <span id="lengthDisplay" class="hud-value">3</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-label">連続ラッシュ</span>
-        <span id="rushDisplay" class="hud-value fever">x1</span>
       </div>
     </section>
 
     <div id="stageFrame" class="stage-frame">
-      <canvas id="gameCanvas" width="300" height="600"></canvas>
+      <canvas id="gameCanvas" width="450" height="450"></canvas>
       <div id="liveCallout" class="live-callout">NICE BITE!</div>
 
       <!-- スタート画面 -->
       <div id="startOverlay" class="overlay">
-        <div style="font-size: 40px; margin-bottom: 4px;">🐍🍎</div>
+        <div style="font-size: 38px; margin-bottom: 4px;">🐍🍎</div>
         <h1 class="game-title">ヘビゲーム</h1>
         <p class="game-desc">
-          縦20×横10のフィールドで林檎を爆食！<br />
-          壁と自分の尻尾を避け、全長200マスの完全制覇を目指せ。
+          15×15の盤面を滑らかに這い回り林檎を完食！<br />
+          壁と自分の体への衝突を避け、全225マス制覇へ。
         </p>
         <button id="btnStart" class="btn-primary" type="button">スタート！</button>
       </div>
@@ -388,7 +382,7 @@
         <div class="result-score-box">
           <span id="finalScore" class="result-score-num">0</span>
           <span class="result-score-unit">点</span>
-          <div id="finalMeta" class="result-sub">全長 3 / 200 マス</div>
+          <div id="finalMeta" class="result-sub">全長 3 / 225 マス</div>
         </div>
         <div id="resultComment" class="result-roast"></div>
         <button id="btnRetry" class="btn-primary" type="button">もう一回噛みつく</button>
@@ -403,7 +397,7 @@
 
   <script>
     (() => {
-      // 1. 共通シェル初期化（存在しない/未定義でも安全にフォールバック）
+      // 1. 共通シェル初期化
       let shell = {
         updateStreak: () => {},
         vibrateSuccess: () => {},
@@ -430,9 +424,8 @@
         console.warn('PopGameShell init fallback:', err);
       }
 
-      const COLS = 10;
-      const ROWS = 20;
-      const MAX_CELLS = COLS * ROWS; // 200
+      const GRID_SIZE = 15;
+      const MAX_CELLS = GRID_SIZE * GRID_SIZE; // 225
 
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
@@ -442,7 +435,6 @@
 
       const scoreDisplay = document.getElementById('scoreDisplay');
       const lengthDisplay = document.getElementById('lengthDisplay');
-      const rushDisplay = document.getElementById('rushDisplay');
 
       const startOverlay = document.getElementById('startOverlay');
       const resultOverlay = document.getElementById('resultOverlay');
@@ -522,13 +514,10 @@
         playTone(260, 'triangle', 0.045, 0.05, 0, 340);
       }
 
-      function sfxEat(combo) {
-        const base = Math.min(880, 440 + combo * 35);
+      function sfxEat(currentScore) {
+        const base = Math.min(820, 460 + currentScore * 12);
         playTone(base, 'sine', 0.09, 0.14, 0, base * 1.35);
-        playTone(base * 1.5, 'triangle', 0.13, 0.12, 0.045, base * 1.8);
-        if (combo >= 3) {
-          playTone(base * 2, 'sine', 0.16, 0.09, 0.08);
-        }
+        playTone(base * 1.5, 'triangle', 0.13, 0.11, 0.045, base * 1.75);
       }
 
       function sfxVictory() {
@@ -543,32 +532,32 @@
         playTone(135, 'square', 0.28, 0.12, 0.09, 55);
       }
 
-      // ゲーム状態
+      // ゲーム状態（論理グリッド座標 0..14）
       let snake = [
-        { x: 5, y: 11 },
-        { x: 5, y: 12 },
-        { x: 5, y: 13 }
+        { x: 7, y: 8 },
+        { x: 7, y: 9 },
+        { x: 7, y: 10 }
       ];
+      let prevSnake = snake.map((p) => ({ ...p }));
       let dir = { x: 0, y: -1 };
       let inputQueue = [];
-      let apple = { x: 5, y: 7 };
+      let apple = { x: 7, y: 4 };
       let score = 0;
       let bestSessionScore = 0;
-      let rushCount = 0;
-      let lastEatTime = 0;
       let isPlaying = false;
       let lastStepTime = 0;
       let prevFrameTime = performance.now();
       let animFrameId = null;
       let resultTimer = null;
 
-      // 演出用パーティクル・波紋・フローティングテキスト
+      // 演出用
       let particles = [];
       let shockwaves = [];
       let floatingTexts = [];
       let rainDrops = [];
       let headPulse = 0;
       let calloutTimer = null;
+      let slitherPhase = 0;
 
       function triggerFlash(color, opacity = 0.35) {
         screenFlash.style.background = color;
@@ -588,8 +577,8 @@
       }
 
       function spawnParticles(gx, gy, color, count = 16, speedScale = 1) {
-        const cellW = canvas.width / COLS;
-        const cellH = canvas.height / ROWS;
+        const cellW = canvas.width / GRID_SIZE;
+        const cellH = canvas.height / GRID_SIZE;
         const cx = (gx + 0.5) * cellW;
         const cy = (gy + 0.5) * cellH;
 
@@ -619,8 +608,8 @@
       }
 
       function spawnFloatingText(gx, gy, text, color = '#fde047') {
-        const cellW = canvas.width / COLS;
-        const cellH = canvas.height / ROWS;
+        const cellW = canvas.width / GRID_SIZE;
+        const cellH = canvas.height / GRID_SIZE;
         floatingTexts.push({
           x: (gx + 0.5) * cellW,
           y: (gy + 0.3) * cellH,
@@ -644,14 +633,14 @@
       }
 
       function getStepInterval() {
-        return Math.max(72, 155 - score * 1.4);
+        return Math.max(75, 155 - score * 1.3);
       }
 
       function placeApple() {
         const occupied = new Set(snake.map((s) => `${s.x},${s.y}`));
         const free = [];
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          for (let x = 0; x < GRID_SIZE; x++) {
             if (!occupied.has(`${x},${y}`)) {
               free.push({ x, y });
             }
@@ -665,7 +654,6 @@
       function updateHud() {
         scoreDisplay.textContent = String(score);
         lengthDisplay.textContent = String(snake.length);
-        rushDisplay.textContent = `x${Math.max(1, rushCount)}`;
       }
 
       function startGame() {
@@ -675,20 +663,20 @@
 
         const now = performance.now();
         snake = [
-          { x: 5, y: 12 },
-          { x: 5, y: 13 },
-          { x: 5, y: 14 }
+          { x: 7, y: 9 },
+          { x: 7, y: 10 },
+          { x: 7, y: 11 }
         ];
+        prevSnake = snake.map((p) => ({ ...p }));
         dir = { x: 0, y: -1 };
         inputQueue = [];
         score = 0;
-        rushCount = 0;
-        lastEatTime = now;
         particles = [];
         shockwaves = [];
         floatingTexts = [];
         rainDrops = [];
         headPulse = 0;
+        slitherPhase = 0;
 
         placeApple();
         updateHud();
@@ -729,20 +717,18 @@
         }
       }
 
-      function getCalloutText(currentScore, rush) {
+      function getCalloutText(currentScore) {
         if (currentScore === 1) return 'FIRST BITE! 食欲覚醒！';
         if (currentScore === 10) return '10個突破！腹三分目！';
-        if (currentScore === 25) return '25個！フィールドが狭い！';
-        if (currentScore === 50) return '50個達成！伝説の大蛇級！';
-        if (currentScore === 100) return '半分制覇！神域のボディ！';
-        if (rush >= 5) return `超高速捕食 ${rush}連続!!`;
-        if (rush >= 3) return `連続ラッシュ x${rush}!`;
+        if (currentScore === 25) return '25個！トグロが育ってきた！';
+        if (currentScore === 50) return '50個達成！大蛇の風格！';
+        if (currentScore === 100) return '100個突破！盤面を支配せよ！';
         const phrases = [
           'シャキッと完食！',
-          'ナイスターン！',
+          '滑らかなターン！',
           '1マス成長！',
           '果汁スプラッシュ！',
-          '絶好調のうねり！'
+          'くねり快調！'
         ];
         return phrases[currentScore % phrases.length];
       }
@@ -750,9 +736,9 @@
       function buildShareUrl(finalPts, isPerfect) {
         const emoji = isPerfect ? '👑🐍' : finalPts >= 15 ? '🔥🐍' : '🍎🐍';
         const hook = isPerfect
-          ? '縦20×横10の200マスを完全制覇した！この神業を抜けるか？'
+          ? '15×15の225マスを完全制覇した！この神業を抜けるか？'
           : finalPts >= 15
-            ? `限界ギュウギュウの盤面で林檎${finalPts}個完食！脳汁止まらん`
+            ? `うねり続ける15×15盤面で林檎${finalPts}個完食！気持ちよすぎ`
             : `あと1マスが命取り…！林檎${finalPts}個の壁を超えられるか？`;
 
         const shareText = `${emoji} ヘビゲームで${finalPts}点！\n${hook}！#POPjp\n${window.location.href}`;
@@ -785,7 +771,7 @@
 
           resultBadge.className = 'result-badge win';
           if (isPerfect) {
-            resultBadge.textContent = '👑 200マス完全制覇 👑';
+            resultBadge.textContent = '👑 225マス完全制覇 👑';
             resultComment.textContent = '全マス埋め尽くす完璧なトグロ！もはや芸術品、ヘビ界の頂点に君臨した！';
           } else if (score >= 35) {
             resultBadge.textContent = '🔥 LEGENDARY SNAKE 🔥';
@@ -799,8 +785,8 @@
           }
 
           for (let i = 0; i < 5; i++) {
-            const rx = Math.floor(Math.random() * COLS);
-            const ry = Math.floor(Math.random() * ROWS);
+            const rx = Math.floor(Math.random() * GRID_SIZE);
+            const ry = Math.floor(Math.random() * GRID_SIZE);
             const colors = ['#fde047', '#4ade80', '#38bdf8', '#f472b6'];
             spawnParticles(rx, ry, colors[i % colors.length], 18, 1.3);
           }
@@ -837,6 +823,8 @@
       }
 
       function step() {
+        prevSnake = snake.map((p) => ({ ...p }));
+
         if (inputQueue.length > 0) {
           dir = inputQueue.shift();
         }
@@ -844,7 +832,7 @@
         const head = snake[0];
         const nextHead = { x: head.x + dir.x, y: head.y + dir.y };
 
-        if (nextHead.x < 0 || nextHead.x >= COLS || nextHead.y < 0 || nextHead.y >= ROWS) {
+        if (nextHead.x < 0 || nextHead.x >= GRID_SIZE || nextHead.y < 0 || nextHead.y >= GRID_SIZE) {
           spawnParticles(head.x, head.y, '#f43f5e', 24, 1.2);
           endGame('WALL');
           return;
@@ -861,35 +849,28 @@
         }
 
         snake.unshift(nextHead);
+        if (willEat) {
+          // 伸びた分だけprevSnakeの末尾を補完して補間が破綻しないようにする
+          const lastPrev = prevSnake[prevSnake.length - 1] || head;
+          prevSnake.push({ ...lastPrev });
+        } else {
+          snake.pop();
+        }
 
         if (willEat) {
           score += 1;
-          const now = performance.now();
-          if (now - lastEatTime < 2600) {
-            rushCount += 1;
-          } else {
-            rushCount = 1;
-          }
-          lastEatTime = now;
           headPulse = 1;
 
           try {
             shell.updateStreak(score);
-            shell.vibrateSuccess(rushCount >= 3 || score % 10 === 0);
+            shell.vibrateSuccess(score % 10 === 0);
           } catch (_) {}
-          sfxEat(rushCount);
+          sfxEat(score);
 
-          const isFever = rushCount >= 3;
-          const burstColor = isFever ? '#fde047' : '#ff3b5c';
-          spawnParticles(apple.x, apple.y, burstColor, isFever ? 24 : 16, isFever ? 1.25 : 1);
-          spawnFloatingText(
-            apple.x,
-            apple.y,
-            isFever ? `+1 🔥x${rushCount}` : '+1',
-            isFever ? '#fde047' : '#4ade80'
-          );
-          triggerFlash(isFever ? 'rgba(250, 204, 21, 0.22)' : 'rgba(74, 222, 128, 0.16)', 0.35);
-          showCallout(getCalloutText(score, rushCount));
+          spawnParticles(apple.x, apple.y, '#ff3b5c', 18, 1.1);
+          spawnFloatingText(apple.x, apple.y, '+1', '#4ade80');
+          triggerFlash('rgba(74, 222, 128, 0.18)', 0.35);
+          showCallout(getCalloutText(score));
           updateHud();
 
           if (snake.length >= MAX_CELLS) {
@@ -898,12 +879,11 @@
           }
 
           placeApple();
-        } else {
-          snake.pop();
         }
       }
 
       function updateEffects(dt) {
+        slitherPhase += dt * 11;
         if (headPulse > 0) {
           headPulse = Math.max(0, headPulse - dt * 3.5);
         }
@@ -941,28 +921,143 @@
         }
       }
 
-      function draw(now) {
+      // グリッドに依存しない有機的な蛇の描画（連続補間＋背骨ライン＋くねり波打）
+      function drawOrganicSnake(cellW, cellH, interpT, now) {
+        const count = snake.length;
+        if (count === 0) return;
+
+        const pts = [];
+        for (let i = 0; i < count; i++) {
+          const curr = snake[i];
+          const prev = prevSnake[i] || curr;
+          const gx = isPlaying ? prev.x + (curr.x - prev.x) * interpT : curr.x;
+          const gy = isPlaying ? prev.y + (curr.y - prev.y) * interpT : curr.y;
+
+          // 進行方向と直交する法線ベクトルで有機的な「這い」のうねりを付与
+          const nextPt = snake[Math.max(0, i - 1)] || curr;
+          const dx = nextPt.x - curr.x;
+          const dy = nextPt.y - curr.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+
+          const waveAmp = i === 0 ? 0 : Math.min(0.14, 0.04 + (i / Math.max(1, count)) * 0.09);
+          const wave = Math.sin(slitherPhase - i * 0.85) * waveAmp;
+
+          pts.push({
+            x: (gx + 0.5 + nx * wave) * cellW,
+            y: (gy + 0.5 + ny * wave) * cellH,
+            ratio: 1 - i / Math.max(1, count)
+          });
+        }
+
+        const baseRadius = Math.min(cellW, cellH) * 0.44;
+
+        // 1. 連続した胴体チューブ（太さテーパー付き）
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        for (let i = pts.length - 1; i >= 1; i--) {
+          const p0 = pts[i];
+          const p1 = pts[i - 1];
+          const midX = (p0.x + p1.x) * 0.5;
+          const midY = (p0.y + p1.y) * 0.5;
+          const segRadius = baseRadius * (0.42 + p1.ratio * 0.54);
+
+          const g = Math.round(168 + p1.ratio * 72);
+          const b = Math.round(82 + p1.ratio * 52);
+          ctx.strokeStyle = `rgb(34, ${g}, ${b})`;
+          ctx.lineWidth = segRadius * 2;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+          ctx.stroke();
+
+          // 背中のハイライトライン
+          ctx.strokeStyle = `rgba(187, 247, 208, ${0.14 + p1.ratio * 0.2})`;
+          ctx.lineWidth = Math.max(2, segRadius * 0.45);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. 頭部（楕円＋目＋舌）
+        const headPt = pts[0];
+        const headRadius = baseRadius * (1.06 + headPulse * 0.16);
+        const angle = Math.atan2(dir.y, dir.x);
+
+        ctx.save();
+        ctx.translate(headPt.x, headPt.y);
+        ctx.rotate(angle);
+
+        // ぺろっと出る赤い舌
+        const tongueExt = Math.max(0, Math.sin(now * 0.012)) * (cellW * 0.28);
+        if (tongueExt > 1) {
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(headRadius * 0.85, 0);
+          ctx.lineTo(headRadius + tongueExt, 0);
+          ctx.lineTo(headRadius + tongueExt + 3.5, -3);
+          ctx.moveTo(headRadius + tongueExt, 0);
+          ctx.lineTo(headRadius + tongueExt + 3.5, 3);
+          ctx.stroke();
+        }
+
+        // 頭本体
+        ctx.shadowColor = '#4ade80';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, headRadius * 1.15, headRadius * 0.96, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 目
+        ctx.shadowBlur = 0;
+        const eyeX = headRadius * 0.35;
+        const eyeY = headRadius * 0.52;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(eyeX, -eyeY, headRadius * 0.32, 0, Math.PI * 2);
+        ctx.arc(eyeX, eyeY, headRadius * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#052e16';
+        ctx.beginPath();
+        ctx.arc(eyeX + 1.4, -eyeY, headRadius * 0.16, 0, Math.PI * 2);
+        ctx.arc(eyeX + 1.4, eyeY, headRadius * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function draw(now, interpT = 1) {
         const w = canvas.width;
         const h = canvas.height;
-        const cellW = w / COLS;
-        const cellH = h / ROWS;
+        const cellW = w / GRID_SIZE;
+        const cellH = h / GRID_SIZE;
         const isLight =
           document.documentElement.dataset.theme === 'light' ||
           document.documentElement.classList.contains('light');
 
+        // 15x15 チェッカーボード背景
         const colA = isLight ? '#e2e8f0' : '#161d2e';
         const colB = isLight ? '#cbd5e1' : '#111726';
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          for (let x = 0; x < GRID_SIZE; x++) {
             ctx.fillStyle = (x + y) % 2 === 0 ? colA : colB;
             ctx.fillRect(x * cellW, y * cellH, cellW, cellH);
           }
         }
 
+        // 林檎の描画
         const pulse = 1 + Math.sin(now * 0.009) * 0.1;
         const ax = (apple.x + 0.5) * cellW;
         const ay = (apple.y + 0.5) * cellH;
-        const ar = cellW * 0.37 * pulse;
+        const ar = cellW * 0.36 * pulse;
 
         ctx.save();
         ctx.shadowColor = '#ff3b5c';
@@ -984,63 +1079,10 @@
         ctx.fill();
         ctx.restore();
 
-        for (let i = snake.length - 1; i >= 0; i--) {
-          const seg = snake[i];
-          const ratio = 1 - i / Math.max(1, snake.length);
-          const isHead = i === 0;
-          const pad = isHead ? 1.5 - headPulse * 1.5 : 2.5 + (1 - ratio) * 2.2;
+        // グリッドに依存しない滑らかな蛇を描画
+        drawOrganicSnake(cellW, cellH, interpT, now);
 
-          const x = seg.x * cellW + pad;
-          const y = seg.y * cellH + pad;
-          const sw = cellW - pad * 2;
-          const sh = cellH - pad * 2;
-
-          if (rushCount >= 3) {
-            const hue = (135 + i * 8 + now * 0.15) % 360;
-            ctx.fillStyle = `hsl(${hue}, 88%, ${isHead ? 60 : 50}%)`;
-          } else {
-            const g = Math.round(165 + ratio * 75);
-            const b = Math.round(80 + ratio * 55);
-            ctx.fillStyle = isHead ? '#4ade80' : `rgb(34, ${g}, ${b})`;
-          }
-
-          ctx.save();
-          if (isHead) {
-            ctx.shadowColor = rushCount >= 3 ? '#fde047' : '#4ade80';
-            ctx.shadowBlur = 12;
-          }
-          roundRect(ctx, x, y, sw, sh, isHead ? 8 : 6);
-          ctx.fill();
-          ctx.restore();
-
-          if (isHead) {
-            const cx = (seg.x + 0.5) * cellW;
-            const cy = (seg.y + 0.5) * cellH;
-            const eyeOffset = 5.5;
-            const lookX = dir.x * 4;
-            const lookY = dir.y * 4;
-
-            let e1 = { x: cx - eyeOffset + lookX, y: cy - eyeOffset + lookY };
-            let e2 = { x: cx + eyeOffset + lookX, y: cy - eyeOffset + lookY };
-            if (dir.x !== 0) {
-              e1 = { x: cx + lookX, y: cy - eyeOffset };
-              e2 = { x: cx + lookX, y: cy + eyeOffset };
-            }
-
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(e1.x, e1.y, 3.3, 0, Math.PI * 2);
-            ctx.arc(e2.x, e2.y, 3.3, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath();
-            ctx.arc(e1.x + dir.x * 1.2, e1.y + dir.y * 1.2, 1.7, 0, Math.PI * 2);
-            ctx.arc(e2.x + dir.x * 1.2, e2.y + dir.y * 1.2, 1.7, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
+        // 衝撃波
         for (const s of shockwaves) {
           ctx.save();
           ctx.strokeStyle = s.color;
@@ -1052,6 +1094,7 @@
           ctx.restore();
         }
 
+        // パーティクル
         for (const p of particles) {
           ctx.save();
           ctx.fillStyle = p.color;
@@ -1062,6 +1105,7 @@
           ctx.restore();
         }
 
+        // フローティングテキスト
         for (const f of floatingTexts) {
           ctx.save();
           ctx.font = '800 15px "JetBrains Mono", "Noto Sans JP", sans-serif';
@@ -1074,6 +1118,7 @@
           ctx.restore();
         }
 
+        // 失敗時の雨エフェクト
         if (!isPlaying && rainDrops.length > 0) {
           ctx.save();
           ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
@@ -1088,34 +1133,20 @@
         }
       }
 
-      function roundRect(context, x, y, width, height, radius) {
-        context.beginPath();
-        context.moveTo(x + radius, y);
-        context.lineTo(x + width - radius, y);
-        context.quadraticCurveTo(x + width, y, x + width, y + radius);
-        context.lineTo(x + width, y + height - radius);
-        context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-        context.lineTo(x + radius, y + height);
-        context.quadraticCurveTo(x, y + height, x, y + height - radius);
-        context.lineTo(x, y + radius);
-        context.quadraticCurveTo(x, y, x + radius, y);
-        context.closePath();
-      }
-
       function loop(now) {
         const dt = Math.min(0.05, Math.max(0.001, (now - prevFrameTime) / 1000));
         prevFrameTime = now;
 
-        if (isPlaying) {
-          const interval = getStepInterval();
-          if (now - lastStepTime >= interval) {
-            lastStepTime = now;
-            step();
-          }
+        const interval = getStepInterval();
+        if (isPlaying && now - lastStepTime >= interval) {
+          lastStepTime = now;
+          step();
         }
 
+        const interpT = isPlaying ? Math.min(1, (now - lastStepTime) / interval) : 1;
+
         updateEffects(dt);
-        draw(now);
+        draw(now, interpT);
         animFrameId = requestAnimationFrame(loop);
       }
 
@@ -1178,20 +1209,32 @@
         { passive: true }
       );
 
-      btnStart.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        startGame();
-      });
+      // スタート・リトライボタン（pointerdown & click 両対応でスマホタップ漏れ防止）
+      function bindTapButton(el, handler) {
+        let handledByPointer = false;
+        el.addEventListener('pointerup', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          handledByPointer = true;
+          handler();
+          setTimeout(() => {
+            handledByPointer = false;
+          }, 250);
+        });
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (handledByPointer) return;
+          handler();
+        });
+      }
 
-      btnRetry.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        startGame();
-      });
+      bindTapButton(btnStart, startGame);
+      bindTapButton(btnRetry, startGame);
 
       // 初回描画ループ開始
-      draw(prevFrameTime);
+      draw(prevFrameTime, 1);
       animFrameId = requestAnimationFrame(loop);
     })();
   </script>
