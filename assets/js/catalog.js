@@ -35,7 +35,7 @@ window.PORTAL_GAMES = [
     hot: true,
     category: 'ギャンブル',
     title: 'チキンダイス',
-    tag: '目標値〜-3を狙う3Dチキンレース・ダイス',
+    tag: 'ギャンブル',
     description: '持ち金100からスタート！3Dダイスを振り、目標値〜-3の範囲で止めろ。ぴったり勝利で超高配当＆連続ゾロ目ボーナス！',
     url: './games/chicken-dice/index.html',
     streakKey: 'chicken_dice_best_streak_v1',
