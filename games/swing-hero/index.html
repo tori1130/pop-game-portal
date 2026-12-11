@@ -637,6 +637,12 @@
       let currentStage = 1;
       let clearedStages = 0;
       let bestClearedStages = 0;
+      window.addEventListener('pop:records-synced', () => {
+        try {
+          const syncedBest = Number(localStorage.getItem(STREAK_KEY));
+          if (Number.isFinite(syncedBest) && syncedBest > bestClearedStages) bestClearedStages = syncedBest;
+        } catch (_) {}
+      });
       let currentMeters = 0;
       let gameState = 'playing'; // 'playing' | 'ended'
       let started = false;
