@@ -129,7 +129,6 @@ window.PortalCatalog = {
     return { text: `${game.rank}位`, type: 'rank-other' };
   }
 };
-
 // 既存コード互換用エイリアス
 window.PortalRank = {
   getSortedGames: () => window.PortalCatalog.getSortedGames(),
