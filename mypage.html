@@ -26,6 +26,10 @@
       margin-top: 20px;
       padding-top: 16px;
     }
+    #authHeaderSlot a[href*="mypage"],
+    .site-header a[href*="mypage"] {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -253,20 +257,6 @@
       });
       syncThemeButton();
 
-      function syncMypageTabVisibility(isLoggedIn) {
-        const candidates = document.querySelectorAll(
-          'a[href*="mypage"], button[data-tab="mypage"], [data-nav="mypage"], .tab-mypage, #mypageTab'
-        );
-        candidates.forEach((el) => {
-          if (el.closest('main')) return;
-          const label = (el.textContent || '').trim();
-          if (label === 'マイページ' || el.matches('a[href*="mypage"], button[data-tab="mypage"], [data-nav="mypage"], .tab-mypage, #mypageTab')) {
-            el.style.display = isLoggedIn ? 'none' : '';
-            el.hidden = Boolean(isLoggedIn);
-          }
-        });
-      }
-
       const statusBanner = document.getElementById('statusBanner');
       const loggedOutCard = document.getElementById('loggedOutCard');
       const editorArea = document.getElementById('editorArea');
@@ -321,7 +311,6 @@
         currentUser = null;
         savedUsername = '';
         currentAvatarUrl = DEFAULT_AVATAR;
-        syncMypageTabVisibility(false);
         setBusy(false);
         editorArea.hidden = true;
         loggedOutCard.hidden = false;
@@ -335,7 +324,6 @@
 
       async function loadProfile(user) {
         currentUser = user;
-        syncMypageTabVisibility(true);
         loggedOutCard.hidden = true;
         editorArea.hidden = false;
         setBusy(true);
@@ -642,8 +630,6 @@
           ? window.PortalAuth.getUser()
           : null;
 
-        syncMypageTabVisibility(Boolean(user));
-
         if (!user) {
           lockEditorForLoggedOut();
         } else {
@@ -652,9 +638,7 @@
 
         if (window.popSupabase && window.popSupabase.auth) {
           window.popSupabase.auth.onAuthStateChange((_event, session) => {
-            const authed = Boolean(session && session.user);
-            syncMypageTabVisibility(authed);
-            if (!authed) {
+            if (!session || !session.user) {
               lockEditorForLoggedOut();
             } else if (!currentUser || currentUser.id !== session.user.id) {
               loadProfile(session.user);
