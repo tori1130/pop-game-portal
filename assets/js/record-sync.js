@@ -66,6 +66,14 @@
     try {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError || !sessionData?.session?.user) return;
+      const { data: terms, error: termsError } = await client.rpc('get_my_terms_status');
+      if (termsError) throw termsError;
+      if (terms && terms.required && !terms.accepted) {
+        const target = new URL('/terms-consent.html', window.location.origin);
+        target.searchParams.set('next', window.location.pathname + window.location.search);
+        window.location.replace(target.href);
+        return;
+      }
       const { data, error } = await client.rpc('merge_player_game_records', {
         p_records: readLocalRecords()
       });
