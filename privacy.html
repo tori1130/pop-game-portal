@@ -4,28 +4,68 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>プライバシーポリシー | POP!</title>
-  <link rel="stylesheet" href="./assets/css/portal.css" />
+  <link rel="stylesheet" href="./assets/css/portal.css?v=6" />
+  <style>
+    .legal-content{max-width:820px;margin:24px auto 48px;line-height:1.9}
+    .legal-content h2{margin:28px 0 8px;font-size:1.15rem}
+    .legal-content p,.legal-content li{color:var(--muted)}
+    .legal-content ol{padding-left:1.5rem}
+  </style>
   <script>
     (function () {
       const saved = localStorage.getItem('pop_theme');
-      if (saved === 'dark' || saved === 'light') {
-        document.documentElement.setAttribute('data-theme', saved);
-      }
+      if (saved === 'dark' || saved === 'light') document.documentElement.setAttribute('data-theme', saved);
     })();
   </script>
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./index.html">✨ POP!</a>
+      <a class="brand" href="./index.html" aria-label="POP!"><img src="./assets/img/pop-logo.png" alt="POP!" class="brand-logo-img" /></a>
       <a class="btn" href="./index.html">トップへ戻る</a>
     </div>
   </header>
-  <main class="container" style="padding-top:24px;">
+  <main class="container legal-content">
     <h1>プライバシーポリシー</h1>
-    <p style="margin-top:12px;color:var(--muted);">
-      POP! では、今後導入する広告配信サービスやアクセス解析のためにCookieを使用する場合があります。テーマ設定などのデータはブラウザ内に保存されます。
-    </p>
+    <p>制定日：2026年12月12日</p>
+    <p>POP!（以下「本サービス」）は、利用者の情報を以下のとおり取り扱います。</p>
+
+    <h2>1. 取得する情報</h2>
+    <ol>
+      <li>Googleログインを利用した際に認証に必要な情報（認証プロバイダから提供されるユーザー識別情報、メールアドレス、表示名、プロフィール画像等）。</li>
+      <li>利用者が登録するユーザー名、プロフィールコメント、プロフィール画像。</li>
+      <li>ゲームのスコア、最高記録、ランキング表示に必要な情報。</li>
+      <li>テーマ設定等、ブラウザ内に保存される設定情報。</li>
+      <li>アクセス時に通信上通常取得される情報（IPアドレス、ブラウザ・端末に関する情報、アクセス日時等）。ただし、運営者がこれらをどの範囲で取得・保存するかは、利用する外部サービスの仕様に従います。</li>
+    </ol>
+
+    <h2>2. 利用目的</h2>
+    <ol>
+      <li>ログイン認証およびアカウント管理のため。</li>
+      <li>プロフィール、スコア、ランキングおよびゲーム最高記録の保存・表示・同期のため。</li>
+      <li>不正利用の防止、サービスの維持・改善、障害対応のため。</li>
+      <li>利用者からのお問い合わせに対応するため。</li>
+    </ol>
+
+    <h2>3. 外部サービスの利用</h2>
+    <p>本サービスは、ログイン認証にGoogle、認証・データ保存等にSupabaseを利用しています。利用者の情報は、これらのサービスを通じて取り扱われます。各サービスにおける情報の取り扱いについては、各提供事業者のプライバシーポリシー等をご確認ください。</p>
+
+    <h2>4. Cookie・ブラウザ内保存</h2>
+    <p>本サービスは、テーマ設定等をブラウザのローカルストレージに保存します。また、認証や外部サービスの利用に伴いCookie等が使用される場合があります。広告配信やアクセス解析を導入する場合は、必要に応じて本ポリシーを更新します。</p>
+
+    <h2>5. 第三者提供</h2>
+    <p>運営者は、法令に基づく場合を除き、利用者の情報を本人の同意なく第三者に提供しません。ただし、本サービスの提供に必要な範囲で、前記の外部サービス事業者に情報が送信・保存される場合があります。</p>
+
+    <h2>6. 安全管理</h2>
+    <p>運営者は、利用者の情報への不正アクセス、漏えい、改ざん等を防ぐため、合理的な安全管理に努めます。</p>
+
+    <h2>7. 開示・訂正・削除等</h2>
+    <p>利用者本人から自己の情報について開示、訂正または削除等の希望があった場合、本人確認のうえ、法令およびサービス運営上可能な範囲で対応します。お問い合わせは<a href="./about.html">運営者情報・お問い合わせ</a>に記載の方法でご連絡ください。</p>
+
+    <h2>8. 本ポリシーの変更</h2>
+    <p>運営者は、法令やサービス内容の変更等に応じて本ポリシーを変更することがあります。変更後の内容は、本サービス上に掲載した時点から適用します。</p>
+
+    <p><a href="./terms.html">利用規約</a>もあわせてご確認ください。</p>
   </main>
 </body>
 </html>
