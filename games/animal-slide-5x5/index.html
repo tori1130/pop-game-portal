@@ -864,6 +864,11 @@
         } catch (_) {}
       }
 
+      window.addEventListener('pop:records-synced', () => {
+        const bestSec = loadBestSec(gridSize);
+        bestSecVal.textContent = bestSec !== null ? `${bestSec.toFixed(1)}s` : '--.-s';
+      });
+
       function loadCustomImage() {
         try {
           return localStorage.getItem(CUSTOM_IMG_KEY) || '';
