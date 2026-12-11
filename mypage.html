@@ -1,0 +1,637 @@
+mypage.html
+
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>マイページ | POP!</title>
+  <link rel="stylesheet" href="./assets/css/portal.css?v=7" />
+  <script>
+    (function () {
+      const saved = localStorage.getItem('pop_theme');
+      if (saved === 'dark' || saved === 'light') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html" aria-label="POP!">
+        <img src="./assets/img/pop-logo.png" alt="POP!" class="brand-logo-img" />
+      </a>
+      <div class="header-actions">
+        <a class="btn" href="./index.html">トップへ</a>
+        <a class="btn" href="./games.html">ゲーム一覧</a>
+        <div id="authHeaderSlot" class="auth-header-slot"></div>
+        <button id="themeToggle" class="btn" type="button">🌙 ダーク</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mypage-main">
+    <div class="mypage-card">
+      <h1 class="mypage-title">マイページ</h1>
+      <p class="mypage-sub">プロフィール設定（ユーザー名・アイコン・コメント）を管理できます。</p>
+    </div>
+
+    <div id="statusBanner" class="mypage-status is-info" role="status">認証状態を確認中...</div>
+
+    <div id="loggedOutCard" class="mypage-card" hidden>
+      <h2 class="mypage-section-title">ログインが必要です</h2>
+      <p class="mypage-sub" style="margin-bottom:14px;">
+        プロフィールを閲覧・編集するにはGoogleログインしてください。
+      </p>
+      <button id="mypageLoginBtn" class="btn btn-primary" type="button">Googleでログイン</button>
+    </div>
+
+    <div id="editorArea" hidden>
+      <!-- アイコン変更 -->
+      <section class="mypage-card" aria-label="アイコンの変更">
+        <h2 class="mypage-section-title">アイコンの変更</h2>
+        <div class="mypage-avatar-row">
+          <img id="avatarPreview" class="mypage-avatar-img" alt="プロフィールアイコン" />
+          <div style="flex:1;min-width:200px;">
+            <div class="mypage-field" style="margin-bottom:8px;">
+              <label for="avatarFileInput" class="mypage-label">画像を選択（JPEG / PNG / WebP・最大2MB）</label>
+              <input id="avatarFileInput" type="file" accept="image/jpeg,image/png,image/webp" />
+            </div>
+            <div class="mypage-actions" style="margin-top:6px;">
+              <button id="uploadAvatarBtn" class="btn btn-primary" type="button">アイコンを保存</button>
+              <button id="resetAvatarBtn" class="btn" type="button">デフォルトに戻す</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ユーザー名・コメント変更 -->
+      <section class="mypage-card" aria-label="プロフィール編集">
+        <h2 class="mypage-section-title">プロフィール情報</h2>
+        <form id="profileForm">
+          <div class="mypage-field">
+            <label for="usernameInput" class="mypage-label">ユーザー名（2〜20文字）</label>
+            <input
+              id="usernameInput"
+              class="mypage-input"
+              type="text"
+              maxlength="20"
+              required
+              autocomplete="username"
+              placeholder="例：pop_player"
+            />
+            <div class="mypage-meta-row">
+              <span>保存中のユーザー名：<strong id="currentUsernameLabel">-</strong></span>
+              <span id="usernameCount">0 / 20</span>
+            </div>
+          </div>
+
+          <div class="mypage-field">
+            <label for="bioInput" class="mypage-label">ユーザーコメント（200文字以内）</label>
+            <textarea
+              id="bioInput"
+              class="mypage-textarea"
+              maxlength="200"
+              placeholder="ひとことコメントを入力（任意）"
+            ></textarea>
+            <div class="mypage-meta-row">
+              <span>「コメントを削除」を押すと保存済みユーザー名のままコメントを削除します。</span>
+              <span id="bioCount">0 / 200</span>
+            </div>
+          </div>
+
+          <div class="mypage-actions">
+            <button id="saveProfileBtn" class="btn btn-primary" type="submit">プロフィールを保存</button>
+            <button id="clearBioBtn" class="btn" type="button">コメントを削除</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ログアウト -->
+      <section class="mypage-card" aria-label="ログアウト">
+        <h2 class="mypage-section-title">アカウント操作</h2>
+        <button id="mypageLogoutBtn" class="btn btn-danger" type="button">ログアウト</button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© POP!</span>
+      <div class="footer-links">
+        <a href="./privacy.html">プライバシーポリシー</a>
+        <a href="./about.html">運営者情報・お問い合わせ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./assets/js/supabase-config.js?v=1"></script>
+  <script src="./assets/js/auth.js?v=2"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const DEFAULT_AVATAR =
+        'data:image/svg+xml;utf8,' +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+          '<rect width="120" height="120" fill="#eef1f7"/>' +
+          '<circle cx="60" cy="46" r="22" fill="#94a3b8"/>' +
+          '<path d="M20 108c4-22 20-34 40-34s36 12 40 34" fill="#94a3b8"/>' +
+          '</svg>'
+        );
+
+      const AVATAR_BUCKET_PUBLIC_PREFIX =
+        'https://rmozychyavtmqruouljv.supabase.co/storage/v1/object/public/avatars/';
+      const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+      const ALLOWED_MIME_TO_EXT = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp',
+      };
+
+      const USERNAME_WORD_BANNED = new Set([
+        'admin', 'administrator', 'moderator', 'staff', 'support', 'official',
+        'nigger', 'faggot', 'retard', 'kys', 'sex', 'porn', 'xxx', 'rape'
+      ]);
+
+      const USERNAME_PHRASE_BANNED = [
+        'kill yourself', '運営', '管理者', '公式', 'サポート', 'モデレーター',
+        '死ね', '殺す', '消えろ', '池沼', 'ガイジ', 'セックス', 'レイプ'
+      ];
+
+      function normalizeNfkcLower(str) {
+        return String(str || '').normalize('NFKC').toLowerCase();
+      }
+
+      function compactNfkc(str) {
+        return normalizeNfkcLower(str).replace(/[\s\u3000._\-~`!@#$%^&*()+=\[\]{}|\\;:'",<>?/]+/g, '');
+      }
+
+      function spacedNfkc(str) {
+        return normalizeNfkcLower(str).replace(/[\s\u3000._\-~`!@#$%^&*()+=\[\]{}|\\;:'",<>?/]+/g, ' ');
+      }
+
+      function hasUsernameBannedTerm(raw) {
+        const norm = normalizeNfkcLower(raw);
+        const tokens = norm.split(/[^a-z0-9\u3040-\u30ff\u4e00-\u9faf]+/i).filter(Boolean);
+        for (const tok of tokens) {
+          if (USERNAME_WORD_BANNED.has(tok)) return true;
+        }
+        const compact = compactNfkc(raw);
+        const spaced = spacedNfkc(raw);
+        for (const phrase of USERNAME_PHRASE_BANNED) {
+          const normPhrase = normalizeNfkcLower(phrase);
+          const compactPhrase = compactNfkc(phrase);
+          if (
+            (normPhrase && norm.includes(normPhrase)) ||
+            (compactPhrase && compact.includes(compactPhrase))
+          ) {
+            return true;
+          }
+        }
+        for (const w of USERNAME_WORD_BANNED) {
+          const cw = compactNfkc(w);
+          if (cw && new RegExp(`(^|[^a-z0-9])${cw}[0-9]*($|[^a-z0-9])`, 'i').test(spaced)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function extractRpcRow(rpcData) {
+        if (!rpcData) return null;
+        if (Array.isArray(rpcData)) return rpcData[0] || null;
+        if (typeof rpcData === 'object') return rpcData;
+        return null;
+      }
+
+      function generateRandomAvatarId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID().replace(/-/g, '');
+        }
+        return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+      }
+
+      function extractOwnedAvatarObjectPath(avatarUrl, userId) {
+        if (!avatarUrl || typeof avatarUrl !== 'string' || !userId) return null;
+        const cleanUrl = avatarUrl.split('?')[0].split('#')[0];
+        if (!cleanUrl.startsWith(AVATAR_BUCKET_PUBLIC_PREFIX)) return null;
+        const objectPath = cleanUrl.slice(AVATAR_BUCKET_PUBLIC_PREFIX.length);
+        const prefix = `${userId}/`;
+        if (!objectPath.startsWith(prefix)) return null;
+        const fileName = objectPath.slice(prefix.length);
+        if (!fileName || fileName.includes('/') || fileName.includes('..')) return null;
+        return objectPath;
+      }
+
+      const themeBtn = document.getElementById('themeToggle');
+      function syncThemeButton() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeBtn.textContent = isDark ? '☀️ ライト' : '🌙 ダーク';
+      }
+      themeBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('pop_theme', next);
+        syncThemeButton();
+      });
+      syncThemeButton();
+
+      const statusBanner = document.getElementById('statusBanner');
+      const loggedOutCard = document.getElementById('loggedOutCard');
+      const editorArea = document.getElementById('editorArea');
+      const avatarPreview = document.getElementById('avatarPreview');
+      const avatarFileInput = document.getElementById('avatarFileInput');
+      const uploadAvatarBtn = document.getElementById('uploadAvatarBtn');
+      const resetAvatarBtn = document.getElementById('resetAvatarBtn');
+      const usernameInput = document.getElementById('usernameInput');
+      const currentUsernameLabel = document.getElementById('currentUsernameLabel');
+      const usernameCount = document.getElementById('usernameCount');
+      const bioInput = document.getElementById('bioInput');
+      const bioCount = document.getElementById('bioCount');
+      const profileForm = document.getElementById('profileForm');
+      const saveProfileBtn = document.getElementById('saveProfileBtn');
+      const clearBioBtn = document.getElementById('clearBioBtn');
+      const mypageLogoutBtn = document.getElementById('mypageLogoutBtn');
+      const mypageLoginBtn = document.getElementById('mypageLoginBtn');
+
+      avatarPreview.src = DEFAULT_AVATAR;
+
+      let currentUser = null;
+      let savedUsername = '';
+      let currentAvatarUrl = DEFAULT_AVATAR;
+      let busy = false;
+
+      function setStatus(type, msg) {
+        statusBanner.className = `mypage-status is-${type}`;
+        statusBanner.textContent = msg;
+      }
+
+      function setBusy(isBusy) {
+        busy = isBusy;
+        uploadAvatarBtn.disabled = isBusy;
+        resetAvatarBtn.disabled = isBusy;
+        saveProfileBtn.disabled = isBusy;
+        clearBioBtn.disabled = isBusy;
+        mypageLogoutBtn.disabled = isBusy;
+        avatarFileInput.disabled = isBusy;
+        usernameInput.disabled = isBusy;
+        bioInput.disabled = isBusy;
+      }
+
+      function updateCounters() {
+        usernameCount.textContent = `${(usernameInput.value || '').length} / 20`;
+        bioCount.textContent = `${(bioInput.value || '').length} / 200`;
+      }
+
+      usernameInput.addEventListener('input', updateCounters);
+      bioInput.addEventListener('input', updateCounters);
+
+      function lockEditorForLoggedOut(message = 'ログインしていません。プロフィール編集はできません。') {
+        currentUser = null;
+        savedUsername = '';
+        currentAvatarUrl = DEFAULT_AVATAR;
+        setBusy(false);
+        editorArea.hidden = true;
+        loggedOutCard.hidden = false;
+        usernameInput.value = '';
+        bioInput.value = '';
+        currentUsernameLabel.textContent = '-';
+        avatarPreview.src = DEFAULT_AVATAR;
+        updateCounters();
+        setStatus('info', message);
+      }
+
+      async function loadProfile(user) {
+        currentUser = user;
+        loggedOutCard.hidden = true;
+        editorArea.hidden = false;
+        setBusy(true);
+        setStatus('info', 'プロフィールを読み込み中...');
+
+        const client = window.popSupabase;
+        if (!client) {
+          setStatus('error', window.POP_SUPABASE_INIT_ERROR || 'Supabaseクライアントが初期化されていません。');
+          setBusy(false);
+          return;
+        }
+
+        try {
+          const { data, error } = await client
+            .from('profiles')
+            .select('id, username, avatar_url, bio')
+            .eq('id', user.id)
+            .maybeSingle();
+
+          if (error) {
+            setStatus('error', 'プロフィールの読み込みに失敗しました。');
+            setBusy(false);
+            return;
+          }
+
+          if (!data || !data.username) {
+            setStatus('error', 'プロフィールデータがまだ作成されていません。再ログインするか管理者にお問い合わせください。');
+            setBusy(false);
+            return;
+          }
+
+          savedUsername = data.username;
+          const bio = typeof data.bio === 'string' ? data.bio : '';
+          const avatarUrl = data.avatar_url ? data.avatar_url : DEFAULT_AVATAR;
+
+          currentAvatarUrl = avatarUrl;
+          currentUsernameLabel.textContent = savedUsername;
+          usernameInput.value = savedUsername;
+          bioInput.value = bio;
+          avatarPreview.src = currentAvatarUrl;
+          updateCounters();
+          setStatus('info', '変更内容を入力して保存してください。');
+        } catch (err) {
+          setStatus('error', '通信エラーが発生しました。');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      profileForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser || busy) return;
+
+        const rawUsername = usernameInput.value.normalize('NFKC').trim();
+        const rawBio = bioInput.value.normalize('NFKC');
+
+        if (!rawUsername) {
+          setStatus('error', 'ユーザー名を入力してください（空欄は不可です）。');
+          return;
+        }
+        if (rawUsername.length < 2 || rawUsername.length > 20) {
+          setStatus('error', 'ユーザー名は2文字以上20文字以下で入力してください。');
+          return;
+        }
+        if (rawBio.length > 200) {
+          setStatus('error', 'ユーザーコメントは200文字以内で入力してください。');
+          return;
+        }
+        if (hasUsernameBannedTerm(rawUsername)) {
+          setStatus('error', 'このユーザー名は使用できません。別のユーザー名を入力してください。');
+          return;
+        }
+
+        setBusy(true);
+        setStatus('info', '保存中...');
+
+        try {
+          const { data, error } = await window.popSupabase.rpc('update_my_profile', {
+            p_username: rawUsername,
+            p_bio: rawBio,
+          });
+
+          if (error) {
+            const msg = String(error.message || '');
+            if (msg.includes('USERNAME_TAKEN') || msg.includes('duplicate key')) {
+              setStatus('error', 'そのユーザー名はすでに使用されています。入力内容は保持されています。');
+            } else if (msg.includes('BANNED_USERNAME')) {
+              setStatus('error', 'このユーザー名は使用できません。入力内容は保持されています。');
+            } else if (msg.includes('BIO_TOO_LONG')) {
+              setStatus('error', 'ユーザーコメントは200文字以内で入力してください。入力内容は保持されています。');
+            } else if (msg.includes('INVALID_USERNAME')) {
+              setStatus('error', 'ユーザー名は2〜20文字で入力してください。入力内容は保持されています。');
+            } else if (msg.includes('PROFILE_NOT_FOUND')) {
+              setStatus('error', 'プロフィール行が見つかりません。入力内容は保持されています。');
+            } else {
+              setStatus('error', 'プロフィールの保存に失敗しました。入力内容は保持されています。');
+            }
+            setBusy(false);
+            return;
+          }
+
+          const row = extractRpcRow(data);
+          savedUsername = (row && row.username) || rawUsername;
+          const nextBio = (row && typeof row.bio === 'string') ? row.bio : rawBio;
+
+          currentUsernameLabel.textContent = savedUsername;
+          usernameInput.value = savedUsername;
+          bioInput.value = nextBio;
+          updateCounters();
+          setStatus('success', 'プロフィールを保存しました。');
+        } catch (err) {
+          setStatus('error', '保存中に通信エラーが発生しました。入力内容は保持されています。');
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      clearBioBtn.addEventListener('click', async () => {
+        if (!currentUser || busy) return;
+        const dbUsername = savedUsername || currentUsernameLabel.textContent;
+        if (!dbUsername || dbUsername === '-') {
+          setStatus('error', '保存済みユーザー名が確認できません。');
+          return;
+        }
+
+        setBusy(true);
+        setStatus('info', 'コメントを削除中...');
+
+        try {
+          const { data, error } = await window.popSupabase.rpc('update_my_profile', {
+            p_username: dbUsername,
+            p_bio: '',
+          });
+
+          if (error) {
+            setStatus('error', 'コメントの削除に失敗しました。入力内容は保持されています。');
+            setBusy(false);
+            return;
+          }
+
+          const row = extractRpcRow(data);
+          if (row && row.username) {
+            savedUsername = row.username;
+            currentUsernameLabel.textContent = savedUsername;
+          }
+          bioInput.value = (row && typeof row.bio === 'string') ? row.bio : '';
+          updateCounters();
+          setStatus('success', 'コメントを削除しました。');
+        } catch (err) {
+          setStatus('error', 'コメント削除中に通信エラーが発生しました。入力内容は保持されています。');
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      uploadAvatarBtn.addEventListener('click', async () => {
+        if (!currentUser || busy) return;
+        const file = avatarFileInput.files && avatarFileInput.files[0];
+        if (!file) {
+          setStatus('error', 'アップロードする画像を選択してください。');
+          return;
+        }
+        const ext = ALLOWED_MIME_TO_EXT[file.type];
+        if (!ext) {
+          setStatus('error', 'JPEG / PNG / WebP の画像ファイルのみアップロードできます。');
+          return;
+        }
+        if (file.size > MAX_AVATAR_BYTES) {
+          setStatus('error', 'ファイルサイズは2MB以下にしてください。');
+          return;
+        }
+
+        setBusy(true);
+        setStatus('info', 'アイコンをアップロード中...');
+
+        const previousObjectPath = extractOwnedAvatarObjectPath(currentAvatarUrl, currentUser.id);
+        const uniqueId = generateRandomAvatarId();
+        const objectPath = `${currentUser.id}/avatar_${uniqueId}.${ext}`;
+
+        try {
+          const client = window.popSupabase;
+
+          const { error: uploadError } = await client.storage
+            .from('avatars')
+            .upload(objectPath, file, {
+              cacheControl: '3600',
+              upsert: false,
+              contentType: file.type,
+            });
+
+          if (uploadError) {
+            avatarPreview.src = currentAvatarUrl;
+            setStatus('error', 'アイコンのアップロードに失敗しました。現在のアイコンを維持しています。');
+            setBusy(false);
+            return;
+          }
+
+          const { data: rpcData, error: rpcError } = await client.rpc('set_my_avatar_path', {
+            p_object_path: objectPath,
+          });
+
+          if (rpcError) {
+            avatarPreview.src = currentAvatarUrl;
+            try {
+              await client.storage.from('avatars').remove([objectPath]);
+            } catch (_cleanupErr) {
+              // クリーンアップ失敗時も既存画像とエラー通知を維持
+            }
+            setStatus('error', 'アイコンの登録に失敗しました。現在のアイコンと既存ファイルを維持しています。');
+            setBusy(false);
+            return;
+          }
+
+          const row = extractRpcRow(rpcData);
+          const savedUrl = (row && row.avatar_url) || `${AVATAR_BUCKET_PUBLIC_PREFIX}${objectPath}`;
+
+          if (previousObjectPath && previousObjectPath !== objectPath) {
+            const { error: removeError } = await client.storage
+              .from('avatars')
+              .remove([previousObjectPath]);
+            if (removeError) {
+              console.warn('[POP! Avatar] 旧アイコン削除に失敗:', removeError);
+            }
+          }
+
+          currentAvatarUrl = savedUrl;
+          avatarPreview.src = currentAvatarUrl;
+          avatarFileInput.value = '';
+          setStatus('success', 'アイコンを更新しました。');
+        } catch (err) {
+          avatarPreview.src = currentAvatarUrl;
+          setStatus('error', 'アップロード中にエラーが発生しました。現在のアイコンを維持しています。');
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      resetAvatarBtn.addEventListener('click', async () => {
+        if (!currentUser || busy) return;
+        setBusy(true);
+        setStatus('info', 'デフォルトアイコンに戻しています...');
+
+        const previousObjectPath = extractOwnedAvatarObjectPath(currentAvatarUrl, currentUser.id);
+
+        try {
+          const { error } = await window.popSupabase.rpc('set_my_avatar_path', {
+            p_object_path: null,
+          });
+          if (error) {
+            setStatus('error', 'デフォルトアイコンへの戻しに失敗しました。現在のアイコンと既存ファイルを維持しています。');
+            setBusy(false);
+            return;
+          }
+
+          if (previousObjectPath) {
+            const { error: removeError } = await window.popSupabase.storage
+              .from('avatars')
+              .remove([previousObjectPath]);
+            if (removeError) {
+              console.warn('[POP! Avatar] 旧アイコン削除に失敗:', removeError);
+            }
+          }
+
+          currentAvatarUrl = DEFAULT_AVATAR;
+          avatarPreview.src = currentAvatarUrl;
+          avatarFileInput.value = '';
+          setStatus('success', 'デフォルトアイコンに戻しました。');
+        } catch (err) {
+          setStatus('error', '通信エラーが発生しました。現在のアイコンを維持しています。');
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      mypageLogoutBtn.addEventListener('click', async () => {
+        if (busy) return;
+        setBusy(true);
+        setStatus('info', 'ログアウト処理中...');
+
+        const result = window.PortalAuth && typeof window.PortalAuth.logoutToHome === 'function'
+          ? await window.PortalAuth.logoutToHome()
+          : { ok: false, error: new Error('ログアウト関数が利用できません。') };
+
+        if (!result.ok) {
+          const detail = window.PortalAuth && typeof window.PortalAuth.mapAuthError === 'function'
+            ? window.PortalAuth.mapAuthError(result.error)
+            : 'ログアウトに失敗しました。';
+          setBusy(false);
+          setStatus('error', `ログアウトに失敗しました：${detail}`);
+        }
+      });
+
+      mypageLoginBtn.addEventListener('click', () => {
+        if (window.PortalAuth && typeof window.PortalAuth.openModal === 'function') {
+          window.PortalAuth.openModal();
+        }
+      });
+
+      async function boot() {
+        if (window.PortalAuth && typeof window.PortalAuth.ready === 'function') {
+          await window.PortalAuth.ready();
+        }
+        const user = window.PortalAuth && typeof window.PortalAuth.getUser === 'function'
+          ? window.PortalAuth.getUser()
+          : null;
+
+        if (!user) {
+          lockEditorForLoggedOut();
+        } else {
+          await loadProfile(user);
+        }
+
+        if (window.popSupabase && window.popSupabase.auth) {
+          window.popSupabase.auth.onAuthStateChange((_event, session) => {
+            if (!session || !session.user) {
+              lockEditorForLoggedOut();
+            } else if (!currentUser || currentUser.id !== session.user.id) {
+              loadProfile(session.user);
+            }
+          });
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
