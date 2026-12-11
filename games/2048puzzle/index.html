@@ -983,6 +983,14 @@
         streakLabel.textContent = `合体連勝: ${comboCount}`;
       }
 
+      window.addEventListener('pop:records-synced', () => {
+        const syncedBest = loadBestScore();
+        if (syncedBest > bestScore) {
+          bestScore = syncedBest;
+          updateStatsUI();
+        }
+      });
+
       function spawnRandomTile() {
         const empty = [];
         for (let i = 0; i < grid.length; i++) {
