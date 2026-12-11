@@ -12,7 +12,7 @@
     { game_id: 'beer-pour', record_key: 'beer_pour_best_streak_v1', storage_key: 'beer_pour_best_streak_v1', better: 'max' },
     { game_id: 'chicken-dice', record_key: 'chicken-dice_peak_bank_v1', storage_key: 'chicken-dice_peak_bank_v1', better: 'max' },
     { game_id: 'chicken-dice', record_key: 'chicken-dice_best_streak_v1', storage_key: 'chicken-dice_best_streak_v1', better: 'max' },
-    { game_id: 'just-slash', record_key: 'just_slash_best_distance_v1', storage_key: 'just_slash_best_distance_v1', better: 'min' },
+    { game_id: 'just-slash', record_key: 'just_slash_best_distance_v1', storage_key: 'just_slash_best_distance_v1', better: 'max' },
     { game_id: 'just-slash', record_key: 'just-slash_best_streak_v1', storage_key: 'just-slash_best_streak_v1', better: 'max' },
     { game_id: 'snake-game', record_key: 'snake_game_best_streak_v1', storage_key: 'snake_game_best_streak_v1', better: 'max' },
     { game_id: 'swing-hero', record_key: 'swing-hero_best_streak_v1', storage_key: 'swing-hero_best_streak_v1', better: 'max' }
