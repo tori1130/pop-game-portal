@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>POP!</title>
-  <link rel="stylesheet" href="./assets/css/portal.css?v=5" />
+  <link rel="stylesheet" href="./assets/css/portal.css?v=6" />
   <script>
     (function () {
       const saved = localStorage.getItem('pop_theme');
@@ -22,6 +22,7 @@
       </a>
       <div class="header-actions">
         <a class="btn" href="./games.html">ゲーム一覧</a>
+        <div id="authHeaderSlot" class="auth-header-slot"></div>
         <button id="themeToggle" class="btn" type="button">☀️ ライト</button>
       </div>
     </div>
@@ -64,6 +65,9 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./assets/js/supabase-config.js?v=1"></script>
+  <script src="./assets/js/auth.js?v=1"></script>
   <script src="./assets/js/catalog.js?v=5"></script>
   <script>
     const themeBtn = document.getElementById('themeToggle');
