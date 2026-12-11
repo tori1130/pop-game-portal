@@ -57,7 +57,7 @@
     if (window.PopGameRecords) return;
     const shellScript = document.querySelector('script[src*="game-shell.js"]');
     if (!shellScript || !shellScript.src) return;
-    const src = new URL('./js/record-sync.js', shellScript.src).href;
+    const src = new URL('./js/record-sync.js?v=2', shellScript.src).href;
     if (document.querySelector('script[data-pop-record-sync="1"]')) return;
     const script = document.createElement('script');
     script.src = src;
