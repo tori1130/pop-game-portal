@@ -53,6 +53,21 @@
 
   const catalogReadyPromise = ensureCatalogLoaded();
 
+  function ensureRecordSyncLoaded() {
+    if (window.PopGameRecords) return;
+    const shellScript = document.querySelector('script[src*="game-shell.js"]');
+    if (!shellScript || !shellScript.src) return;
+    const src = new URL('./js/record-sync.js', shellScript.src).href;
+    if (document.querySelector('script[data-pop-record-sync="1"]')) return;
+    const script = document.createElement('script');
+    script.src = src;
+    script.dataset.popRecordSync = '1';
+    script.async = true;
+    document.head.appendChild(script);
+  }
+
+  ensureRecordSyncLoaded();
+
   function resolveGameUrlFromShell(rawUrl, id) {
     const targetId = id || '';
     if (rawUrl && rawUrl.startsWith('./games/')) {
