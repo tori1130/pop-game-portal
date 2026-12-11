@@ -4,34 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ゲーム一覧 | POP!</title>
-  <link rel="stylesheet" href="./assets/css/portal.css?v=6" />
+  <link rel="stylesheet" href="./assets/css/portal.css?v=20261212" />
   <style>
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      height: 46px;
-      text-decoration: none;
-      flex-shrink: 0;
-    }
-    .brand-logo-img {
-      display: block;
-      height: 46px;
-      width: auto;
-      max-width: 150px;
-      object-fit: contain;
-      border-radius: 10px;
-      mix-blend-mode: multiply;
-    }
-    :root[data-theme="dark"] .brand-logo-img {
-      mix-blend-mode: screen;
-    }
-    :root[data-theme="light"] .brand-logo-img,
-    html.light .brand-logo-img {
-      mix-blend-mode: multiply;
-      background: transparent;
-      padding: 0;
-      border-radius: 8px;
-    }
     .category-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -107,10 +81,10 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./assets/js/supabase-config.js?v=1"></script>
-  <script src="./assets/js/record-sync.js?v=2"></script>
-  <script src="./assets/js/auth.js?v=4"></script>
-  <script src="./assets/js/catalog.js?v=4"></script>
+  <script src="./assets/js/supabase-config.js?v=20261212"></script>
+  <script src="./assets/js/record-sync.js?v=20261212"></script>
+  <script src="./assets/js/auth.js?v=20261212"></script>
+  <script src="./assets/js/catalog.js?v=20261212"></script>
   <script>
     const themeBtn = document.getElementById('themeToggle');
     function syncThemeButton() {
