@@ -13,6 +13,20 @@
       }
     })();
   </script>
+  <style>
+    .mypage-main .mypage-card {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .mypage-logout-only {
+      margin-top: 20px;
+      padding-top: 16px;
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -24,7 +38,7 @@
         <a class="btn" href="./index.html">トップへ</a>
         <a class="btn" href="./games.html">ゲーム一覧</a>
         <div id="authHeaderSlot" class="auth-header-slot"></div>
-        <button id="themeToggle" class="btn" type="button">🌙 ダーク</button>
+        <button id="themeToggle" class="btn" type="button">☀️ ライト</button>
       </div>
     </div>
   </header>
@@ -107,10 +121,9 @@
       </section>
 
       <!-- ログアウト -->
-      <section class="mypage-card" aria-label="ログアウト">
-        <h2 class="mypage-section-title">アカウント操作</h2>
+      <div class="mypage-logout-only">
         <button id="mypageLogoutBtn" class="btn btn-danger" type="button">ログアウト</button>
-      </section>
+      </div>
     </div>
   </main>
 
@@ -230,7 +243,7 @@
       const themeBtn = document.getElementById('themeToggle');
       function syncThemeButton() {
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        themeBtn.textContent = isDark ? '☀️ ライト' : '🌙 ダーク';
+        themeBtn.textContent = isDark ? '🌙 ダーク' : '☀️ ライト';
       }
       themeBtn.addEventListener('click', () => {
         const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -239,6 +252,20 @@
         syncThemeButton();
       });
       syncThemeButton();
+
+      function syncMypageTabVisibility(isLoggedIn) {
+        const candidates = document.querySelectorAll(
+          'a[href*="mypage"], button[data-tab="mypage"], [data-nav="mypage"], .tab-mypage, #mypageTab'
+        );
+        candidates.forEach((el) => {
+          if (el.closest('main')) return;
+          const label = (el.textContent || '').trim();
+          if (label === 'マイページ' || el.matches('a[href*="mypage"], button[data-tab="mypage"], [data-nav="mypage"], .tab-mypage, #mypageTab')) {
+            el.style.display = isLoggedIn ? 'none' : '';
+            el.hidden = Boolean(isLoggedIn);
+          }
+        });
+      }
 
       const statusBanner = document.getElementById('statusBanner');
       const loggedOutCard = document.getElementById('loggedOutCard');
@@ -294,6 +321,7 @@
         currentUser = null;
         savedUsername = '';
         currentAvatarUrl = DEFAULT_AVATAR;
+        syncMypageTabVisibility(false);
         setBusy(false);
         editorArea.hidden = true;
         loggedOutCard.hidden = false;
@@ -307,6 +335,7 @@
 
       async function loadProfile(user) {
         currentUser = user;
+        syncMypageTabVisibility(true);
         loggedOutCard.hidden = true;
         editorArea.hidden = false;
         setBusy(true);
@@ -613,6 +642,8 @@
           ? window.PortalAuth.getUser()
           : null;
 
+        syncMypageTabVisibility(Boolean(user));
+
         if (!user) {
           lockEditorForLoggedOut();
         } else {
@@ -621,7 +652,9 @@
 
         if (window.popSupabase && window.popSupabase.auth) {
           window.popSupabase.auth.onAuthStateChange((_event, session) => {
-            if (!session || !session.user) {
+            const authed = Boolean(session && session.user);
+            syncMypageTabVisibility(authed);
+            if (!authed) {
               lockEditorForLoggedOut();
             } else if (!currentUser || currentUser.id !== session.user.id) {
               loadProfile(session.user);
@@ -635,4 +668,3 @@
   </script>
 </body>
 </html>
-ログイン時はタブの「マイページ」を表示させたくない。あとライトどだーくの表示を逆にしたい（現在のモードを表示する）。マイページまわりの枠はいらない。アカウント操作もいらない、ログアウトだけで良い。
