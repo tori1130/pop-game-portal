@@ -6,6 +6,8 @@
     initialized: false,
   };
 
+  let initPromise = null;
+
   function getClient() {
     return window.popSupabase || null;
   }
@@ -17,13 +19,11 @@
     return new URL('./index.html', cleanUrl.href).href;
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+  function getMypageUrl() {
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.hash = '';
+    cleanUrl.search = '';
+    return new URL('./mypage.html', cleanUrl.href).href;
   }
 
   function mapAuthError(error) {
@@ -40,15 +40,6 @@
       return '通信エラーが発生しました。ネットワーク接続を確認してください。';
     }
     return error.message || 'Googleログインに失敗しました。';
-  }
-
-  function getDisplayName(user) {
-    if (!user) return '';
-    const meta = user.user_metadata || {};
-    if (meta.full_name) return meta.full_name;
-    if (meta.name) return meta.name;
-    if (user.email) return user.email.split('@')[0];
-    return 'プレイヤー';
   }
 
   function ensureModal() {
@@ -151,19 +142,9 @@
     if (!slot) return;
 
     if (state.user) {
-      const name = escapeHtml(getDisplayName(state.user));
-      const email = escapeHtml(state.user.email || '');
       slot.innerHTML = `
-        <div class="auth-user-chip" title="${email}">
-          <span class="auth-user-dot" aria-hidden="true"></span>
-          <span class="auth-user-name">${name}</span>
-        </div>
-        <button type="button" id="popLogoutBtn" class="btn auth-logout-btn">ログアウト</button>
+        <a href="${getMypageUrl()}" class="btn auth-mypage-link">マイページ</a>
       `;
-      const logoutBtn = document.getElementById('popLogoutBtn');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', handleLogout);
-      }
     } else {
       slot.innerHTML = `
         <button type="button" id="popOpenLoginBtn" class="btn auth-login-trigger">ログイン</button>
@@ -205,15 +186,14 @@
     }
   }
 
-  async function handleLogout() {
-    if (state.submitting) return;
-    const client = getClient();
-    if (!client) return;
+  async function signOutWithResult(redirectUrl) {
+    if (state.submitting) {
+      return { ok: false, error: new Error('現在処理中です。') };
+    }
 
-    const logoutBtn = document.getElementById('popLogoutBtn');
-    if (logoutBtn) {
-      logoutBtn.disabled = true;
-      logoutBtn.textContent = '処理中...';
+    const client = getClient();
+    if (!client || !client.auth) {
+      return { ok: false, error: new Error(window.POP_SUPABASE_INIT_ERROR || '認証クライアントが初期化されていません。') };
     }
 
     state.submitting = true;
@@ -221,22 +201,20 @@
       const { error } = await client.auth.signOut();
       if (error) {
         console.error('[POP! Auth] ログアウト失敗:', error);
-        alert(mapAuthError(error));
-        return;
+        return { ok: false, error };
       }
       state.session = null;
       state.user = null;
       renderHeaderAuth();
+      if (redirectUrl) {
+        window.location.replace(redirectUrl);
+      }
+      return { ok: true, error: null };
     } catch (err) {
       console.error('[POP! Auth] ログアウト例外:', err);
-      alert(mapAuthError(err));
+      return { ok: false, error: err };
     } finally {
       state.submitting = false;
-      const btn = document.getElementById('popLogoutBtn');
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'ログアウト';
-      }
     }
   }
 
@@ -246,51 +224,62 @@
     }
   }
 
-  async function init() {
-    if (state.initialized) return;
-    state.initialized = true;
+  function init() {
+    if (initPromise) return initPromise;
 
-    ensureModal();
-    renderHeaderAuth();
+    initPromise = (async () => {
+      if (state.initialized) return;
+      state.initialized = true;
 
-    const client = getClient();
-    if (!client) return;
-
-    try {
-      const { data, error } = await client.auth.getSession();
-      if (!error && data && data.session) {
-        state.session = data.session;
-        state.user = data.session.user;
-        renderHeaderAuth();
-        cleanOAuthHashIfNeeded();
-      }
-    } catch (err) {
-      console.error('[POP! Auth] セッション取得エラー:', err);
-    }
-
-    client.auth.onAuthStateChange((event, session) => {
-      state.session = session || null;
-      state.user = session ? session.user : null;
+      ensureModal();
       renderHeaderAuth();
 
-      if (event === 'SIGNED_IN') {
-        cleanOAuthHashIfNeeded();
-        closeModal();
+      const client = getClient();
+      if (!client || !client.auth) return;
+
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (!error && data && data.session) {
+          state.session = data.session;
+          state.user = data.session.user;
+          renderHeaderAuth();
+          cleanOAuthHashIfNeeded();
+        }
+      } catch (err) {
+        console.error('[POP! Auth] セッション取得エラー:', err);
       }
-    });
+
+      client.auth.onAuthStateChange((event, session) => {
+        state.session = session || null;
+        state.user = session ? session.user : null;
+        renderHeaderAuth();
+
+        if (event === 'SIGNED_IN') {
+          cleanOAuthHashIfNeeded();
+          closeModal();
+        }
+      });
+    })();
+
+    return initPromise;
   }
 
   window.PortalAuth = {
     init,
+    ready: () => init(),
     openModal,
     closeModal,
-    logout: handleLogout,
+    logout: () => signOutWithResult(null),
+    logoutToHome: () => signOutWithResult(getRedirectUrl()),
+    mapAuthError,
     getUser: () => state.user,
     getSession: () => state.session,
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', () => {
+      init();
+    });
   } else {
     init();
   }
