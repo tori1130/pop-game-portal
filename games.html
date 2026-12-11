@@ -20,14 +20,42 @@
       max-width: 150px;
       object-fit: contain;
       border-radius: 10px;
+      mix-blend-mode: multiply;
     }
     :root[data-theme="dark"] .brand-logo-img {
       mix-blend-mode: screen;
     }
-    :root[data-theme="light"] .brand-logo-img {
-      background: #0b090e;
-      padding: 3px 8px;
-      border-radius: 10px;
+    :root[data-theme="light"] .brand-logo-img,
+    html.light .brand-logo-img {
+      mix-blend-mode: multiply;
+      background: transparent;
+      padding: 0;
+      border-radius: 8px;
+    }
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+    .category-tab {
+      background: var(--surface, rgba(255, 255, 255, 0.05));
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.35));
+      color: inherit;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .category-tab:hover {
+      transform: translateY(-1px);
+    }
+    .category-tab.is-active {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #180f05;
     }
   </style>
   <script>
@@ -48,7 +76,7 @@
       <div class="header-actions">
         <a class="btn" href="./index.html">トップへ</a>
         <div id="authHeaderSlot" class="auth-header-slot"></div>
-        <button id="themeToggle" class="btn" type="button">🌙 ダーク</button>
+        <button id="themeToggle" class="btn" type="button">☀️ ライト</button>
       </div>
     </div>
   </header>
@@ -62,6 +90,7 @@
           <input id="searchInput" type="search" placeholder="ゲーム名・ジャンルで検索..." autocomplete="off" />
         </label>
       </div>
+      <div id="categoryTabs" class="category-tabs" role="tablist" aria-label="ジャンル別タブ"></div>
       <div id="gameGrid" class="game-grid"></div>
     </section>
   </main>
@@ -86,7 +115,7 @@
     const themeBtn = document.getElementById('themeToggle');
     function syncThemeButton() {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      themeBtn.textContent = isDark ? '☀️ ライト' : '🌙 ダーク';
+      themeBtn.textContent = isDark ? '🌙 ダーク' : '☀️ ライト';
     }
     themeBtn.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme');
@@ -97,20 +126,54 @@
     });
     syncThemeButton();
 
+    const TAG_GENRES = ['アクション', 'パズル', 'タイミング', 'ギャンブル', 'その他'];
     const games = window.PortalCatalog.getSortedGames();
     const gameGrid = document.getElementById('gameGrid');
     const searchInput = document.getElementById('searchInput');
+    const categoryTabs = document.getElementById('categoryTabs');
+
+    let activeGenre = 'ALL';
+
+    const availableGenres = ['ALL', ...TAG_GENRES.filter((genre) =>
+      games.some((g) => String(g.tag || '').includes(genre))
+    )];
+
+    function renderTabs() {
+      categoryTabs.innerHTML = availableGenres.map((genre) => {
+        const isActive = genre === activeGenre;
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${isActive}"
+            data-genre="${genre}"
+            class="category-tab${isActive ? ' is-active' : ''}"
+          >${genre}</button>
+        `;
+      }).join('');
+    }
+
+    categoryTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.category-tab');
+      if (!btn) return;
+      activeGenre = btn.dataset.genre || 'ALL';
+      renderTabs();
+      renderGames(searchInput.value);
+    });
 
     function renderGames(keyword = '') {
       const q = keyword.trim().toLowerCase();
-      const filtered = q
-        ? games.filter((g) =>
-            g.title.toLowerCase().includes(q) ||
-            g.tag.toLowerCase().includes(q) ||
-            (g.category || '').toLowerCase().includes(q) ||
-            g.description.toLowerCase().includes(q)
-          )
-        : games;
+      const filtered = games.filter((g) => {
+        const matchesGenre =
+          activeGenre === 'ALL' || String(g.tag || '').includes(activeGenre);
+        const matchesKeyword =
+          !q ||
+          g.title.toLowerCase().includes(q) ||
+          String(g.tag || '').toLowerCase().includes(q) ||
+          (g.category || '').toLowerCase().includes(q) ||
+          g.description.toLowerCase().includes(q);
+        return matchesGenre && matchesKeyword;
+      });
 
       if (!filtered.length) {
         gameGrid.innerHTML = '<p style="color:var(--muted);">該当するゲームが見つからないぞ。</p>';
@@ -139,7 +202,8 @@
     }
 
     searchInput.addEventListener('input', (e) => renderGames(e.target.value));
+    renderTabs();
     renderGames('');
   </script>
 </body>
-</html>>
+</html>
