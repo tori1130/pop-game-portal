@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ランキング | POP!</title>
+  <link rel="stylesheet" href="./assets/css/portal.css?v=20261212" />
+  <style>
+    .ranking-main { max-width: 900px; padding-top: 22px; padding-bottom: 84px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .ranking-controls { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0; }
+    .ranking-select { min-width: min(100%, 260px); padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; }
+    .ranking-status { color: var(--muted); font-size: .86rem; padding: 10px 0 12px; }
+    .ranking-table-wrap { width: 100%; max-width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+    .ranking-table { width: 100%; max-width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .ranking-table th, .ranking-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: .86rem; }
+    .ranking-table th { color: var(--muted); font-size: .74rem; font-weight: 800; background: var(--surface-2); }
+    .ranking-table tr:last-child td { border-bottom: 0; }
+    .ranking-table tr.is-me { background: color-mix(in srgb, var(--primary) 16%, var(--surface)); }
+    .ranking-table th:first-child, .ranking-table td.ranking-position { width: 58px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ranking-player { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 800; }
+    .ranking-player span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ranking-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--border); }
+    .ranking-table th:last-child, .ranking-table td.ranking-value { width: 96px; text-align: right !important; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ranking-self { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-size: .88rem; }
+    .ranking-self strong { font-size: 1.1rem; }
+    .ranking-empty { padding: 22px; text-align: center; color: var(--muted); }
+    .ranking-more-wrap { margin-top: 16px; text-align: center; }
+    .ranking-more-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 10px 20px; border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer; }
+    .ranking-sticky-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(900px, calc(100% - 24px));
+      z-index: 40;
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .ranking-sticky-top { top: 82px; }
+    .ranking-sticky-bottom { bottom: 14px; }
+    .ranking-sticky-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .ranking-sticky-table td { border-bottom: 0 !important; padding: 9px 10px; }
+    @media (max-width: 560px) {
+      .ranking-table th, .ranking-table td { padding: 9px 7px; font-size: .82rem; }
+      .ranking-table th:first-child, .ranking-table td.ranking-position { width: 50px; }
+      .ranking-table th:last-child, .ranking-table td.ranking-value { width: 84px; }
+      .ranking-avatar { width: 24px; height: 24px; }
+      .ranking-sticky-top { top: 66px; }
+    }
+  </style>
+  <script>
+    (function () {
+      const saved = localStorage.getItem('pop_theme');
+      if (saved === 'dark' || saved === 'light') document.documentElement.setAttribute('data-theme', saved);
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html" aria-label="POP!"><img src="./assets/img/pop-logo.png" alt="POP!" class="brand-logo-img" /></a>
+      <div class="header-actions">
+        <a class="btn" href="./index.html">トップへ</a>
+        <a class="btn" href="./games.html">ゲーム一覧</a>
+        <div id="authHeaderSlot" class="auth-header-slot"></div>
+        <button id="themeToggle" class="btn theme-toggle-btn" type="button" aria-label="ライト/ダーク切替">☀️</button>
+      </div>
+    </div>
+  </header>
+  <div id="stickyMeTop" class="ranking-sticky-bar ranking-sticky-top" role="button" tabindex="0" aria-label="自分の順位へ移動" hidden></div>
+  <main class="container ranking-main">
+    <h1 class="mypage-title">ランキング</h1>
+    <div class="ranking-controls">
+      <label for="gameSelect" class="sr-only">ゲームを選択</label>
+      <select id="gameSelect" class="ranking-select"></select>
+    </div>
+    <div id="myRank" class="ranking-self" hidden></div>
+    <div id="rankingStatus" class="ranking-status" role="status">ランキングを読み込み中...</div>
+    <div class="ranking-table-wrap" id="rankingTableWrap" hidden>
+      <table class="ranking-table">
+        <thead><tr><th>順位</th><th>プレイヤー</th><th id="valueHeading">記録</th></tr></thead>
+        <tbody id="rankingRows"></tbody>
+      </table>
+    </div>
+    <div class="ranking-more-wrap">
+      <button id="loadMoreBtn" class="ranking-more-btn" type="button" hidden>さらに50件表示</button>
+    </div>
+  </main>
+  <div id="stickyMeBottom" class="ranking-sticky-bar ranking-sticky-bottom" role="button" tabindex="0" aria-label="自分の順位へ移動" hidden></div>
+  <footer class="site-footer">
+    <div class="footer-inner"><span>© POP!</span><div class="footer-links">
+      <a href="./terms.html">利用規約</a><a href="./privacy.html">プライバシーポリシー</a><a href="./about.html">運営者情報・お問い合わせ</a>
+    </div></div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./assets/js/supabase-config.js?v=20261212"></script>
+  <script src="./assets/js/record-sync.js?v=20261212"></script>
+  <script src="./assets/js/auth.js?v=20261212"></script>
+  <script src="./assets/js/catalog.js?v=20261212"></script>
+  <script src="./assets/js/ranking.js?v=4"></script>
+  <script>
+    const themeBtn = document.getElementById('themeToggle');
+    function syncThemeButton() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeBtn.textContent = isDark ? '🌙' : '☀️';
+    }
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('pop_theme', next);
+      syncThemeButton();
+    });
+    syncThemeButton();
+  </script>
+</body>
+</html>
