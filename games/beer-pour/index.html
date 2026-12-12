@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+<script src="../../assets/js/catalog.js"></script>
 <link rel="stylesheet" href="../../assets/game-shell.css">
 <script src="../../assets/game-shell.js"></script>
 <style>
@@ -323,7 +324,7 @@ READY
 'use strict';
 
 // 共通シェル初期化（固定ヘッダー・テーマ引継ぎ・音声引継ぎ・次のゲームボタン）
-const shell = window.PopGameShell.init({ streakKey: 'beer_pour_best_streak_v1' });
+const shell = window.PopGameShell.init({ streakKey: 'beer_pour_best_streak_v1', streakUnit: '連続' });
 
 const GOD_PRAISE = [
 "【神降臨・伝説達成】誤差1.0%未満！？泡の消える量まで完全に支配する神の指先！人類の宝だ！！",
