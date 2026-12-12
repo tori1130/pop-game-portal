@@ -116,7 +116,7 @@
         }
         .pop-game-auth-dialog {
           width: 100%;
-          max-width: 410px;
+          max-width: 380px;
           background: var(--surface, #141923);
           color: var(--text, #f8fafc);
           border: 1px solid var(--border, #283246);
@@ -128,10 +128,10 @@
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          margin-bottom: 14px;
+          margin-bottom: 16px;
         }
         .pop-game-auth-title {
-          font-size: 1.15rem;
+          font-size: 1.1rem;
           font-weight: 900;
           margin: 0;
         }
@@ -145,67 +145,16 @@
           font-weight: 800;
           cursor: pointer;
         }
-        .pop-game-auth-tabs {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 6px;
-          padding: 4px;
-          border-radius: 12px;
-          background: var(--surface-2, #1e2636);
-          border: 1px solid var(--border, #283246);
-          margin-bottom: 14px;
-        }
-        .pop-game-auth-tab {
-          padding: 8px 10px;
-          border-radius: 9px;
-          border: none;
-          background: transparent;
-          color: var(--muted, #94a3b8);
-          font-size: 0.86rem;
-          font-weight: 800;
-          cursor: pointer;
-        }
-        .pop-game-auth-tab.is-active {
-          background: var(--surface, #141923);
-          color: var(--text, #f8fafc);
-        }
-        .pop-game-auth-google,
-        .pop-game-auth-submit {
-          width: 100%;
-          padding: 11px 14px;
-          border-radius: 11px;
-          font-size: 0.9rem;
-          font-weight: 800;
-          cursor: pointer;
-        }
         .pop-game-auth-google {
+          width: 100%;
+          padding: 12px 14px;
+          border-radius: 11px;
           border: 1px solid var(--border, #283246);
-          background: var(--surface-2, #1e2636);
-          color: var(--text, #f8fafc);
-          margin-bottom: 12px;
-        }
-        .pop-game-auth-submit {
-          border: none;
           background: var(--primary, #3b82f6);
           color: #ffffff;
-          margin-top: 8px;
-        }
-        .pop-game-auth-field {
-          display: flex;
-          flex-direction: column;
-          gap: 5px;
-          font-size: 0.82rem;
-          font-weight: 700;
-          margin-bottom: 10px;
-        }
-        .pop-game-auth-field input {
-          width: 100%;
-          padding: 10px 12px;
-          border-radius: 10px;
-          border: 1px solid var(--border, #283246);
-          background: var(--bg, #0b0e14);
-          color: var(--text, #f8fafc);
-          font-size: 0.92rem;
+          font-size: 0.94rem;
+          font-weight: 900;
+          cursor: pointer;
         }
         .pop-game-auth-msg {
           padding: 10px 12px;
@@ -213,14 +162,11 @@
           font-size: 0.82rem;
           font-weight: 700;
           margin-bottom: 12px;
-        }
-        .pop-game-auth-msg.is-error {
           background: rgba(185, 28, 28, 0.2);
           color: #fca5a5;
         }
-        .pop-game-auth-msg.is-success {
-          background: rgba(21, 128, 61, 0.2);
-          color: #86efac;
+        .pop-game-auth-msg[hidden] {
+          display: none;
         }
       `;
       document.head.appendChild(s);
@@ -236,77 +182,36 @@
           <h2 id="popGameAuthTitle" class="pop-game-auth-title">${AUTH_LABEL}</h2>
           <button type="button" class="pop-game-auth-close" aria-label="閉じる">✕</button>
         </div>
-        <div class="pop-game-auth-tabs" role="tablist">
-          <button type="button" class="pop-game-auth-tab is-active" data-mode="login" role="tab">ログイン</button>
-          <button type="button" class="pop-game-auth-tab" data-mode="signup" role="tab">新規登録</button>
-        </div>
         <div class="pop-game-auth-msg" hidden></div>
         <button type="button" class="pop-game-auth-google">Googleで続行</button>
-        <form class="pop-game-auth-form">
-          <label class="pop-game-auth-field">
-            <span>メールアドレス</span>
-            <input type="email" name="email" required autocomplete="email" />
-          </label>
-          <label class="pop-game-auth-field">
-            <span>パスワード</span>
-            <input type="password" name="password" required autocomplete="current-password" minlength="6" />
-          </label>
-          <button type="submit" class="pop-game-auth-submit">${AUTH_LABEL}</button>
-        </form>
       </div>
     `;
     document.body.appendChild(modal);
 
-    let mode = 'login';
     const msgEl = modal.querySelector('.pop-game-auth-msg');
-    const setMsg = (text, isError = false) => {
+    const setMsg = (text) => {
       if (!msgEl) return;
       msgEl.textContent = text;
-      msgEl.className = `pop-game-auth-msg ${isError ? 'is-error' : 'is-success'}`;
       msgEl.hidden = !text;
     };
     const closeModal = () => {
       modal.hidden = true;
+      setMsg('');
     };
 
     modal.querySelector('.pop-game-auth-close')?.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal();
     });
-    modal.querySelectorAll('.pop-game-auth-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        mode = tab.dataset.mode === 'signup' ? 'signup' : 'login';
-        modal.querySelectorAll('.pop-game-auth-tab').forEach((t) => {
-          t.classList.toggle('is-active', t === tab);
-        });
-        setMsg('');
-      });
-    });
     modal.querySelector('.pop-game-auth-google')?.addEventListener('click', async () => {
+      setMsg('');
       const client = await ensureSupabaseReady();
-      if (!client?.auth) return setMsg('認証システムを初期化できませんでした。', true);
+      if (!client?.auth) return setMsg('認証システムを初期化できませんでした。');
       const { error } = await client.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: window.location.href }
       });
-      if (error) setMsg(error.message || 'Googleログインに失敗しました。', true);
-    });
-    modal.querySelector('.pop-game-auth-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const client = await ensureSupabaseReady();
-      if (!client?.auth) return setMsg('認証システムを初期化できませんでした。', true);
-      const fd = new FormData(e.currentTarget);
-      const email = String(fd.get('email') || '').trim();
-      const password = String(fd.get('password') || '');
-      if (mode === 'signup') {
-        const { error } = await client.auth.signUp({ email, password });
-        if (error) return setMsg(error.message || '新規登録に失敗しました。', true);
-        setMsg('確認メールを送信しました。メール内のリンクをご確認ください。', false);
-      } else {
-        const { error } = await client.auth.signInWithPassword({ email, password });
-        if (error) return setMsg(error.message || 'ログインに失敗しました。', true);
-        closeModal();
-      }
+      if (error) setMsg(error.message || 'Googleログインに失敗しました。');
     });
   }
 
@@ -427,6 +332,9 @@
         flex-direction: column;
         gap: 14px;
       }
+      .nav-drawer-auth[hidden] {
+        display: none;
+      }
       .nav-drawer-auth-btn {
         width: 100%;
         padding: 12px 14px;
@@ -436,36 +344,6 @@
         color: #ffffff;
         font-size: 0.92rem;
         font-weight: 900;
-        cursor: pointer;
-      }
-      .nav-drawer-auth-btn[hidden] {
-        display: none;
-      }
-      .nav-drawer-user-box {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 12px;
-        border-radius: 12px;
-        border: 1px solid var(--border);
-        background: var(--surface-2);
-      }
-      .nav-drawer-user-box[hidden] {
-        display: none;
-      }
-      .nav-drawer-user-name {
-        font-size: 0.9rem;
-        font-weight: 800;
-      }
-      .nav-drawer-logout-btn {
-        width: 100%;
-        padding: 9px 12px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--surface);
-        color: var(--text);
-        font-size: 0.84rem;
-        font-weight: 800;
         cursor: pointer;
       }
       .nav-drawer-links {
@@ -576,16 +454,7 @@
     loginBtn.className = 'nav-drawer-auth-btn';
     loginBtn.textContent = AUTH_LABEL;
 
-    const userBox = document.createElement('div');
-    userBox.className = 'nav-drawer-user-box';
-    userBox.hidden = true;
-    userBox.innerHTML = `
-      <div id="gameDrawerUserName" class="nav-drawer-user-name">ログイン中</div>
-      <button type="button" id="gameDrawerLogoutBtn" class="nav-drawer-logout-btn">ログアウト</button>
-    `;
-
     authBox.appendChild(loginBtn);
-    authBox.appendChild(userBox);
     drawerBody.appendChild(authBox);
 
     const navList = document.createElement('nav');
@@ -650,20 +519,9 @@
         const user = client?.auth
           ? (await client.auth.getSession())?.data?.session?.user || null
           : null;
-        if (user) {
-          loginBtn.hidden = true;
-          userBox.hidden = false;
-          const nameEl = userBox.querySelector('#gameDrawerUserName');
-          if (nameEl) {
-            nameEl.textContent = user.user_metadata?.full_name || user.email || 'ログイン中';
-          }
-        } else {
-          loginBtn.hidden = false;
-          userBox.hidden = true;
-        }
+        authBox.hidden = Boolean(user);
       } catch (e) {
-        loginBtn.hidden = false;
-        userBox.hidden = true;
+        authBox.hidden = false;
       }
     };
 
@@ -696,14 +554,6 @@
     loginBtn.addEventListener('click', () => {
       closeDrawer();
       openGameAuthModal();
-    });
-
-    userBox.querySelector('#gameDrawerLogoutBtn')?.addEventListener('click', async () => {
-      const client = await ensureSupabaseReady();
-      if (client?.auth) {
-        await client.auth.signOut();
-      }
-      syncGameDrawerAuth();
     });
 
     ensureSupabaseReady().then((client) => {
