@@ -49,13 +49,12 @@
         <a class="btn" href="./index.html">トップへ</a>
         <a class="btn" href="./games.html">ゲーム一覧</a>
         <div id="authHeaderSlot" class="auth-header-slot"></div>
-        <button id="themeToggle" class="btn" type="button">☀️ ライト</button>
+        <button id="themeToggle" class="btn" type="button">☀️</button>
       </div>
     </div>
   </header>
   <main class="container ranking-main">
     <h1 class="mypage-title">ランキング</h1>
-    <p class="ranking-intro">Googleログインしてプレイしたユーザーのベスト記録を、ゲームごとにランキング表示します。</p>
     <div class="ranking-controls">
       <label for="gameSelect" class="sr-only">ゲームを選択</label>
       <select id="gameSelect" class="ranking-select"></select>
@@ -91,7 +90,7 @@
     const themeBtn = document.getElementById('themeToggle');
     function syncThemeButton() {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      themeBtn.textContent = isDark ? '🌙 ダーク' : '☀️ ライト';
+      themeBtn.textContent = isDark ? '🌙' : '☀️';
     }
     themeBtn.addEventListener('click', () => {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
