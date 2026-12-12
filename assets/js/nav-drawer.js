@@ -1,1 +1,164 @@
+(() => {
+  'use strict';
 
+  function buildDrawerMenu() {
+    const header = document.querySelector('.site-header');
+    if (!header || header.dataset.drawerReady === '1') return;
+    header.dataset.drawerReady = '1';
+
+    const inner = header.querySelector('.header-inner');
+    const actions = header.querySelector('.header-actions');
+    if (!inner || !actions) return;
+
+    // 既存のリンク・認証スロット・テーマボタンを抽出
+    const existingLinks = Array.from(actions.querySelectorAll('a'));
+    const authSlot = actions.querySelector('#authHeaderSlot');
+    const themeBtn = actions.querySelector('#themeToggle');
+
+    // 右上の三本線ボタンを作成
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'nav-hamburger-btn';
+    openBtn.setAttribute('aria-label', 'メニューを開く');
+    openBtn.setAttribute('aria-expanded', 'false');
+    openBtn.innerHTML = '<span></span><span></span><span></span>';
+
+    // ドロワー（右から出るメニュー）と背景オーバーレイを作成
+    const backdrop = document.createElement('div');
+    backdrop.className = 'nav-drawer-backdrop';
+    backdrop.hidden = true;
+
+    const drawer = document.createElement('aside');
+    drawer.className = 'nav-drawer';
+    drawer.setAttribute('aria-label', 'ナビゲーションメニュー');
+    drawer.setAttribute('aria-hidden', 'true');
+
+    const drawerHead = document.createElement('div');
+    drawerHead.className = 'nav-drawer-head';
+    drawerHead.innerHTML = '<span class="nav-drawer-title">メニュー</span>';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'nav-drawer-close';
+    closeBtn.setAttribute('aria-label', 'メニューを閉じる');
+    closeBtn.textContent = '✕';
+    drawerHead.appendChild(closeBtn);
+
+    const drawerBody = document.createElement('div');
+    drawerBody.className = 'nav-drawer-body';
+
+    // アカウント欄（既存の #authHeaderSlot をそのまま移動してイベント維持）
+    if (authSlot) {
+      const authWrap = document.createElement('div');
+      authWrap.className = 'nav-drawer-auth';
+      authWrap.appendChild(authSlot);
+      drawerBody.appendChild(authWrap);
+    }
+
+    // ナビゲーションリンク一覧（現在のページに合わせて不足分も補完）
+    const navList = document.createElement('nav');
+    navList.className = 'nav-drawer-links';
+
+    const defaultItems = [
+      { href: './index.html', label: '🏠 トップへ', key: 'index.html' },
+      { href: './games.html', label: '🎮 ゲーム一覧', key: 'games.html' },
+      { href: './ranking.html', label: '🏆 ランキング', key: 'ranking.html' }
+    ];
+
+    const currentPath = window.location.pathname;
+    const isRoot = !currentPath.includes('/games/');
+    const prefix = isRoot ? './' : '../../';
+
+    defaultItems.forEach((item) => {
+      const matchedExisting = existingLinks.find((a) => (a.getAttribute('href') || '').includes(item.key));
+      const a = document.createElement('a');
+      a.className = 'nav-drawer-link';
+      a.href = matchedExisting ? matchedExisting.getAttribute('href') : prefix + item.key;
+      a.textContent = item.label;
+      if (currentPath.endsWith(item.key) || (item.key === 'index.html' && (currentPath === '/' || currentPath.endsWith('/')))) {
+        a.classList.add('is-current');
+      }
+      navList.appendChild(a);
+    });
+
+    // その他の独自リンクがあれば追加
+    existingLinks.forEach((a) => {
+      const href = a.getAttribute('href') || '';
+      if (defaultItems.some((d) => href.includes(d.key))) return;
+      const clone = document.createElement('a');
+      clone.className = 'nav-drawer-link';
+      clone.href = href;
+      clone.textContent = a.textContent.trim();
+      navList.appendChild(clone);
+    });
+
+    drawerBody.appendChild(navList);
+
+    // テーマ切替ボタン（既存の #themeToggle を移動してイベント維持）
+    if (themeBtn) {
+      const themeWrap = document.createElement('div');
+      themeWrap.className = 'nav-drawer-footer';
+      themeBtn.className = 'nav-drawer-theme-btn';
+      const syncLabel = () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeBtn.textContent = isDark ? '🌙 ダークモード中（切替）' : '☀️ ライトモード中（切替）';
+      };
+      syncLabel();
+      themeBtn.addEventListener('click', () => {
+        requestAnimationFrame(syncLabel);
+      });
+      themeWrap.appendChild(themeBtn);
+      drawerBody.appendChild(themeWrap);
+    }
+
+    drawer.appendChild(drawerHead);
+    drawer.appendChild(drawerBody);
+
+    // 元の .header-actions を空にして三本線ボタンに置き換え
+    actions.replaceWith(openBtn);
+    document.body.appendChild(backdrop);
+    document.body.appendChild(drawer);
+
+    function openDrawer() {
+      backdrop.hidden = false;
+      requestAnimationFrame(() => {
+        backdrop.classList.add('is-open');
+        drawer.classList.add('is-open');
+      });
+      drawer.setAttribute('aria-hidden', 'false');
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer() {
+      backdrop.classList.remove('is-open');
+      drawer.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      window.setTimeout(() => {
+        if (!drawer.classList.contains('is-open')) {
+          backdrop.hidden = true;
+        }
+      }, 240);
+    }
+
+    openBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeDrawer);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+        closeDrawer();
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', buildDrawerMenu);
+  } else {
+    buildDrawerMenu();
+  }
+})();
