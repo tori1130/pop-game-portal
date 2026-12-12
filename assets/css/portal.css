@@ -976,3 +976,29 @@ input {
   gap: 8px;
   flex-shrink: 0;
 }
+.nav-drawer-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nav-drawer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.nav-drawer-legal-link {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.nav-drawer-legal-link:hover,
+.nav-drawer-legal-link.is-current {
+  color: var(--text);
+  text-decoration: underline;
+}
