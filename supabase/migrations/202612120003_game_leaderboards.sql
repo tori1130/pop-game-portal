@@ -137,6 +137,7 @@ BEGIN
   SELECT count(*) + 1
     INTO v_position
     FROM public.player_game_records AS r
+    INNER JOIN public.profiles AS p ON p.id = r.user_id
    WHERE r.game_id = p_game_id
      AND r.record_key = v_record_key
      AND r.better = v_better
