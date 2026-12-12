@@ -91,23 +91,135 @@
     return window.popSupabase || null;
   }
 
-  async function ensureAuthScriptLoaded() {
-    if (window.PortalAuth) return window.PortalAuth;
-    const authSrc = resolveFromShell('./js/auth.js?v=4', '../../assets/js/auth.js?v=4');
-    await loadScriptOnce(authSrc, 'data-pop-auth-js');
-    if (window.PortalAuth && typeof window.PortalAuth.ready === 'function') {
-      try {
-        await window.PortalAuth.ready();
-      } catch (e) {}
+  function ensureAuthModalIfMissing() {
+    if (document.getElementById('popGameAuthModal')) {
+      return;
     }
-    return window.PortalAuth || null;
+
+    if (!document.getElementById('popAuthFallbackStyle')) {
+      const s = document.createElement('style');
+      s.id = 'popAuthFallbackStyle';
+      s.textContent = `
+        .pop-game-auth-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 200;
+          background: rgba(15, 23, 42, 0.62);
+          backdrop-filter: blur(4px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 16px;
+        }
+        .pop-game-auth-backdrop[hidden] {
+          display: none !important;
+        }
+        .pop-game-auth-dialog {
+          width: 100%;
+          max-width: 380px;
+          background: var(--surface, #141923);
+          color: var(--text, #f8fafc);
+          border: 1px solid var(--border, #283246);
+          border-radius: 18px;
+          padding: 22px;
+        }
+        .pop-game-auth-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-bottom: 16px;
+        }
+        .pop-game-auth-title {
+          font-size: 1.1rem;
+          font-weight: 900;
+          margin: 0;
+        }
+        .pop-game-auth-close {
+          width: 34px;
+          height: 34px;
+          border-radius: 10px;
+          border: 1px solid var(--border, #283246);
+          background: var(--surface-2, #1e2636);
+          color: var(--text, #f8fafc);
+          font-weight: 800;
+          cursor: pointer;
+        }
+        .pop-game-auth-google {
+          width: 100%;
+          padding: 12px 14px;
+          border-radius: 11px;
+          border: 1px solid var(--border, #283246);
+          background: var(--primary, #3b82f6);
+          color: #ffffff;
+          font-size: 0.94rem;
+          font-weight: 900;
+          cursor: pointer;
+        }
+        .pop-game-auth-msg {
+          padding: 10px 12px;
+          border-radius: 10px;
+          font-size: 0.82rem;
+          font-weight: 700;
+          margin-bottom: 12px;
+          background: rgba(185, 28, 28, 0.2);
+          color: #fca5a5;
+        }
+        .pop-game-auth-msg[hidden] {
+          display: none;
+        }
+      `;
+      document.head.appendChild(s);
+    }
+
+    const modal = document.createElement('div');
+    modal.id = 'popGameAuthModal';
+    modal.className = 'pop-game-auth-backdrop';
+    modal.hidden = true;
+    modal.innerHTML = `
+      <div class="pop-game-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="popGameAuthTitle">
+        <div class="pop-game-auth-head">
+          <h2 id="popGameAuthTitle" class="pop-game-auth-title">${AUTH_LABEL}</h2>
+          <button type="button" class="pop-game-auth-close" aria-label="閉じる">✕</button>
+        </div>
+        <div class="pop-game-auth-msg" hidden></div>
+        <button type="button" class="pop-game-auth-google">Googleで続行</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const msgEl = modal.querySelector('.pop-game-auth-msg');
+    const setMsg = (text) => {
+      if (!msgEl) return;
+      msgEl.textContent = text;
+      msgEl.hidden = !text;
+    };
+    const closeModal = () => {
+      modal.hidden = true;
+      setMsg('');
+    };
+
+    modal.querySelector('.pop-game-auth-close')?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    modal.querySelector('.pop-game-auth-google')?.addEventListener('click', async () => {
+      setMsg('');
+      const client = await ensureSupabaseReady();
+      if (!client?.auth) return setMsg('認証システムを初期化できませんでした。');
+      const { error } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.href }
+      });
+      if (error) setMsg(error.message || 'Googleログインに失敗しました。');
+    });
   }
 
-  async function openPortalGoogleAuth() {
-    await ensureSupabaseReady();
-    const auth = await ensureAuthScriptLoaded();
-    if (auth && typeof auth.openModal === 'function') {
-      auth.openModal();
+  function openGameAuthModal() {
+    ensureAuthModalIfMissing();
+    const modal = document.getElementById('popGameAuthModal');
+    if (modal) {
+      modal.hidden = false;
     }
   }
 
@@ -296,6 +408,7 @@
 
   function mountGameHamburgerAndDrawer() {
     ensureDrawerStyles();
+    ensureAuthModalIfMissing();
 
     const actions = document.querySelector('.site-header .header-actions');
     if (!actions || actions.querySelector('.nav-hamburger-btn')) return;
@@ -438,9 +551,9 @@
       }, 240);
     }
 
-    loginBtn.addEventListener('click', async () => {
+    loginBtn.addEventListener('click', () => {
       closeDrawer();
-      await openPortalGoogleAuth();
+      openGameAuthModal();
     });
 
     ensureSupabaseReady().then((client) => {
