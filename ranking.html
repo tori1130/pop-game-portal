@@ -11,17 +11,17 @@
     .ranking-controls { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0; }
     .ranking-select { min-width: min(100%, 260px); padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; }
     .ranking-status { color: var(--muted); font-size: .86rem; padding: 10px 0 12px; }
-    .ranking-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
-    .ranking-table { width: 100%; border-collapse: collapse; min-width: 420px; }
-    .ranking-table th, .ranking-table td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: left; font-size: .88rem; }
-    .ranking-table th { color: var(--muted); font-size: .76rem; font-weight: 800; background: var(--surface-2); }
+    .ranking-table-wrap { width: 100%; max-width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+    .ranking-table { width: 100%; max-width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .ranking-table th, .ranking-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: .86rem; }
+    .ranking-table th { color: var(--muted); font-size: .74rem; font-weight: 800; background: var(--surface-2); }
     .ranking-table tr:last-child td { border-bottom: 0; }
     .ranking-table tr.is-me { background: color-mix(in srgb, var(--primary) 16%, var(--surface)); }
-    .ranking-position { width: 76px; font-weight: 900; font-variant-numeric: tabular-nums; }
-    .ranking-player { display: flex; align-items: center; gap: 9px; min-width: 150px; font-weight: 800; }
-    .ranking-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: var(--surface-2); border: 1px solid var(--border); }
-    .ranking-value { text-align: right !important; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .ranking-table th:last-child { text-align: right; }
+    .ranking-table th:first-child, .ranking-table td.ranking-position { width: 58px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ranking-player { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 800; }
+    .ranking-player span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ranking-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--border); }
+    .ranking-table th:last-child, .ranking-table td.ranking-value { width: 96px; text-align: right !important; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ranking-self { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-size: .88rem; }
     .ranking-self strong { font-size: 1.1rem; }
     .ranking-empty { padding: 22px; text-align: center; color: var(--muted); }
@@ -42,11 +42,13 @@
     }
     .ranking-sticky-top { top: 82px; }
     .ranking-sticky-bottom { bottom: 14px; }
-    .ranking-sticky-table { min-width: 0; }
-    .ranking-sticky-table td { border-bottom: 0 !important; padding: 9px 12px; }
+    .ranking-sticky-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .ranking-sticky-table td { border-bottom: 0 !important; padding: 9px 10px; }
     @media (max-width: 560px) {
-      .ranking-table th, .ranking-table td { padding: 10px 9px; }
-      .ranking-player { min-width: 125px; }
+      .ranking-table th, .ranking-table td { padding: 9px 7px; font-size: .82rem; }
+      .ranking-table th:first-child, .ranking-table td.ranking-position { width: 50px; }
+      .ranking-table th:last-child, .ranking-table td.ranking-value { width: 84px; }
+      .ranking-avatar { width: 24px; height: 24px; }
       .ranking-sticky-top { top: 66px; }
     }
   </style>
@@ -99,7 +101,7 @@
   <script src="./assets/js/record-sync.js?v=20261212"></script>
   <script src="./assets/js/auth.js?v=20261212"></script>
   <script src="./assets/js/catalog.js?v=20261212"></script>
-  <script src="./assets/js/ranking.js?v=3"></script>
+  <script src="./assets/js/ranking.js?v=4"></script>
   <script>
     const themeBtn = document.getElementById('themeToggle');
     function syncThemeButton() {
