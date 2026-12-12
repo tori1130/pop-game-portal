@@ -75,6 +75,56 @@
     '</tr>';
   }
 
+  function scrollToMyRow(scrollBehavior = 'smooth') {
+    if (!myRankInfo) return;
+    const targetRow = rowsEl.querySelector('tr.is-me');
+    if (targetRow) {
+      targetRow.scrollIntoView({ behavior: scrollBehavior, block: 'center' });
+      return;
+    }
+
+    const myRankNum = Number(myRankInfo.rank);
+    if (!Number.isFinite(myRankNum) || myRankNum <= 0) return;
+
+    const token = requestToken;
+    const gameId = gameSelect.value;
+    const metric = METRICS[gameId];
+    if (!metric || isLoading) return;
+
+    const targetOffset = Math.max(0, Math.floor((myRankNum - 1) / PAGE_SIZE) * PAGE_SIZE);
+    isLoading = true;
+    setStatus('自分の順位付近を読み込み中...');
+
+    client.rpc('get_game_leaderboard', {
+      p_game_id: gameId,
+      p_offset: targetOffset,
+      p_limit: PAGE_SIZE
+    }).then(({ data, error }) => {
+      if (error) throw error;
+      if (token !== requestToken) return;
+      const batch = Array.isArray(data) ? data : [];
+      const existingRanks = new Set(loadedRows.map((r) => Number(r.rank)));
+      const merged = loadedRows.concat(batch.filter((r) => !existingRanks.has(Number(r.rank))));
+      merged.sort((a, b) => Number(a.rank) - Number(b.rank));
+      loadedRows = merged;
+      hasMore = batch.length === PAGE_SIZE;
+      renderAllRows(metric);
+      setStatus('1位〜' + loadedRows.length.toLocaleString('ja-JP') + '位を表示中');
+      if (loadMoreBtn) {
+        loadMoreBtn.hidden = !hasMore;
+        loadMoreBtn.textContent = hasMore ? 'さらに50件表示' : '';
+      }
+      requestAnimationFrame(() => {
+        const row = rowsEl.querySelector('tr.is-me');
+        if (row) row.scrollIntoView({ behavior: scrollBehavior, block: 'center' });
+      });
+    }).catch((err) => {
+      console.error('[POP! Ranking] 自分の順位周辺取得失敗:', err);
+    }).finally(() => {
+      if (token === requestToken) isLoading = false;
+    });
+  }
+
   function updateStickyMe() {
     if (!stickyTopEl || !stickyBottomEl) return;
     stickyTopEl.hidden = true;
@@ -87,11 +137,11 @@
     const metric = METRICS[gameSelect.value];
     if (!metric) return;
 
-    const meRowInDom = rowsEl.querySelector('tr.is-me');
     const stickyHtml = '<table class="ranking-table ranking-sticky-table"><tbody>' +
       buildRowHtml(myRankInfo, metric, 'is-sticky-me') +
     '</tbody></table>';
 
+    const meRowInDom = rowsEl.querySelector('tr.is-me');
     if (!meRowInDom) {
       if (!loadedRows.length) {
         stickyBottomEl.innerHTML = stickyHtml;
@@ -99,7 +149,7 @@
         return;
       }
       const maxLoadedRank = Number(loadedRows[loadedRows.length - 1].rank);
-      if (myRankNum < 1 || myRankNum < Number(loadedRows[0].rank)) {
+      if (myRankNum < Number(loadedRows[0].rank)) {
         stickyTopEl.innerHTML = stickyHtml;
         stickyTopEl.hidden = false;
       } else if (myRankNum > maxLoadedRank) {
@@ -110,13 +160,12 @@
     }
 
     const rect = meRowInDom.getBoundingClientRect();
-    const wrapRect = tableWrap.getBoundingClientRect();
-    const headerHeight = 64;
+    const headerHeight = 120;
 
-    if (rect.bottom < Math.max(headerHeight, wrapRect.top)) {
+    if (rect.bottom < headerHeight) {
       stickyTopEl.innerHTML = stickyHtml;
       stickyTopEl.hidden = false;
-    } else if (rect.top > window.innerHeight - 16) {
+    } else if (rect.top > window.innerHeight - 64) {
       stickyBottomEl.innerHTML = stickyHtml;
       stickyBottomEl.hidden = false;
     }
@@ -205,7 +254,7 @@
       if (!loadedRows.length) {
         setStatus('まだランキング対象の記録がありません。');
       } else {
-        setStatus('1位〜' + loadedRows.length.toLocaleString('ja-JP') + '位を表示中（全期間）');
+        setStatus('1位〜' + loadedRows.length.toLocaleString('ja-JP') + '位を表示中');
       }
 
       if (loadMoreBtn) {
@@ -259,6 +308,21 @@
   }
 
   gameSelect.addEventListener('change', resetAndLoad);
+
+  stickyTopEl?.addEventListener('click', () => scrollToMyRow('smooth'));
+  stickyBottomEl?.addEventListener('click', () => scrollToMyRow('smooth'));
+  stickyTopEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      scrollToMyRow('smooth');
+    }
+  });
+  stickyBottomEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      scrollToMyRow('smooth');
+    }
+  });
 
   if (loadMoreBtn) {
     loadMoreBtn.addEventListener('click', () => {
