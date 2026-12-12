@@ -42,7 +42,7 @@
         <a class="btn" href="./index.html">トップへ</a>
         <a class="btn" href="./games.html">ゲーム一覧</a>
         <div id="authHeaderSlot" class="auth-header-slot"></div>
-        <button id="themeToggle" class="btn" type="button">☀️ ライト</button>
+        <button id="themeToggle" class="btn" type="button">☀️</button>
       </div>
     </div>
   </header>
@@ -247,7 +247,7 @@
       const themeBtn = document.getElementById('themeToggle');
       function syncThemeButton() {
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        themeBtn.textContent = isDark ? '🌙 ダーク' : '☀️ ライト';
+        themeBtn.textContent = isDark ? '🌙' : '☀️';
       }
       themeBtn.addEventListener('click', () => {
         const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
