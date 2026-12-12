@@ -167,7 +167,7 @@
     const defaultItems = [
       { href: './index.html', label: '🏠 トップへ', key: 'index.html' },
       { href: './games.html', label: '🎮 ゲーム一覧', key: 'games.html' },
-      { href: './ranking.html', label: '🏆 ランキング', key: 'ranking.html' }
+      { href: './ranking.html', label: '🏆 ランキング', key: 'ranking.html' },
       { href: './mypage.html', label: '👤 マイページ', key: 'mypage.html' }
     ];
 
