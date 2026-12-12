@@ -16,10 +16,8 @@
     ) {
       return true;
     }
-    const text = (slot.textContent || '').trim();
-    if (/ログアウト|マイページ/.test(text)) return true;
     return Array.from(slot.querySelectorAll('button, a')).some((el) =>
-      /ログアウト/.test((el.textContent || '').trim())
+      /ログアウト|マイページ/.test((el.textContent || '').trim())
     );
   }
 
@@ -36,7 +34,7 @@
 
   function syncModalTitle() {
     const titleEl = document.querySelector('.auth-modal-title');
-    if (titleEl) {
+    if (titleEl && titleEl.textContent !== AUTH_LABEL) {
       titleEl.textContent = AUTH_LABEL;
     }
   }
@@ -54,7 +52,6 @@
     const authSlot = actions.querySelector('#authHeaderSlot');
     const themeBtn = actions.querySelector('#themeToggle');
 
-    // ヘッダー右側コンテナ（未ログイン時の青い「新規登録・ログイン」ボタン + 三本線）
     const rightGroup = document.createElement('div');
     rightGroup.className = 'nav-header-right';
 
@@ -65,7 +62,6 @@
     headerLoginBtn.hidden = true;
     headerLoginBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      syncModalTitle();
       const origTrigger = findLoginTrigger(authSlot);
       if (origTrigger) {
         origTrigger.click();
@@ -76,7 +72,8 @@
           backdrop.classList.add('is-open');
         }
       }
-      window.setTimeout(syncModalTitle, 0);
+      syncModalTitle();
+      window.setTimeout(syncModalTitle, 50);
     });
 
     const openBtn = document.createElement('button');
@@ -89,7 +86,6 @@
     rightGroup.appendChild(headerLoginBtn);
     rightGroup.appendChild(openBtn);
 
-    // ドロワー本体
     const backdrop = document.createElement('div');
     backdrop.className = 'nav-drawer-backdrop';
     backdrop.hidden = true;
@@ -113,35 +109,43 @@
     const drawerBody = document.createElement('div');
     drawerBody.className = 'nav-drawer-body';
 
+    let authObserverRunning = false;
     const syncAuthUi = () => {
-      syncModalTitle();
-      if (!authSlot) {
-        headerLoginBtn.hidden = false;
-        return;
+      if (authObserverRunning) return;
+      authObserverRunning = true;
+      try {
+        if (!authSlot) {
+          headerLoginBtn.hidden = false;
+          return;
+        }
+        if (!isMyPage()) {
+          authSlot.querySelectorAll('a[href*="mypage"]').forEach((el) => el.remove());
+        }
+        const trigger = findLoginTrigger(authSlot);
+        if (trigger) {
+          const text = (trigger.textContent || '').trim();
+          if (/ログイン/.test(text) && text !== AUTH_LABEL) {
+            trigger.textContent = AUTH_LABEL;
+          }
+        }
+        const loggedIn = hasLoggedInUi(authSlot);
+        headerLoginBtn.hidden = loggedIn || !trigger;
+      } finally {
+        authObserverRunning = false;
       }
-      if (!isMyPage()) {
-        authSlot.querySelectorAll('a[href*="mypage"]').forEach((el) => el.remove());
-      }
-      const trigger = findLoginTrigger(authSlot);
-      if (trigger && /ログイン/.test((trigger.textContent || '').trim()) && trigger.textContent.trim() !== AUTH_LABEL) {
-        trigger.textContent = AUTH_LABEL;
-      }
-      const loggedIn = hasLoggedInUi(authSlot);
-      headerLoginBtn.hidden = loggedIn || !trigger;
     };
 
     if (authSlot) {
       syncAuthUi();
       new MutationObserver(syncAuthUi).observe(authSlot, {
         childList: true,
-        subtree: true,
-        attributes: true,
-        characterData: true
+        subtree: true
       });
 
       authSlot.addEventListener('click', (e) => {
         if (findLoginTrigger(authSlot)?.contains(e.target)) {
-          window.setTimeout(syncModalTitle, 0);
+          syncModalTitle();
+          window.setTimeout(syncModalTitle, 50);
         }
       });
 
@@ -153,13 +157,6 @@
       headerLoginBtn.hidden = false;
     }
 
-    // モーダル出現時もタイトルを「新規登録・ログイン」に保つ
-    new MutationObserver(syncModalTitle).observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-
-    // メインナビゲーションリンク一覧
     const navList = document.createElement('nav');
     navList.className = 'nav-drawer-links';
 
@@ -206,7 +203,6 @@
 
     drawerBody.appendChild(navList);
 
-    // ドロワー下部（規約・プライバシー・お問い合わせ + テーマ切替）
     const bottomWrap = document.createElement('div');
     bottomWrap.className = 'nav-drawer-footer';
 
@@ -242,7 +238,7 @@
       };
       syncLabel();
       themeBtn.addEventListener('click', () => {
-        requestAnimationFrame(syncLabel);
+        window.setTimeout(syncLabel, 0);
       });
       bottomWrap.appendChild(themeBtn);
     }
