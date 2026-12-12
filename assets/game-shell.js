@@ -10,24 +10,9 @@
   const AUTH_LABEL = '新規登録・ログイン';
 
   const FALLBACK_GAMES = [
-    { id: '2048puzzle', title: '2048', url: '../2048puzzle/index.html', streakKey: '2048puzzle_best_score_v1', streakUnit: '点' },
-    { id: 'animal-slide-5x5', title: 'アニマルスライド 5×5', url: '../animal-slide-5x5/index.html', streakKey: 'animal-slide-5x5_best_sec_v1', streakUnit: '秒' },
-    { id: 'beer-pour', title: 'BEER POUR', url: '../beer-pour/index.html', streakKey: 'beer_pour_best_streak_v1', streakUnit: '連続' },
-    { id: 'chicken-dice', title: 'CHICKEN DICE', url: '../chicken-dice/index.html', streakKey: 'chicken-dice_peak_bank_v1', streakUnit: '円' },
-    { id: 'just-slash', title: 'JUST SLASH', url: '../just-slash/index.html', streakKey: 'just_slash_best_streak_v1', streakUnit: '連続' },
-    { id: 'snake-game', title: 'ヘビゲーム', url: '../snake-game/index.html', streakKey: 'snake_game_best_streak_v1', streakUnit: '点' },
-    { id: 'swing-hero', title: 'SWING HERO', url: '../swing-hero/index.html', streakKey: 'swing-hero_best_streak_v1', streakUnit: 'ステージ' }
+    { id: 'beer-pour', title: '黄金比率ビール注ぎ', url: '../beer-pour/index.html', streakKey: 'beer_pour_best_streak_v1', streakUnit: '連続', decimals: 0 },
+    { id: 'just-slash', title: '極限ジャスト居合斬り', url: '../just-slash/index.html', streakKey: 'just_slash_best_streak_v1', streakUnit: '連続', decimals: 0 }
   ];
-
-  const RANKING_METRICS = {
-    '2048puzzle': { label: '最高スコア', unit: '点', decimals: 0 },
-    'animal-slide-5x5': { label: 'ベストタイム（5×5）', unit: '秒', decimals: 1 },
-    'beer-pour': { label: '最高連続成功', unit: '連続', decimals: 0 },
-    'chicken-dice': { label: '最高所持金', unit: '円', decimals: 0 },
-    'just-slash': { label: '最高連続', unit: '連続', decimals: 0 },
-    'snake-game': { label: '最高スコア', unit: '点', decimals: 0 },
-    'swing-hero': { label: '最多クリアステージ', unit: 'ステージ', decimals: 0 }
-  };
 
   const THEME_KEYS = ['pop_theme', 'portal_theme', 'theme', 'color-theme'];
   const MUTE_KEY = 'pop_audio_muted';
@@ -757,35 +742,54 @@
   }
 
   function getGamesList() {
-    if (window.PortalCatalog && typeof window.PortalCatalog.getAllGames === 'function') {
-      return window.PortalCatalog.getAllGames().map((g) => ({
+    const source = (window.PortalCatalog && typeof window.PortalCatalog.getAllGames === 'function')
+      ? window.PortalCatalog.getAllGames()
+      : (Array.isArray(window.PORTAL_GAMES) && window.PORTAL_GAMES.length > 0)
+        ? window.PORTAL_GAMES
+        : FALLBACK_GAMES;
+
+    return source.map((g) => {
+      const unit = g.streakUnit || g.unit || '連続';
+      const decimals = typeof g.decimals === 'number'
+        ? g.decimals
+        : (unit === '秒' ? 1 : 0);
+      return {
         id: g.id,
         title: g.title || g.id,
         url: resolveGameUrlFromShell(g.url, g.id),
-        streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`,
-        streakUnit: g.streakUnit || g.unit || '連続'
-      }));
+        streakKey: g.streakKey || `${String(g.id).replace(/[^a-zA-Z0-9]/g, '_')}_best_streak_v1`,
+        streakUnit: unit,
+        decimals
+      };
+    });
+  }
+
+  function getRankingMetric(gameId) {
+    const games = getGamesList();
+    const matched = games.find((g) => g.id === gameId);
+    if (matched) {
+      return {
+        label: '最高記録',
+        unit: matched.streakUnit,
+        decimals: matched.decimals
+      };
     }
-    if (Array.isArray(window.PORTAL_GAMES) && window.PORTAL_GAMES.length > 0) {
-      return window.PORTAL_GAMES.map((g) => ({
-        id: g.id,
-        title: g.title || g.id,
-        url: resolveGameUrlFromShell(g.url, g.id),
-        streakKey: g.streakKey || `${g.id.replace(/-/g, '_')}_best_streak_v1`,
-        streakUnit: g.streakUnit || g.unit || '連続'
-      }));
-    }
-    return FALLBACK_GAMES;
+    return { label: '最高記録', unit: '点', decimals: 0 };
   }
 
   function detectCurrentGameId(explicitGameId) {
-    if (explicitGameId && RANKING_METRICS[explicitGameId]) return explicitGameId;
-    const href = window.location.href;
     const games = getGamesList();
+    if (explicitGameId && games.some((g) => g.id === explicitGameId)) {
+      return explicitGameId;
+    }
+    const href = window.location.href;
     const matched = games.find((g) => g.id && href.includes(`/${g.id}/`));
-    if (matched && RANKING_METRICS[matched.id]) return matched.id;
-    const fallbackMatch = Object.keys(RANKING_METRICS).find((id) => href.includes(`/${id}/`));
-    return fallbackMatch || 'just-slash';
+    if (matched) return matched.id;
+
+    const pathMatch = href.match(/\/games\/([^/]+)\//);
+    if (pathMatch && pathMatch[1]) return pathMatch[1];
+
+    return explicitGameId || (games[0] && games[0].id) || 'beer-pour';
   }
 
   function getStoredTheme() {
@@ -871,7 +875,7 @@
      ======================================================================== */
   let modalState = {
     built: false,
-    gameId: 'just-slash',
+    gameId: 'beer-pour',
     token: 0,
     loadedRows: [],
     myRankInfo: null,
@@ -1132,7 +1136,7 @@
     topEl.hidden = true;
     bottomEl.hidden = true;
 
-    const metric = RANKING_METRICS[modalState.gameId];
+    const metric = getRankingMetric(modalState.gameId);
     if (!metric || !modalState.currentUser || !modalState.myRankInfo) return;
 
     const myRankNum = Number(modalState.myRankInfo.rank);
@@ -1230,7 +1234,7 @@
   }
 
   async function fetchModalPage(gameId, offset, token) {
-    const metric = RANKING_METRICS[gameId];
+    const metric = getRankingMetric(gameId);
     const statusEl = document.getElementById('popRmStatus');
     const moreBtn = document.getElementById('popRmMoreBtn');
     if (!metric || modalState.isLoading) return;
@@ -1282,7 +1286,7 @@
     await catalogReadyPromise;
 
     const gameId = detectCurrentGameId(explicitGameId);
-    const metric = RANKING_METRICS[gameId] || { label: '最高記録', unit: '', decimals: 0 };
+    const metric = getRankingMetric(gameId);
     const games = getGamesList();
     const matched = games.find((g) => g.id === gameId);
     const gameTitle = (matched && matched.title) || gameId;
