@@ -482,6 +482,9 @@
         font-weight: 900;
         cursor: pointer;
       }
+      .nav-drawer-auth-btn[hidden] {
+        display: none;
+      }
       .nav-drawer-user-box {
         display: flex;
         flex-direction: column;
@@ -490,6 +493,9 @@
         border-radius: 12px;
         border: 1px solid var(--border);
         background: var(--surface-2);
+      }
+      .nav-drawer-user-box[hidden] {
+        display: none;
       }
       .nav-drawer-user-name {
         font-size: 0.9rem;
