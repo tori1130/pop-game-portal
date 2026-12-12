@@ -1,6 +1,28 @@
 (() => {
   'use strict';
 
+  function isMyPage() {
+    return /(?:^|\/)mypage\.html(?:\?|#|$)/.test(window.location.pathname);
+  }
+
+  function hasLoggedInUi(slot) {
+    if (!slot) return false;
+    return Boolean(
+      slot.querySelector('.auth-user-chip, [data-user-menu], [data-logged-in="true"]')
+    );
+  }
+
+  function findLoginTrigger(slot) {
+    if (!slot) return null;
+    return (
+      slot.querySelector('.auth-login-trigger') ||
+      Array.from(slot.querySelectorAll('button, a')).find((el) =>
+        /ログイン/.test((el.textContent || '').trim())
+      ) ||
+      null
+    );
+  }
+
   function buildDrawerMenu() {
     const header = document.querySelector('.site-header');
     if (!header || header.dataset.drawerReady === '1') return;
@@ -10,12 +32,33 @@
     const actions = header.querySelector('.header-actions');
     if (!inner || !actions) return;
 
-    // 既存のリンク・認証スロット・テーマボタンを抽出
     const existingLinks = Array.from(actions.querySelectorAll('a'));
     const authSlot = actions.querySelector('#authHeaderSlot');
     const themeBtn = actions.querySelector('#themeToggle');
 
-    // 右上の三本線ボタンを作成
+    // ヘッダー右側コンテナ（未ログイン時の青い「ログイン」ボタン + 三本線）
+    const rightGroup = document.createElement('div');
+    rightGroup.className = 'nav-header-right';
+
+    const headerLoginBtn = document.createElement('button');
+    headerLoginBtn.type = 'button';
+    headerLoginBtn.className = 'btn auth-login-trigger nav-header-login-btn';
+    headerLoginBtn.textContent = 'ログイン';
+    headerLoginBtn.hidden = true;
+    headerLoginBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const origTrigger = findLoginTrigger(authSlot);
+      if (origTrigger) {
+        origTrigger.click();
+        return;
+      }
+      const backdrop = document.querySelector('.auth-modal-backdrop');
+      if (backdrop) {
+        backdrop.hidden = false;
+        backdrop.classList.add('is-open');
+      }
+    });
+
     const openBtn = document.createElement('button');
     openBtn.type = 'button';
     openBtn.className = 'nav-hamburger-btn';
@@ -23,7 +66,10 @@
     openBtn.setAttribute('aria-expanded', 'false');
     openBtn.innerHTML = '<span></span><span></span><span></span>';
 
-    // ドロワー（右から出るメニュー）と背景オーバーレイを作成
+    rightGroup.appendChild(headerLoginBtn);
+    rightGroup.appendChild(openBtn);
+
+    // ドロワー本体
     const backdrop = document.createElement('div');
     backdrop.className = 'nav-drawer-backdrop';
     backdrop.hidden = true;
@@ -47,17 +93,42 @@
     const drawerBody = document.createElement('div');
     drawerBody.className = 'nav-drawer-body';
 
-    // アカウント欄（既存の #authHeaderSlot をそのまま移動してイベント維持）
+    const syncAuthState = () => {
+      if (!authSlot) {
+        headerLoginBtn.hidden = false;
+        return;
+      }
+      if (!isMyPage()) {
+        authSlot.querySelectorAll('a[href*="mypage"]').forEach((el) => el.remove());
+      }
+      const loggedIn = hasLoggedInUi(authSlot);
+      const hasTrigger = Boolean(findLoginTrigger(authSlot));
+      headerLoginBtn.hidden = loggedIn || (!hasTrigger && authSlot.children.length > 0);
+    };
+
     if (authSlot) {
+      syncAuthState();
+      new MutationObserver(syncAuthState).observe(authSlot, {
+        childList: true,
+        subtree: true,
+        attributes: true
+      });
+
       const authWrap = document.createElement('div');
       authWrap.className = 'nav-drawer-auth';
       authWrap.appendChild(authSlot);
       drawerBody.appendChild(authWrap);
+    } else {
+      headerLoginBtn.hidden = false;
     }
 
-    // ナビゲーションリンク一覧（現在のページに合わせて不足分も補完）
+    // ナビゲーションリンク一覧
     const navList = document.createElement('nav');
     navList.className = 'nav-drawer-links';
+
+    const currentPath = window.location.pathname;
+    const isRoot = !currentPath.includes('/games/');
+    const prefix = isRoot ? './' : '../../';
 
     const defaultItems = [
       { href: './index.html', label: '🏠 トップへ', key: 'index.html' },
@@ -65,36 +136,37 @@
       { href: './ranking.html', label: '🏆 ランキング', key: 'ranking.html' }
     ];
 
-    const currentPath = window.location.pathname;
-    const isRoot = !currentPath.includes('/games/');
-    const prefix = isRoot ? './' : '../../';
-
     defaultItems.forEach((item) => {
-      const matchedExisting = existingLinks.find((a) => (a.getAttribute('href') || '').includes(item.key));
+      const matchedExisting = existingLinks.find((a) =>
+        (a.getAttribute('href') || '').includes(item.key)
+      );
       const a = document.createElement('a');
       a.className = 'nav-drawer-link';
       a.href = matchedExisting ? matchedExisting.getAttribute('href') : prefix + item.key;
       a.textContent = item.label;
-      if (currentPath.endsWith(item.key) || (item.key === 'index.html' && (currentPath === '/' || currentPath.endsWith('/')))) {
+      if (
+        currentPath.endsWith(item.key) ||
+        (item.key === 'index.html' && (currentPath === '/' || currentPath.endsWith('/')))
+      ) {
         a.classList.add('is-current');
       }
       navList.appendChild(a);
     });
 
-    // その他の独自リンクがあれば追加
     existingLinks.forEach((a) => {
       const href = a.getAttribute('href') || '';
       if (defaultItems.some((d) => href.includes(d.key))) return;
+      if (!isMyPage() && href.includes('mypage')) return;
       const clone = document.createElement('a');
       clone.className = 'nav-drawer-link';
       clone.href = href;
-      clone.textContent = a.textContent.trim();
+      clone.textContent = (a.textContent || '').trim();
       navList.appendChild(clone);
     });
 
     drawerBody.appendChild(navList);
 
-    // テーマ切替ボタン（既存の #themeToggle を移動してイベント維持）
+    // テーマ切替ボタン
     if (themeBtn) {
       const themeWrap = document.createElement('div');
       themeWrap.className = 'nav-drawer-footer';
@@ -114,12 +186,12 @@
     drawer.appendChild(drawerHead);
     drawer.appendChild(drawerBody);
 
-    // 元の .header-actions を空にして三本線ボタンに置き換え
-    actions.replaceWith(openBtn);
+    actions.replaceWith(rightGroup);
     document.body.appendChild(backdrop);
     document.body.appendChild(drawer);
 
     function openDrawer() {
+      syncAuthState();
       backdrop.hidden = false;
       requestAnimationFrame(() => {
         backdrop.classList.add('is-open');
