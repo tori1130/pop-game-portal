@@ -122,7 +122,7 @@
       headerLoginBtn.hidden = false;
     }
 
-    // ナビゲーションリンク一覧
+    // メインナビゲーションリンク一覧
     const navList = document.createElement('nav');
     navList.className = 'nav-drawer-links';
 
@@ -135,6 +135,8 @@
       { href: './games.html', label: '🎮 ゲーム一覧', key: 'games.html' },
       { href: './ranking.html', label: '🏆 ランキング', key: 'ranking.html' }
     ];
+
+    const legalKeys = ['terms.html', 'privacy.html', 'about.html'];
 
     defaultItems.forEach((item) => {
       const matchedExisting = existingLinks.find((a) =>
@@ -156,6 +158,7 @@
     existingLinks.forEach((a) => {
       const href = a.getAttribute('href') || '';
       if (defaultItems.some((d) => href.includes(d.key))) return;
+      if (legalKeys.some((k) => href.includes(k))) return;
       if (!isMyPage() && href.includes('mypage')) return;
       const clone = document.createElement('a');
       clone.className = 'nav-drawer-link';
@@ -166,10 +169,35 @@
 
     drawerBody.appendChild(navList);
 
-    // テーマ切替ボタン
+    // ドロワー下部（規約・プライバシー・お問い合わせ + テーマ切替）
+    const bottomWrap = document.createElement('div');
+    bottomWrap.className = 'nav-drawer-footer';
+
+    const legalLinks = document.createElement('div');
+    legalLinks.className = 'nav-drawer-legal';
+
+    const footerAnchors = Array.from(document.querySelectorAll('.site-footer a'));
+    const defaultLegal = [
+      { href: prefix + 'terms.html', label: '利用規約', key: 'terms.html' },
+      { href: prefix + 'privacy.html', label: 'プライバシーポリシー', key: 'privacy.html' },
+      { href: prefix + 'about.html', label: 'お問い合わせ', key: 'about.html' }
+    ];
+
+    defaultLegal.forEach((item) => {
+      const matched = footerAnchors.find((a) => (a.getAttribute('href') || '').includes(item.key));
+      const a = document.createElement('a');
+      a.className = 'nav-drawer-legal-link';
+      a.href = matched ? matched.getAttribute('href') : item.href;
+      a.textContent = item.label;
+      if (currentPath.endsWith(item.key)) {
+        a.classList.add('is-current');
+      }
+      legalLinks.appendChild(a);
+    });
+
+    bottomWrap.appendChild(legalLinks);
+
     if (themeBtn) {
-      const themeWrap = document.createElement('div');
-      themeWrap.className = 'nav-drawer-footer';
       themeBtn.className = 'nav-drawer-theme-btn';
       const syncLabel = () => {
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -179,9 +207,10 @@
       themeBtn.addEventListener('click', () => {
         requestAnimationFrame(syncLabel);
       });
-      themeWrap.appendChild(themeBtn);
-      drawerBody.appendChild(themeWrap);
+      bottomWrap.appendChild(themeBtn);
     }
+
+    drawerBody.appendChild(bottomWrap);
 
     drawer.appendChild(drawerHead);
     drawer.appendChild(drawerBody);
