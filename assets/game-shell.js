@@ -7,6 +7,8 @@
 (() => {
   'use strict';
 
+  const AUTH_LABEL = '新規登録・ログイン';
+
   const FALLBACK_GAMES = [
     { id: '2048puzzle', title: '2048', url: '../2048puzzle/index.html', streakKey: '2048puzzle_best_score_v1', streakUnit: '点' },
     { id: 'animal-slide-5x5', title: 'アニマルスライド 5×5', url: '../animal-slide-5x5/index.html', streakKey: 'animal-slide-5x5_best_sec_v1', streakUnit: '秒' },
@@ -74,6 +76,287 @@
       s.onerror = () => resolve();
       document.head.appendChild(s);
     });
+  }
+
+  function ensureCatalogLoaded() {
+    if (window.PortalCatalog || window.PORTAL_GAMES) return Promise.resolve();
+    const catalogSrc = resolveFromShell('./js/catalog.js', '../../assets/js/catalog.js');
+    return loadScriptOnce(catalogSrc, 'data-pop-catalog');
+  }
+
+  const catalogReadyPromise = ensureCatalogLoaded();
+
+  function ensureRecordSyncLoaded() {
+    if (window.PopGameRecords) return;
+    const src = resolveFromShell('./js/record-sync.js?v=2', '../../assets/js/record-sync.js?v=2');
+    loadScriptOnce(src, 'data-pop-record-sync');
+  }
+
+  ensureRecordSyncLoaded();
+
+  async function ensureSupabaseReady() {
+    if (window.popSupabase) return window.popSupabase;
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      await loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', 'data-pop-supabase-cdn');
+    }
+    if (!window.popSupabase) {
+      const cfgSrc = resolveFromShell('./js/supabase-config.js?v=20261212', '../../assets/js/supabase-config.js?v=20261212');
+      await loadScriptOnce(cfgSrc, 'data-pop-supabase-cfg');
+    }
+    return window.popSupabase || null;
+  }
+
+  function ensureAuthAssetsLoaded() {
+    if (!document.getElementById('popAuthFallbackStyle')) {
+      const s = document.createElement('style');
+      s.id = 'popAuthFallbackStyle';
+      s.textContent = `
+        .auth-modal-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 120;
+          background: rgba(15, 23, 42, 0.62);
+          backdrop-filter: blur(4px);
+          display: none;
+          align-items: center;
+          justify-content: center;
+          padding: 16px;
+        }
+        .auth-modal-backdrop.is-open { display: flex; }
+        .auth-modal-dialog {
+          width: 100%;
+          max-width: 410px;
+          background: var(--surface, #141923);
+          color: var(--text, #f8fafc);
+          border: 1px solid var(--border, #283246);
+          border-radius: 18px;
+          padding: 22px;
+        }
+        .auth-modal-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-bottom: 14px;
+        }
+        .auth-modal-title { font-size: 1.2rem; font-weight: 900; margin: 0; }
+        .auth-modal-close {
+          width: 34px;
+          height: 34px;
+          border-radius: 10px;
+          border: 1px solid var(--border, #283246);
+          background: var(--surface-2, #1e2636);
+          color: var(--text, #f8fafc);
+          font-weight: 800;
+          cursor: pointer;
+        }
+        .auth-tabs {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 6px;
+          padding: 4px;
+          border-radius: 12px;
+          background: var(--surface-2, #1e2636);
+          border: 1px solid var(--border, #283246);
+          margin-bottom: 14px;
+        }
+        .auth-tab {
+          padding: 8px 10px;
+          border-radius: 9px;
+          border: none;
+          background: transparent;
+          color: var(--muted, #94a3b8);
+          font-size: 0.86rem;
+          font-weight: 800;
+          cursor: pointer;
+        }
+        .auth-tab.is-active {
+          background: var(--surface, #141923);
+          color: var(--text, #f8fafc);
+        }
+        .auth-google-btn, .auth-submit-btn {
+          width: 100%;
+          padding: 11px 14px;
+          border-radius: 11px;
+          font-size: 0.9rem;
+          font-weight: 800;
+          cursor: pointer;
+        }
+        .auth-google-btn {
+          border: 1px solid var(--border, #283246);
+          background: var(--surface-2, #1e2636);
+          color: var(--text, #f8fafc);
+          margin-bottom: 12px;
+        }
+        .auth-submit-btn {
+          border: none;
+          background: var(--primary, #3b82f6);
+          color: #ffffff;
+          margin-top: 8px;
+        }
+        .auth-field {
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          font-size: 0.82rem;
+          font-weight: 700;
+          margin-bottom: 10px;
+        }
+        .auth-field input {
+          width: 100%;
+          padding: 10px 12px;
+          border-radius: 10px;
+          border: 1px solid var(--border, #283246);
+          background: var(--bg, #0b0e14);
+          color: var(--text, #f8fafc);
+          font-size: 0.92rem;
+        }
+        .auth-feedback {
+          padding: 10px 12px;
+          border-radius: 10px;
+          font-size: 0.82rem;
+          font-weight: 700;
+          margin-bottom: 12px;
+        }
+        .auth-feedback.is-error { background: rgba(185,28,28,0.2); color: #fca5a5; }
+        .auth-feedback.is-success { background: rgba(21,128,61,0.2); color: #86efac; }
+        .nav-drawer-auth-btn {
+          width: 100%;
+          padding: 12px 14px;
+          border-radius: 12px;
+          border: none;
+          background: var(--primary, #3b82f6);
+          color: #ffffff;
+          font-size: 0.92rem;
+          font-weight: 900;
+          cursor: pointer;
+        }
+        .nav-drawer-user-box {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          padding: 12px;
+          border-radius: 12px;
+          border: 1px solid var(--border, #283246);
+          background: var(--surface-2, #1e2636);
+        }
+        .nav-drawer-user-name {
+          font-size: 0.9rem;
+          font-weight: 800;
+        }
+        .nav-drawer-logout-btn {
+          width: 100%;
+          padding: 9px 12px;
+          border-radius: 10px;
+          border: 1px solid var(--border, #283246);
+          background: var(--surface, #141923);
+          color: var(--text, #f8fafc);
+          font-size: 0.84rem;
+          font-weight: 800;
+          cursor: pointer;
+        }
+      `;
+      document.head.appendChild(s);
+    }
+
+    if (!document.querySelector('.auth-modal-backdrop')) {
+      const modal = document.createElement('div');
+      modal.className = 'auth-modal-backdrop';
+      modal.hidden = true;
+      modal.innerHTML = `
+        <div class="auth-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="gameAuthModalTitle">
+          <div class="auth-modal-header">
+            <h2 id="gameAuthModalTitle" class="auth-modal-title">${AUTH_LABEL}</h2>
+            <button type="button" class="auth-modal-close" aria-label="閉じる">✕</button>
+          </div>
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab is-active" data-auth-mode="login" role="tab">ログイン</button>
+            <button type="button" class="auth-tab" data-auth-mode="signup" role="tab">新規登録</button>
+          </div>
+          <div class="auth-feedback" hidden></div>
+          <button type="button" class="auth-google-btn">Googleで続行</button>
+          <form class="auth-form">
+            <label class="auth-field">
+              <span>メールアドレス</span>
+              <input type="email" name="email" required autocomplete="email" />
+            </label>
+            <label class="auth-field">
+              <span>パスワード</span>
+              <input type="password" name="password" required autocomplete="current-password" minlength="6" />
+            </label>
+            <button type="submit" class="auth-submit-btn">${AUTH_LABEL}</button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      let mode = 'login';
+      const feedback = modal.querySelector('.auth-feedback');
+      const setFeedback = (msg, isError = false) => {
+        if (!feedback) return;
+        feedback.textContent = msg;
+        feedback.className = `auth-feedback ${isError ? 'is-error' : 'is-success'}`;
+        feedback.hidden = !msg;
+      };
+      const closeAuthModal = () => {
+        modal.classList.remove('is-open');
+        modal.hidden = true;
+      };
+
+      modal.querySelector('.auth-modal-close')?.addEventListener('click', closeAuthModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeAuthModal();
+      });
+      modal.querySelectorAll('.auth-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          mode = tab.dataset.authMode === 'signup' ? 'signup' : 'login';
+          modal.querySelectorAll('.auth-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
+          setFeedback('');
+        });
+      });
+      modal.querySelector('.auth-google-btn')?.addEventListener('click', async () => {
+        const client = await ensureSupabaseReady();
+        if (!client?.auth) return setFeedback('認証システムを初期化できませんでした。', true);
+        const { error } = await client.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.href }
+        });
+        if (error) setFeedback(error.message || 'Googleログインに失敗しました。', true);
+      });
+      modal.querySelector('.auth-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const client = await ensureSupabaseReady();
+        if (!client?.auth) return setFeedback('認証システムを初期化できませんでした。', true);
+        const formData = new FormData(e.currentTarget);
+        const email = String(formData.get('email') || '').trim();
+        const password = String(formData.get('password') || '');
+        if (mode === 'signup') {
+          const { error } = await client.auth.signUp({ email, password });
+          if (error) return setFeedback(error.message || '新規登録に失敗しました。', true);
+          setFeedback('確認メールを送信しました。メール内のリンクをご確認ください。', false);
+        } else {
+          const { error } = await client.auth.signInWithPassword({ email, password });
+          if (error) return setFeedback(error.message || 'ログインに失敗しました。', true);
+          closeAuthModal();
+        }
+      });
+    }
+  }
+
+  function openGameAuthModal() {
+    ensureAuthAssetsLoaded();
+    const titleEl = document.querySelector('.auth-modal-title');
+    if (titleEl) titleEl.textContent = AUTH_LABEL;
+    const existingTrigger = document.querySelector('.auth-login-trigger');
+    if (existingTrigger && !existingTrigger.closest('.nav-header-right')) {
+      existingTrigger.click();
+      return;
+    }
+    const backdrop = document.querySelector('.auth-modal-backdrop');
+    if (backdrop) {
+      backdrop.hidden = false;
+      backdrop.classList.add('is-open');
+    }
   }
 
   function ensureDrawerStyles() {
@@ -247,6 +530,7 @@
 
   function mountGameHamburgerAndDrawer() {
     ensureDrawerStyles();
+    ensureAuthAssetsLoaded();
     const actions = document.querySelector('.site-header .header-actions');
     if (!actions || actions.querySelector('.nav-hamburger-btn')) return;
 
@@ -280,6 +564,67 @@
 
     const drawerBody = document.createElement('div');
     drawerBody.className = 'nav-drawer-body';
+
+    const authBox = document.createElement('div');
+    authBox.className = 'nav-drawer-auth';
+
+    const loginBtn = document.createElement('button');
+    loginBtn.type = 'button';
+    loginBtn.className = 'nav-drawer-auth-btn';
+    loginBtn.textContent = AUTH_LABEL;
+    loginBtn.addEventListener('click', () => {
+      closeDrawer();
+      openGameAuthModal();
+    });
+
+    const userBox = document.createElement('div');
+    userBox.className = 'nav-drawer-user-box';
+    userBox.hidden = true;
+    userBox.innerHTML = `
+      <div id="gameDrawerUserName" class="nav-drawer-user-name">ログイン中</div>
+      <button type="button" id="gameDrawerLogoutBtn" class="nav-drawer-logout-btn">ログアウト</button>
+    `;
+
+    authBox.appendChild(loginBtn);
+    authBox.appendChild(userBox);
+    drawerBody.appendChild(authBox);
+
+    const syncGameDrawerAuth = async () => {
+      try {
+        const client = await ensureSupabaseReady();
+        const user = client?.auth ? (await client.auth.getSession())?.data?.session?.user || null : null;
+        if (user) {
+          loginBtn.hidden = true;
+          userBox.hidden = false;
+          const nameEl = document.getElementById('gameDrawerUserName');
+          if (nameEl) {
+            nameEl.textContent = user.user_metadata?.full_name || user.email || 'ログイン中';
+          }
+        } else {
+          loginBtn.hidden = false;
+          userBox.hidden = true;
+        }
+      } catch (e) {
+        loginBtn.hidden = false;
+        userBox.hidden = true;
+      }
+    };
+
+    userBox.querySelector('#gameDrawerLogoutBtn')?.addEventListener('click', async () => {
+      const client = await ensureSupabaseReady();
+      if (client?.auth) {
+        await client.auth.signOut();
+      }
+      syncGameDrawerAuth();
+    });
+
+    ensureSupabaseReady().then((client) => {
+      if (client?.auth?.onAuthStateChange) {
+        client.auth.onAuthStateChange(() => {
+          syncGameDrawerAuth();
+        });
+      }
+    });
 
     const navList = document.createElement('nav');
     navList.className = 'nav-drawer-links';
@@ -341,6 +686,7 @@
     document.body.appendChild(drawer);
 
     function openDrawer() {
+      syncGameDrawerAuth();
       syncThemeLabel();
       backdrop.hidden = false;
       requestAnimationFrame(() => {
@@ -374,6 +720,8 @@
         closeDrawer();
       }
     });
+
+    syncGameDrawerAuth();
   }
 
   function ensureCatalogLoaded() {
