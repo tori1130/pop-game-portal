@@ -13,13 +13,13 @@
   const loadMoreBtn = document.getElementById('loadMoreBtn');
 
   const METRICS = {
-    '2048puzzle': { label: '最高スコア', unit: '点', decimals: 0 },
-    'animal-slide-5x5': { label: 'ベストタイム（5×5）', unit: '秒', decimals: 1, lowerIsBetter: true },
-    'beer-pour': { label: '最高連続成功', unit: '連続', decimals: 0 },
-    'chicken-dice': { label: '最高所持金', unit: '円', decimals: 0 },
-    'just-slash': { label: '最高連続', unit: '連続', decimals: 0 },
-    'snake-game': { label: '最高スコア', unit: '点', decimals: 0 },
-    'swing-hero': { label: '最多クリアステージ', unit: 'ステージ', decimals: 0 }
+    '2048puzzle': { unit: '点', decimals: 0 },
+    'animal-slide-5x5': { unit: '秒', decimals: 1, lowerIsBetter: true },
+    'beer-pour': { unit: '連続', decimals: 0 },
+    'chicken-dice': { unit: '円', decimals: 0 },
+    'just-slash': { unit: '連続', decimals: 0 },
+    'snake-game': { unit: '点', decimals: 0 },
+    'swing-hero': { unit: 'ステージ', decimals: 0 }
   };
 
   const PAGE_SIZE = 50;
@@ -282,7 +282,7 @@
     loadedRows = [];
     myRankInfo = null;
     hasMore = false;
-    valueHeading.textContent = metric.label;
+    if (valueHeading) valueHeading.textContent = '最高記録';
     tableWrap.hidden = true;
     myRankEl.hidden = true;
     if (stickyTopEl) stickyTopEl.hidden = true;
