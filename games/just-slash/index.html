@@ -44,7 +44,6 @@
       -webkit-touch-callout: none;
     }
 
-    /* game-shell.css の余白・グロー・スペーサーを打ち消してクリーン化 */
     .ad-slot-spacer {
       display: none !important;
       height: 0 !important;
@@ -85,7 +84,6 @@
       z-index: 2;
     }
 
-    /* 上部2カラム情報カード */
     .top-cards {
       width: 100%;
       display: grid;
@@ -122,7 +120,6 @@
       color: var(--text-main);
     }
 
-    /* GOD / GREAT / OK 帯グラフ */
     .zone-graph {
       width: 100%;
       height: 21px;
@@ -172,7 +169,6 @@
       padding: 0 2px;
     }
 
-    /* メインステージ */
     .stage-wrapper {
       width: 100%;
       aspect-ratio: 4 / 3.6;
@@ -206,7 +202,6 @@
       background: rgba(255, 255, 255, 0.9);
     }
 
-    /* 現在連続成功の巨大表示 */
     .combo-banner {
       position: absolute;
       top: 38px;
@@ -238,7 +233,6 @@
       display: block;
     }
 
-    /* 判定オーバーレイ */
     .result-overlay {
       position: absolute;
       inset: 0;
@@ -325,7 +319,6 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* アクションボタン */
     .action-btn {
       width: 100%;
       height: 56px;
@@ -357,7 +350,6 @@
       border: 1px solid var(--accent-gold);
     }
 
-    /* 下部コンパクトステータスカード */
     .bottom-status {
       width: 100%;
       background: var(--bg-card);
@@ -372,10 +364,28 @@
     .status-top {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       font-size: 12px;
       font-weight: 700;
       color: var(--text-sub);
+    }
+
+    .status-top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .best-record-btn {
+      border: 1px solid var(--border-line);
+      background: transparent;
+      color: var(--accent-gold);
+      font: inherit;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
     }
 
     .status-badge {
@@ -406,7 +416,6 @@
       color: var(--accent-danger);
     }
 
-    /* 画面シェイク＆フラッシュ */
     .shake {
       animation: shakeAnim 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
@@ -467,8 +476,10 @@
 
     <div class="bottom-status">
       <div class="status-top">
-        <span class="status-badge mono" id="stateBadge">READY</span>
-        <span id="bestRecordText">ベスト記録: --.--m</span>
+        <div class="status-top-left">
+          <span class="status-badge mono" id="stateBadge">READY</span>
+          <button type="button" class="best-record-btn" id="bestRecordText" data-game-id="just-slash" aria-label="ランキングを見る">ベスト連続: 0連続</button>
+        </div>
       </div>
       <div class="status-msg" id="statusMsg">
         手裏剣を <span>0.00m 〜 2.0m</span> の間で斬り落とせ。
@@ -479,8 +490,11 @@
   <script src="../../assets/game-shell.js"></script>
   <script>
     (() => {
+      const STREAK_KEY = 'just_slash_best_streak_v1';
+      const LEGACY_STREAK_KEY = 'just-slash_best_streak_v1';
       const shell = window.PopGameShell.init({
-        streakKey: 'just-slash_best_streak_v1'
+        streakKey: STREAK_KEY,
+        gameId: 'just-slash'
       });
 
       const canvas = document.getElementById('gameCanvas');
@@ -505,6 +519,58 @@
         shell.preventMagnifierOnHold(actionBtn);
         shell.preventMagnifierOnHold(canvas);
       }
+
+      function readBestStreak() {
+        try {
+          const v1 = Number(localStorage.getItem(STREAK_KEY));
+          const v2 = Number(localStorage.getItem(LEGACY_STREAK_KEY));
+          const maxVal = Math.max(
+            Number.isFinite(v1) && v1 > 0 ? v1 : 0,
+            Number.isFinite(v2) && v2 > 0 ? v2 : 0
+          );
+          return maxVal;
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      let bestStreak = readBestStreak();
+
+      function renderBestStreak() {
+        bestRecordText.textContent = `ベスト連続: ${bestStreak}連続`;
+      }
+      renderBestStreak();
+
+      function saveBestStreak(nextVal) {
+        if (nextVal > bestStreak) {
+          bestStreak = nextVal;
+          try {
+            localStorage.setItem(STREAK_KEY, String(bestStreak));
+            localStorage.setItem(LEGACY_STREAK_KEY, String(bestStreak));
+          } catch (_) {}
+          renderBestStreak();
+        }
+      }
+
+      window.addEventListener('pop:records-synced', () => {
+        saveBestStreak(readBestStreak());
+      });
+
+      function openRankingPopup(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        if (shell && typeof shell.openRankingModal === 'function') {
+          shell.openRankingModal('just-slash');
+        } else if (window.PopGameShell && typeof window.PopGameShell.openRankingModal === 'function') {
+          window.PopGameShell.openRankingModal('just-slash');
+        } else {
+          window.location.href = '../../ranking.html?game=just-slash';
+        }
+      }
+
+      bestRecordText.addEventListener('click', openRankingPopup);
 
       let audioCtx = null;
       let isMuted = shell && typeof shell.isMuted === 'function' ? shell.isMuted() : false;
@@ -586,30 +652,7 @@
 
       let state = STATE.IDLE;
       let comboCount = 0;
-      const BEST_DISTANCE_KEY = 'just_slash_best_distance_v1';
-      let bestDistance = (() => {
-        try {
-          const value = Number(localStorage.getItem(BEST_DISTANCE_KEY));
-          return Number.isFinite(value) && value > 0 ? value : null;
-        } catch (_) {
-          return null;
-        }
-      })();
       let hasSlashedThisRound = false;
-
-      if (bestDistance !== null) {
-        bestRecordText.textContent = `ベスト記録: ${bestDistance.toFixed(2)}m`;
-      }
-      window.addEventListener('pop:records-synced', () => {
-        try {
-          const syncedBest = Number(localStorage.getItem(BEST_DISTANCE_KEY));
-          if (Number.isFinite(syncedBest) && syncedBest > 0 &&
-              (bestDistance === null || syncedBest < bestDistance)) {
-            bestDistance = syncedBest;
-            bestRecordText.textContent = `ベスト記録: ${bestDistance.toFixed(2)}m`;
-          }
-        } catch (_) {}
-      });
 
       const MAX_DIST_M = 12.0;
       const OK_THRESHOLD_M = 2.00;
@@ -886,17 +929,14 @@
           const diffMult = +(nextSpeedMultiplier - prevMult).toFixed(2);
 
           comboCount += 1;
-          shell.updateStreak(comboCount);
+          saveBestStreak(comboCount);
+          if (shell && typeof shell.updateStreak === 'function') {
+            shell.updateStreak(comboCount);
+          }
           updateComboBanner(comboCount, false);
 
           if (typeof shell.vibrateSuccess === 'function') {
             shell.vibrateSuccess(tier === 'GOD' || comboCount >= 3);
-          }
-
-          if (bestDistance === null || currentDistM < bestDistance) {
-            bestDistance = currentDistM;
-            try { localStorage.setItem(BEST_DISTANCE_KEY, bestDistance.toFixed(2)); } catch (_) {}
-            bestRecordText.textContent = `ベスト記録: ${bestDistance.toFixed(2)}m`;
           }
 
           playSlashSound(tier, comboCount);
@@ -956,7 +996,9 @@
         comboCount = 0;
 
         nextSpeedMultiplier = 1.00;
-        shell.updateStreak(0);
+        if (shell && typeof shell.updateStreak === 'function') {
+          shell.updateStreak(0);
+        }
         updateComboBanner(lostStreak, true);
 
         playFailSound();
