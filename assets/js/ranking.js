@@ -30,8 +30,19 @@
     })[ch]);
   }
 
+  function isSafeHttpUrl(url) {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    try {
+      const parsed = new URL(url.trim());
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+      return false;
+    }
+  }
+
   function formatValue(value, metric) {
     const n = Number(value);
+    if (!Number.isFinite(n)) return '-';
     return n.toLocaleString('ja-JP', {
       minimumFractionDigits: metric.decimals,
       maximumFractionDigits: metric.decimals
@@ -55,22 +66,25 @@
   }
 
   function renderRows(rows, metric) {
+    if (!rows.length) {
+      rowsEl.innerHTML = '<tr><td colspan="3" class="ranking-empty">まだランキング対象の記録がありません。</td></tr>';
+      tableWrap.hidden = false;
+      return;
+    }
+
     rowsEl.innerHTML = rows.map((row) => {
       const position = Number(row.rank);
-      const avatar = row.avatar_url
-        ? '<img class="ranking-avatar" src="' + escapeHtml(row.avatar_url) + '" alt="" loading="lazy">'
+      const safeAvatarUrl = isSafeHttpUrl(row.avatar_url) ? row.avatar_url.trim() : '';
+      const avatar = safeAvatarUrl
+        ? '<img class="ranking-avatar" src="' + escapeHtml(safeAvatarUrl) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
         : '<span class="ranking-avatar" aria-hidden="true"></span>';
       return '<tr class="' + (row.is_me ? 'is-me' : '') + '">' +
-        '<td class="ranking-position">' + position.toLocaleString('ja-JP') + '位' + '</td>' +
+        '<td class="ranking-position">' + position.toLocaleString('ja-JP') + '位</td>' +
         '<td><div class="ranking-player">' + avatar + '<span>' + escapeHtml(row.username || '名無し') + (row.is_me ? '（あなた）' : '') + '</span></div></td>' +
         '<td class="ranking-value">' + formatValue(row.record_value, metric) + '</td>' +
       '</tr>';
     }).join('');
-    tableWrap.hidden = rows.length === 0;
-    if (!rows.length) {
-      rowsEl.innerHTML = '<tr><td colspan="3" class="ranking-empty">まだランキング対象の記録がありません。</td></tr>';
-      tableWrap.hidden = false;
-    }
+    tableWrap.hidden = false;
   }
 
   async function getCurrentUser() {
