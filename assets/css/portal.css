@@ -970,3 +970,9 @@ input {
     max-width: 128px;
   }
 }
+.nav-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
