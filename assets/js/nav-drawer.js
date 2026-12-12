@@ -1,14 +1,25 @@
 (() => {
   'use strict';
 
+  const AUTH_LABEL = '新規登録・ログイン';
+
   function isMyPage() {
     return /(?:^|\/)mypage\.html(?:\?|#|$)/.test(window.location.pathname);
   }
 
   function hasLoggedInUi(slot) {
     if (!slot) return false;
-    return Boolean(
-      slot.querySelector('.auth-user-chip, [data-user-menu], [data-logged-in="true"]')
+    if (
+      slot.querySelector(
+        '.auth-user-chip, .auth-user-name, .auth-logout-btn, [data-user-menu], [data-logged-in="true"]'
+      )
+    ) {
+      return true;
+    }
+    const text = (slot.textContent || '').trim();
+    if (/ログアウト|マイページ/.test(text)) return true;
+    return Array.from(slot.querySelectorAll('button, a')).some((el) =>
+      /ログアウト/.test((el.textContent || '').trim())
     );
   }
 
@@ -17,10 +28,17 @@
     return (
       slot.querySelector('.auth-login-trigger') ||
       Array.from(slot.querySelectorAll('button, a')).find((el) =>
-        /ログイン/.test((el.textContent || '').trim())
+        /ログイン|新規登録/.test((el.textContent || '').trim())
       ) ||
       null
     );
+  }
+
+  function syncModalTitle() {
+    const titleEl = document.querySelector('.auth-modal-title');
+    if (titleEl) {
+      titleEl.textContent = AUTH_LABEL;
+    }
   }
 
   function buildDrawerMenu() {
@@ -36,27 +54,29 @@
     const authSlot = actions.querySelector('#authHeaderSlot');
     const themeBtn = actions.querySelector('#themeToggle');
 
-    // ヘッダー右側コンテナ（未ログイン時の青い「ログイン」ボタン + 三本線）
+    // ヘッダー右側コンテナ（未ログイン時の青い「新規登録・ログイン」ボタン + 三本線）
     const rightGroup = document.createElement('div');
     rightGroup.className = 'nav-header-right';
 
     const headerLoginBtn = document.createElement('button');
     headerLoginBtn.type = 'button';
     headerLoginBtn.className = 'btn auth-login-trigger nav-header-login-btn';
-    headerLoginBtn.textContent = 'ログイン';
+    headerLoginBtn.textContent = AUTH_LABEL;
     headerLoginBtn.hidden = true;
     headerLoginBtn.addEventListener('click', (e) => {
       e.preventDefault();
+      syncModalTitle();
       const origTrigger = findLoginTrigger(authSlot);
       if (origTrigger) {
         origTrigger.click();
-        return;
+      } else {
+        const backdrop = document.querySelector('.auth-modal-backdrop');
+        if (backdrop) {
+          backdrop.hidden = false;
+          backdrop.classList.add('is-open');
+        }
       }
-      const backdrop = document.querySelector('.auth-modal-backdrop');
-      if (backdrop) {
-        backdrop.hidden = false;
-        backdrop.classList.add('is-open');
-      }
+      window.setTimeout(syncModalTitle, 0);
     });
 
     const openBtn = document.createElement('button');
@@ -93,7 +113,8 @@
     const drawerBody = document.createElement('div');
     drawerBody.className = 'nav-drawer-body';
 
-    const syncAuthState = () => {
+    const syncAuthUi = () => {
+      syncModalTitle();
       if (!authSlot) {
         headerLoginBtn.hidden = false;
         return;
@@ -101,17 +122,27 @@
       if (!isMyPage()) {
         authSlot.querySelectorAll('a[href*="mypage"]').forEach((el) => el.remove());
       }
+      const trigger = findLoginTrigger(authSlot);
+      if (trigger && /ログイン/.test((trigger.textContent || '').trim()) && trigger.textContent.trim() !== AUTH_LABEL) {
+        trigger.textContent = AUTH_LABEL;
+      }
       const loggedIn = hasLoggedInUi(authSlot);
-      const hasTrigger = Boolean(findLoginTrigger(authSlot));
-      headerLoginBtn.hidden = loggedIn || (!hasTrigger && authSlot.children.length > 0);
+      headerLoginBtn.hidden = loggedIn || !trigger;
     };
 
     if (authSlot) {
-      syncAuthState();
-      new MutationObserver(syncAuthState).observe(authSlot, {
+      syncAuthUi();
+      new MutationObserver(syncAuthUi).observe(authSlot, {
         childList: true,
         subtree: true,
-        attributes: true
+        attributes: true,
+        characterData: true
+      });
+
+      authSlot.addEventListener('click', (e) => {
+        if (findLoginTrigger(authSlot)?.contains(e.target)) {
+          window.setTimeout(syncModalTitle, 0);
+        }
       });
 
       const authWrap = document.createElement('div');
@@ -121,6 +152,12 @@
     } else {
       headerLoginBtn.hidden = false;
     }
+
+    // モーダル出現時もタイトルを「新規登録・ログイン」に保つ
+    new MutationObserver(syncModalTitle).observe(document.body, {
+      childList: true,
+      subtree: true
+    });
 
     // メインナビゲーションリンク一覧
     const navList = document.createElement('nav');
@@ -220,7 +257,7 @@
     document.body.appendChild(drawer);
 
     function openDrawer() {
-      syncAuthState();
+      syncAuthUi();
       backdrop.hidden = false;
       requestAnimationFrame(() => {
         backdrop.classList.add('is-open');
