@@ -107,7 +107,7 @@ html.light {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(12, 9, 6, 0.86);
+  background: rgba(12, 9, 6, 0.88);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -276,16 +276,16 @@ html.light {
 <div id="flashOverlay"></div>
 <canvas id="celebrationCanvas"></canvas>
 
-<!-- Full-Screen Result Overlay (Shown when at least 1 success has occurred) -->
+<!-- Full-Screen Result Overlay (Shown on failure) -->
 <div id="resultOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
-  <div class="result-modal-card w-full max-w-[380px] rounded-3xl bg-stone-900/95 border-2 border-amber-400/50 p-6 text-center text-white shadow-2xl flex flex-col gap-4">
-    <div id="resultTitle" class="text-xs font-black tracking-widest uppercase text-amber-300">
-      SESSION RESULT
+  <div class="result-modal-card w-full max-w-[380px] rounded-3xl bg-stone-900/95 border-2 border-rose-400/50 p-6 text-center text-white shadow-2xl flex flex-col gap-4">
+    <div id="resultTitle" class="text-xs font-black tracking-widest uppercase text-rose-300">
+      RESULT
     </div>
     <div class="py-2">
-      <div class="text-xs font-bold text-stone-300 mb-1">今回の成功回数</div>
-      <div id="resultSuccessCount" class="mono-fixed text-5xl font-black text-amber-400">
-        0回
+      <div class="text-xs font-bold text-stone-300 mb-1">失敗するまでの連続回数</div>
+      <div id="resultStreakCount" class="mono-fixed text-5xl font-black text-amber-400">
+        0連続
       </div>
     </div>
     <a id="btnShareX" href="#" target="_blank" rel="noopener noreferrer" class="x-share-btn w-full h-[50px] rounded-2xl font-black text-sm sm:text-base tracking-wide flex items-center justify-center gap-2.5 no-underline">
@@ -295,7 +295,7 @@ html.light {
       <span>Xでポストする</span>
     </a>
     <button id="btnCloseResult" class="w-full h-[46px] rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-black text-sm sm:text-base tracking-wider cursor-pointer transition">
-      次の杯へ（おかわり）
+      もう一回挑戦する
     </button>
   </div>
 </div>
@@ -641,7 +641,6 @@ puddleW: 0,
 wavePhase: 0,
 waveAmp: 0,
 comboCount: 0,
-sessionSuccessCount: 0,
 victoryActive: false,
 victoryGodTier: false,
 victoryTimer: 0,
@@ -746,12 +745,10 @@ el.textContent = `${state.liquidPct.toFixed(1)}% / ${state.foamPct.toFixed(1)}%`
 }
 }
 
-function showResultOverlay() {
-if (state.sessionSuccessCount < 1) return;
+function showResultOverlay(streakBeforeFail) {
+document.getElementById('resultStreakCount').textContent = `${streakBeforeFail}連続`;
 
-document.getElementById('resultSuccessCount').textContent = `${state.sessionSuccessCount}回`;
-
-const shareText = `🍺 BEER POUR 今回の成功回数：${state.sessionSuccessCount}回！ #POPゲームポータル #BEERPOUR`;
+const shareText = `🍺 BEER POUR 失敗するまでの連続記録：${streakBeforeFail}連続！ #POPゲームポータル #BEERPOUR`;
 const shareUrl = new URL('https://twitter.com/intent/tweet');
 shareUrl.searchParams.set('text', shareText);
 shareUrl.searchParams.set('url', window.location.href);
@@ -1123,7 +1120,6 @@ const resultLabel = state.overflowed ? 'OVERFLOW' : `${finalPct.toFixed(1)}%（�
 
 if (isUnderPass) {
 state.comboCount += 1;
-state.sessionSuccessCount += 1;
 shell.updateStreak(state.comboCount);
 shell.vibrateSuccess(isGodTier || state.comboCount >= 3);
 audio.playJackpotFanfare(isGodTier, state.comboCount);
@@ -1147,10 +1143,8 @@ commentEl.className = 'text-base sm:text-lg leading-relaxed font-black';
 
 const streakPrefix = state.comboCount >= 2 ? `【🔥怒涛の${state.comboCount}連続成功‼️】` : '';
 commentEl.textContent = streakPrefix + (isGodTier ? pickRandom(GOD_PRAISE) : pickRandom(PRAISE_COMMENTS));
-showResultOverlay();
 } else {
-const brokenStreak = state.comboCount;
-const hadSuccessBefore = state.sessionSuccessCount >= 1;
+const streakBeforeFail = state.comboCount;
 state.comboCount = 0;
 shell.updateStreak(0);
 
@@ -1160,7 +1154,7 @@ setStageBadge(isOverLine ? '💥 ライン超過・即アウト！' : '💀 不�
 
 card.className = 'fail-card bg-rose-950/90 border-2 border-rose-500 rounded-2xl p-4';
 rankEl.className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-rose-500 text-white';
-rankEl.textContent = brokenStreak >= 2 ? `💀 ${brokenStreak}連続でストップ…` : '💀 FAILED // F判定';
+rankEl.textContent = streakBeforeFail >= 2 ? `💀 ${streakBeforeFail}連続でストップ…` : '💀 FAILED // F判定';
 sumEl.className = 'mono-fixed text-sm font-extrabold text-rose-200';
 sumEl.style.color = '#fecdd3';
 sumEl.textContent = resultLabel;
@@ -1173,15 +1167,16 @@ const baseRoast = state.overflowed
 ? pickRandom(ROAST_INSTANT_OUT)
 : pickRandom(ROAST_SHORT);
 
-if (hadSuccessBefore) {
-const praiseLine = brokenStreak >= 2
-? `【👏ここまでの${brokenStreak}連続はマジで鳥肌モノ！見極めの腕は本物だ！】`
-: `【👏ここまで${state.sessionSuccessCount}回成功させた勝負強さは天晴！】`;
+if (streakBeforeFail >= 1) {
+const praiseLine = streakBeforeFail >= 2
+? `【👏ここまでの${streakBeforeFail}連続はマジで鳥肌モノ！見極めの腕は本物だ！】`
+: `【👏1連続決めた勝負強さは天晴！】`;
 commentEl.textContent = `${praiseLine} ${baseRoast}`;
-showResultOverlay();
 } else {
 commentEl.textContent = baseRoast;
 }
+
+showResultOverlay(streakBeforeFail);
 }
 }
 
