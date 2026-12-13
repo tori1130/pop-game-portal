@@ -102,17 +102,17 @@ html.light {
   transition: opacity 0.45s ease-out;
 }
 
-/* Full-Screen Result Overlay */
+/* Stage-Covering Result Card Overlay */
 #resultOverlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 50;
-  background: rgba(12, 9, 6, 0.88);
-  backdrop-filter: blur(6px);
+  z-index: 45;
+  background: rgba(16, 12, 8, 0.93);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 14px;
 }
 
 #resultOverlay.hidden {
@@ -120,12 +120,50 @@ html.light {
 }
 
 @keyframes resultPopIn {
-  0% { transform: scale(0.9) translateY(12px); opacity: 0; }
+  0% { transform: scale(0.92) translateY(10px); opacity: 0; }
   100% { transform: scale(1) translateY(0); opacity: 1; }
 }
 
-.result-modal-card {
+.result-card-anim {
   animation: resultPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.result-hero-pill {
+  background: linear-gradient(90deg, #34d399 0%, #fbbf24 100%);
+  color: #140e07;
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
+}
+
+.x-pride-btn {
+  background: linear-gradient(90deg, #fbbf24 0%, #34d399 100%);
+  color: #140e07;
+  box-shadow: 0 6px 20px rgba(251, 191, 36, 0.35);
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.x-pride-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.x-pride-btn:active {
+  transform: translateY(2px);
+}
+
+.retry-ghost-btn {
+  background: rgba(34, 25, 17, 0.92);
+  color: #d6d3d1;
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+}
+
+.retry-ghost-btn:hover {
+  background: rgba(48, 36, 24, 0.96);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.retry-ghost-btn:active {
+  transform: translateY(2px);
 }
 
 /* Tactile Pour Button */
@@ -158,25 +196,6 @@ html.light {
   box-shadow: 0 4px 0 #0d0906;
   color: #78716c;
   cursor: not-allowed;
-}
-
-/* High-Contrast X Share Button */
-.x-share-btn {
-  background: #ffffff;
-  color: #09090b;
-  border: 2px solid #e4e4e7;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-  transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
-}
-
-.x-share-btn:hover {
-  background: #f4f4f5;
-  border-color: #fbbf24;
-  transform: translateY(-1px);
-}
-
-.x-share-btn:active {
-  transform: translateY(2px);
 }
 
 /* Over-the-top Jackpot Rainbow Glow & Bounce Animation */
@@ -276,30 +295,6 @@ html.light {
 <div id="flashOverlay"></div>
 <canvas id="celebrationCanvas"></canvas>
 
-<!-- Full-Screen Result Overlay (Shown on failure) -->
-<div id="resultOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
-  <div class="result-modal-card w-full max-w-[380px] rounded-3xl bg-stone-900/95 border-2 border-rose-400/50 p-6 text-center text-white shadow-2xl flex flex-col gap-4">
-    <div id="resultTitle" class="text-xs font-black tracking-widest uppercase text-rose-300">
-      RESULT
-    </div>
-    <div class="py-2">
-      <div class="text-xs font-bold text-stone-300 mb-1">失敗するまでの連続回数</div>
-      <div id="resultStreakCount" class="mono-fixed text-5xl font-black text-amber-400">
-        0連続
-      </div>
-    </div>
-    <a id="btnShareX" href="#" target="_blank" rel="noopener noreferrer" class="x-share-btn w-full h-[50px] rounded-2xl font-black text-sm sm:text-base tracking-wide flex items-center justify-center gap-2.5 no-underline">
-      <svg class="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-      </svg>
-      <span>Xでポストする</span>
-    </a>
-    <button id="btnCloseResult" class="w-full h-[46px] rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-black text-sm sm:text-base tracking-wider cursor-pointer transition">
-      もう一回挑戦する
-    </button>
-  </div>
-</div>
-
 <!-- Main Single-Column Focused Stage (ヘッダー・広告余白・次のゲームボタンは game-shell.js が自動生成) -->
 <main class="w-full max-w-[440px] mx-auto flex flex-col gap-2.5 px-4 pb-20 z-10">
 
@@ -347,6 +342,34 @@ GODLIKE JACKPOT!
 <div id="mainFailedStamp" class="failed-stamp-anim px-7 py-3 rounded-2xl border-4 border-rose-400/80 bg-gradient-to-b from-slate-800 via-rose-950 to-stone-950 text-rose-200 font-black text-4xl sm:text-5xl tracking-widest whitespace-nowrap shadow-[0_10px_28px_rgba(0,0,0,0.85)]">
 FAILED…
 </div>
+</div>
+
+<!-- Stage-Covering Result Card (Shown on failure) -->
+<div id="resultOverlay" class="hidden">
+  <div class="result-card-anim w-full h-full rounded-2xl border-2 border-amber-400/55 bg-[#19130d]/95 p-4 flex flex-col items-center justify-center text-center gap-3">
+    <div id="resultBadge" class="result-hero-pill px-5 py-2 rounded-xl font-black text-lg sm:text-xl tracking-wide">
+      0連続達成！
+    </div>
+
+    <div id="resultSubRecord" class="mono-fixed text-xs sm:text-sm font-extrabold tracking-wider text-amber-300">
+      STREAK 0 / 失敗するまでの連続記録
+    </div>
+
+    <p id="resultSubCopy" class="text-xs sm:text-sm font-bold text-stone-200 leading-relaxed max-w-[300px]">
+      連続記録をXでシェアして自慢しよう！
+    </p>
+
+    <a id="btnShareX" href="#" target="_blank" rel="noopener noreferrer" class="x-pride-btn w-full max-w-[310px] h-[48px] rounded-xl font-black text-sm sm:text-base tracking-wide flex items-center justify-center gap-2 no-underline">
+      <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+      </svg>
+      <span>Xで記録を自慢する！</span>
+    </a>
+
+    <button id="btnRetryFromResult" class="retry-ghost-btn w-full max-w-[310px] h-[44px] rounded-xl font-extrabold text-xs sm:text-sm tracking-wide cursor-pointer">
+      もう一度注ぐ（Space）
+    </button>
+  </div>
 </div>
 </div>
 
@@ -746,9 +769,13 @@ el.textContent = `${state.liquidPct.toFixed(1)}% / ${state.foamPct.toFixed(1)}%`
 }
 
 function showResultOverlay(streakBeforeFail) {
-document.getElementById('resultStreakCount').textContent = `${streakBeforeFail}連続`;
+document.getElementById('resultBadge').textContent = `${streakBeforeFail}連続達成！`;
+document.getElementById('resultSubRecord').textContent = `STREAK ${streakBeforeFail} / 失敗するまでの連続記録`;
+document.getElementById('resultSubCopy').textContent = streakBeforeFail >= 1
+  ? 'ナイス連続記録！この勢いをXで自慢しよう！'
+  : '次は1連続から積み上げてXで自慢しよう！';
 
-const shareText = `🍺 BEER POUR 失敗するまでの連続記録：${streakBeforeFail}連続！ #POPゲームポータル #BEERPOUR`;
+const shareText = `🍺 BEER POUR 失敗するまでの連続記録：${streakBeforeFail}連続達成！ #POPゲームポータル #BEERPOUR`;
 const shareUrl = new URL('https://twitter.com/intent/tweet');
 shareUrl.searchParams.set('text', shareText);
 shareUrl.searchParams.set('url', window.location.href);
@@ -756,10 +783,10 @@ document.getElementById('btnShareX').href = shareUrl.toString();
 
 const overlay = document.getElementById('resultOverlay');
 overlay.classList.remove('hidden');
-const modal = overlay.querySelector('.result-modal-card');
-modal.classList.remove('result-modal-card');
-void modal.offsetWidth;
-modal.classList.add('result-modal-card');
+const card = overlay.querySelector('.result-card-anim');
+card.classList.remove('result-card-anim');
+void card.offsetWidth;
+card.classList.add('result-card-anim');
 }
 
 function triggerGloomyFailEffect() {
@@ -926,7 +953,7 @@ stopPouring();
 });
 
 document.getElementById('btnNextCup').addEventListener('click', generateNewRound);
-document.getElementById('btnCloseResult').addEventListener('click', generateNewRound);
+document.getElementById('btnRetryFromResult').addEventListener('click', generateNewRound);
 
 function updateSimulation(dt) {
 const m = getMugMetrics();
